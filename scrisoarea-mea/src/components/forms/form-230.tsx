@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useSyncExternalStore } from "react"
 import { submitForm230 } from "@/app/actions/tax-actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,7 +10,12 @@ import { SignaturePad, SignaturePadRef } from "@/components/ui/signature-pad"
 import { validateCNP } from "@/lib/validations/ro-tax"
 import { LegalLink } from "@/components/legal/legal-dialog"
 
+const subscribeToHydration = () => () => {}
+const clientReady = () => true
+const serverPending = () => false
+
 export default function Form230({ fiscalYear }: { fiscalYear: number }) {
+    const hydrated = useSyncExternalStore(subscribeToHydration, clientReady, serverPending)
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
     const [cnpError, setCnpError] = useState("")
@@ -67,6 +72,7 @@ export default function Form230({ fiscalYear }: { fiscalYear: number }) {
 
     return (
         <form
+            method="post"
             onSubmit={handleSubmit}
             className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8"
         >
@@ -244,11 +250,12 @@ export default function Form230({ fiscalYear }: { fiscalYear: number }) {
                 </div>
             </div>
 
+            <noscript><p>Activează JavaScript pentru a semna și trimite formularul online.</p></noscript>
             {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
             <Button
                 type="submit"
                 className="w-full bg-indigo-600 py-6 text-lg text-white hover:bg-indigo-700"
-                disabled={loading}
+                disabled={!hydrated || loading}
             >
                 {loading ? "Se generează Formularul 230..." : "Generează Formularul 230"}
             </Button>
