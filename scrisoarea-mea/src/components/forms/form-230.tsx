@@ -93,11 +93,10 @@ export default function Form230({ fiscalYear }: { fiscalYear: number }) {
                         <Input id="lastName" name="lastName" required autoComplete="family-name" />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="fatherInitial">Inițiala tatălui</Label>
+                        <Label htmlFor="fatherInitial">Inițiala tatălui (dacă se aplică)</Label>
                         <Input
                             id="fatherInitial"
                             name="fatherInitial"
-                            required
                             maxLength={1}
                             className="uppercase"
                             placeholder="A"
@@ -112,7 +111,7 @@ export default function Form230({ fiscalYear }: { fiscalYear: number }) {
 
                 <div className="space-y-2">
                     <Label htmlFor="cnp">Cod numeric personal (CNP)</Label>
-                    <p className="text-xs text-slate-500">Dacă folosești un NIF, completează formularul prin <a className="underline" href="https://www.anaf.ro/declaratii/d230/">portalul ANAF</a>.</p>
+                    <p className="text-xs text-slate-500">Dacă folosești un NIF, folosește <a className="underline" href="https://static.anaf.ro/static/10/Anaf/formulare/230_OPANAF_103_2025.pdf">formularul oficial ANAF</a>.</p>
                     <Input
                         id="cnp"
                         name="cnp"

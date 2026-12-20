@@ -21,9 +21,11 @@ async function run() {
         optionTwoYears: false, shareDataWithBeneficiary: false, consentTerms: true, consentPrivacy: true,
     }
     const mapped = form230Schema.parse(base)
-    for (const field of ["firstName", "lastName", "fatherInitial", "cnp", "street", "streetNumber", "county", "city", "email", "signatureBase64"] as const) {
+    for (const field of ["firstName", "lastName", "cnp", "street", "streetNumber", "county", "city", "email", "signatureBase64"] as const) {
         assert.equal(form230Schema.safeParse({ ...base, [field]: " " }).success, false, field)
     }
+    assert.equal(form230Schema.safeParse({ ...base, fatherInitial: "" }).success, true)
+    assert.equal(form230Schema.safeParse({ ...base, fatherInitial: "AB" }).success, false)
     assert.equal(form230Schema.safeParse({ ...base, cnp: "0000000000000" }).success, false)
     assert.equal(form230Schema.safeParse({ ...base, email: "wrong" }).success, false)
     assert.equal(form230Schema.safeParse({ ...base, postalCode: "123" }).success, false)

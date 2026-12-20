@@ -12,7 +12,7 @@ const optional = (max: number) => z.string().trim().max(max, "Un câmp opțional
 export const form230Schema = z.object({
     firstName: required("prenumele", 90),
     lastName: required("numele", 90),
-    fatherInitial: z.string().trim().regex(/^\p{L}$/u, "Introdu o singură literă pentru inițiala tatălui.").transform(s => s.toUpperCase()),
+    fatherInitial: z.string().trim().regex(/^\p{L}?$/u, "Introdu o singură literă pentru inițiala tatălui, dacă se aplică.").transform(s => s.toUpperCase()),
     cnp: z.string().trim().refine(s => /^[1-9]\d{12}$/.test(s) && validateCNP(s), "CNP-ul introdus nu este valid."),
     email: z.string().trim().max(120, "Adresa de email este prea lungă.").email("Introdu o adresă de email validă.").transform(s => s.toLowerCase()),
     phone: optional(26).refine(s => !s || (/^\+?[\d ().-]+$/.test(s) && s.replace(/\D/g, "").length >= 7), "Verifică numărul de telefon."),
