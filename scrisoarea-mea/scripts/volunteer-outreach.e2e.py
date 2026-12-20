@@ -64,6 +64,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH","/usr/bin/chromium"),headless=True,args=["--no-sandbox"])
     ac=browser.new_context()
     vc=browser.new_context()
+    vc.add_init_script('localStorage.setItem("cookie_consent", "minimal")')
     bc=browser.new_context()
     anon=browser.new_context()
     login(ac,"admin@example.test")
@@ -103,6 +104,8 @@ with sync_playwright() as pw:
             v.goto(BASE+"/voluntariat/inregistrare")
             v.get_by_role("link",name="Creează cont de voluntar").click()
             v.wait_for_url("**/register?portal=volunteer",timeout=30000)
+            # Exercise the direct email/account landing with hydration settled before filling.
+            v.reload(wait_until="networkidle")
             v.locator('fieldset:not([disabled])').wait_for()
             set_fields(v,{"firstName":"Voluntar","lastName":"Sintetic A","email":email,"password":PASSWORD,"confirmPassword":PASSWORD})
             for _ in range(10):
