@@ -72,6 +72,8 @@ with sync_playwright() as pw:
         if ctx==vc:
             v.goto(BASE+"/voluntariat/inregistrare")
             v.get_by_role("link",name="Creează cont de voluntar").click()
+            v.wait_for_url("**/register?portal=volunteer",timeout=30000)
+            v.locator('fieldset:not([disabled])').wait_for()
             set_fields(v,{"firstName":"Voluntar","lastName":"Sintetic A","email":email,"password":PASSWORD,"confirmPassword":PASSWORD})
             for _ in range(10):
                 if v.get_by_role("checkbox").get_attribute("aria-checked")=="true": break

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useState, useTransition } from "react"
+import { Suspense, useEffect, useState, useTransition } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,6 +15,8 @@ function DonorRegisterForm() {
     const volunteer = useSearchParams().get("portal")==="volunteer"
     const callbackURL = volunteer ? "/voluntariat/inregistrare" : "/profil"
     const router = useRouter()
+    const [ready,setReady] = useState(false)
+    useEffect(()=>setReady(true),[])
     const [pending, startTransition] = useTransition()
     const [error, setError] = useState<string | null>(null)
     const [terms, setTerms] = useState(false)
@@ -90,7 +92,8 @@ function DonorRegisterForm() {
                     </p>
                 </div>
 
-                <form onSubmit={onSubmit} className="space-y-4">
+                <form method="post" onSubmit={onSubmit}>
+                    <fieldset disabled={!ready || pending} className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="firstName">Prenume</Label>
@@ -177,6 +180,7 @@ function DonorRegisterForm() {
                     <Button type="submit" className="w-full" disabled={pending || !terms}>
                         {pending ? "Se creează contul..." : "Creează cont"}
                     </Button>
+                    </fieldset>
                 </form>
 
                 <p className="text-sm text-slate-600">
