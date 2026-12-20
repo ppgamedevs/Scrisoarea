@@ -10,16 +10,12 @@ import { SignaturePad, SignaturePadRef } from "@/components/ui/signature-pad"
 import { validateCNP } from "@/lib/validations/ro-tax"
 import { LegalLink } from "@/components/legal/legal-dialog"
 
-const FISCAL_YEAR =
-    typeof process !== "undefined" && process.env.NEXT_PUBLIC_FORM_230_FISCAL_YEAR
-        ? process.env.NEXT_PUBLIC_FORM_230_FISCAL_YEAR
-        : String(new Date().getFullYear() - 1)
-
-export default function Form230() {
+export default function Form230({ fiscalYear }: { fiscalYear: number }) {
+    const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
     const [cnpError, setCnpError] = useState("")
     const [optionTwoYears, setOptionTwoYears] = useState(false)
-    const [shareData, setShareData] = useState(true)
+    const [shareData, setShareData] = useState(false)
     const [consentTerms, setConsentTerms] = useState(false)
     const [consentPrivacy, setConsentPrivacy] = useState(false)
     const sigRef = useRef<SignaturePadRef>(null)
@@ -28,6 +24,7 @@ export default function Form230() {
         e.preventDefault()
         setLoading(true)
         setCnpError("")
+        setError("")
 
         const formData = new FormData(e.currentTarget)
         const cnp = String(formData.get("cnp") || "")
@@ -38,14 +35,14 @@ export default function Form230() {
             return
         }
 
-        if (sigRef.current?.isEmpty()) {
-            alert("Te rugăm să semnezi formularul.")
+        if (!sigRef.current || sigRef.current.isEmpty()) {
+            setError("Te rugăm să semnezi formularul.")
             setLoading(false)
             return
         }
 
         if (!consentTerms || !consentPrivacy) {
-            alert("Te rugăm să accepți termenii și prelucrarea datelor.")
+            setError("Te rugăm să confirmi termenii și informarea privind datele.")
             setLoading(false)
             return
         }
@@ -58,11 +55,12 @@ export default function Form230() {
         formData.set("consentPrivacy", consentPrivacy ? "on" : "")
 
         try {
-            await submitForm230(formData)
+            const result = await submitForm230(formData)
+            if (result?.error) { setError(result.error); setLoading(false) }
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err)
             if (message === "NEXT_REDIRECT" || message.includes("NEXT_REDIRECT")) return
-            alert("Eroare: " + message)
+            setError("Formularul nu a putut fi trimis. Încearcă din nou.")
             setLoading(false)
         }
     }
@@ -72,9 +70,10 @@ export default function Form230() {
             onSubmit={handleSubmit}
             className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8"
         >
+            <input type="hidden" name="fiscalYear" value={fiscalYear} />
             <div className="rounded-lg border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm text-indigo-900">
                 Formular ANAF <strong>230</strong> (cod <strong>14.13.04.13</strong>), OPANAF
-                103/22.01.2025 — anul fiscal al veniturilor: <strong>{FISCAL_YEAR}</strong>
+                103/22.01.2025 — anul fiscal al veniturilor: <strong>{fiscalYear}</strong>
             </div>
 
             <div className="space-y-4">
@@ -107,6 +106,7 @@ export default function Form230() {
 
                 <div className="space-y-2">
                     <Label htmlFor="cnp">Cod numeric personal (CNP)</Label>
+                    <p className="text-xs text-slate-500">Dacă folosești un NIF, completează formularul prin <a className="underline" href="https://www.anaf.ro/declaratii/d230/">portalul ANAF</a>.</p>
                     <Input
                         id="cnp"
                         name="cnp"
@@ -202,8 +202,8 @@ export default function Form230() {
                 <label className="flex items-start gap-2 text-sm text-slate-700">
                     <Checkbox checked={shareData} onCheckedChange={(v) => setShareData(v === true)} />
                     <span>
-                        Sunt de acord ca datele mele de identificare să fie transmise entității
-                        beneficiare
+                        Opțional: sunt de acord ca ANAF să comunice asociației datele mele de
+                        identificare și suma redirecționată.
                     </span>
                 </label>
             </div>
@@ -244,6 +244,7 @@ export default function Form230() {
                 </div>
             </div>
 
+            {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
             <Button
                 type="submit"
                 className="w-full bg-indigo-600 py-6 text-lg text-white hover:bg-indigo-700"

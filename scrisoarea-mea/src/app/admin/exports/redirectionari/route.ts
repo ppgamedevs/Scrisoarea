@@ -9,6 +9,7 @@ export async function GET() {
     }
 
     const requests = await prisma.taxRedirectionRequest.findMany({
+        where: { status: { not: 'CANCELLED' } },
         orderBy: { createdAt: 'desc' }
     })
 
@@ -42,6 +43,7 @@ export async function GET() {
     return new NextResponse(csv, {
         headers: {
             'Content-Type': 'text/csv',
+            'Cache-Control': 'private, no-store',
             'Content-Disposition': `attachment; filename="redirectionari_${new Date().toISOString().slice(0, 10)}.csv"`
         }
     })
