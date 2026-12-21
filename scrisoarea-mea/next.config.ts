@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/fond", destination: "/transparenta#fondul-pentru-alte-dorinte", permanent: true },
       { source: "/scrisori/categorie/haine", destination: "/scrisori/categorie/imbracaminte", permanent: true },
       { source: "/scrisori/categorie/rechizite", destination: "/scrisori/categorie/educatie", permanent: true },
       { source: "/scrisori/categorie/altceva", destination: "/scrisori/categorie/altele", permanent: true },
