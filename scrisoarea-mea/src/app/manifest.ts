@@ -8,17 +8,17 @@ export default function manifest(): MetadataRoute.Manifest {
         description: SITE_DESCRIPTION,
         start_url: "/",
         display: "standalone",
-        background_color: "#fffaf3",
-        theme_color: "#0f766e",
+        background_color: "#FAF6F0",
+        theme_color: "#7B3424",
         lang: "ro",
         icons: [
             {
-                src: "/brand/visuri-pe-hartie-logo.png",
+                src: "/brand/icon-teracota-192.png",
                 sizes: "192x192",
                 type: "image/png",
             },
             {
-                src: "/brand/visuri-pe-hartie-logo.png",
+                src: "/brand/icon-teracota-512.png",
                 sizes: "512x512",
                 type: "image/png",
             },
