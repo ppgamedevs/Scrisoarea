@@ -95,8 +95,8 @@ export default function FulfillmentModule({
         try {
             await submitAwb(claimId, awb, provider)
             setView('CONFIRMATION')
-        } catch (e: any) {
-            alert("Eroare: " + e.message)
+        } catch (e: unknown) {
+            alert(e instanceof Error ? "Eroare: " + e.message : "AWB-ul nu a putut fi trimis.")
         } finally {
             setLoading(false)
         }
@@ -151,7 +151,7 @@ export default function FulfillmentModule({
                     <p className="text-sm text-slate-500 mb-4 md:mb-6 leading-relaxed">
                         Poți cumpăra și expedia personal cadoul. Îți vom oferi adresa centrului partener și instrucțiuni pas cu pas. Este o experiență magică!
                     </p>
-                    <Button onClick={() => setView(isLoggedIn ? 'EMAIL_FORM' : 'LOGIN_REQUIRED')} className="w-full text-base md:text-lg min-h-11 md:h-14 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-lg shadow-blue-200 rounded-xl transition-all md:hover:scale-[1.02]">
+                    <Button onClick={() => setView(isLoggedIn ? 'EMAIL_FORM' : 'LOGIN_REQUIRED')} className="w-full text-base md:text-lg min-h-11 md:h-14 rounded-xl border border-input bg-card text-foreground shadow-sm transition-colors hover:bg-secondary">
                         Vreau să pregătesc cadoul ✨
                     </Button>
                     <p className="text-xs text-slate-400 mt-2">
@@ -173,7 +173,7 @@ export default function FulfillmentModule({
                     Trebuie să te autentifici cu succes pentru a putea pregăti acest cadou.
                 </p>
                 <div className="mt-6 space-y-3">
-                    <Button asChild className="h-12 w-full rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-base text-white shadow-lg shadow-blue-200 hover:from-blue-700 hover:to-blue-600">
+                    <Button asChild className="h-12 w-full rounded-xl bg-primary text-base text-primary-foreground shadow-lg shadow-blue-200/70 hover:bg-[var(--vph-clay-hover)]">
                         <Link href={loginHref}>Intră în cont</Link>
                     </Button>
                     <Button asChild variant="outline" className="h-12 w-full rounded-xl border-slate-200 text-base text-slate-800 hover:bg-slate-50">

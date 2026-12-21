@@ -2,7 +2,8 @@
 
 import { SITE_URL } from "@/lib/seo/site"
 import { getStripe, isStripeConfigured } from "@/lib/stripe"
-import { ensureMonthlyPrice, isMonthlyAmount } from "@/lib/monthly-subscription"
+import { monthlyLineItem } from "@/lib/monthly-subscription"
+import { isMonthlyBani, MONTHLY_AMOUNT_HELP } from "@/lib/monthly-amounts"
 
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
@@ -17,16 +18,17 @@ import {
 
 type StartResult = { success: true; url: string } | { success: false; error: string }
 
-export async function startMonthlySubscription(amount: number): Promise<StartResult> {
+export async function startMonthlySubscription(bani: number): Promise<StartResult> {
     if (!isStripeConfigured()) {
         return { success: false, error: "Plățile cu cardul nu sunt disponibile momentan." }
     }
-    if (!isMonthlyAmount(amount)) {
-        return { success: false, error: "Alege 10, 25 sau 50 lei pe lună." }
+    if (!isMonthlyBani(bani)) {
+        return { success: false, error: MONTHLY_AMOUNT_HELP }
     }
+    const amount = String(bani / 100)
 
     try {
-        const priceId = await ensureMonthlyPrice(amount)
+        const lineItem = await monthlyLineItem(bani)
         const user = await getSession()
         const ownerMetadata: Record<string, string> = {}
         if (user?.emailVerified && (user.role === "DONOR" || user.role === "SPONSOR") &&
@@ -38,22 +40,22 @@ export async function startMonthlySubscription(amount: number): Promise<StartRes
             locale: "ro",
             billing_address_collection: "auto",
             phone_number_collection: { enabled: false },
-            line_items: [{ price: priceId, quantity: 1 }],
+            line_items: [lineItem],
             metadata: {
                 kind: "monthly_support",
-                amount: String(amount),
+                amount,
             },
             subscription_data: {
                 description: "Donație lunară pentru funcționarea Visuri pe hârtie",
                 metadata: {
                     kind: "monthly_support",
-                    amount: String(amount),
+                    amount,
                     ...ownerMetadata,
                 },
             },
             custom_text: {
                 submit: {
-                    message: "Abonament lunar, separat de donația pentru o scrisoare. Îl poți opri oricând.",
+                    message: "Donație lunară pentru funcționarea asociației, separată de cadourile copiilor. Poți opri oricând.",
                 },
             },
             success_url: `${SITE_URL}/donatie-lunara/confirmare?session_id={CHECKOUT_SESSION_ID}`,

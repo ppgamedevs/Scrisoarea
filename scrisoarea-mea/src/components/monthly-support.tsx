@@ -1,83 +1,133 @@
 "use client"
 
-import { useState } from "react"
-import { Heart } from "lucide-react"
+import { useId, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { startMonthlySubscription } from "@/app/actions/subscribe"
-import { MONTHLY_AMOUNTS, type MonthlyAmount } from "@/lib/monthly-amounts"
+import {
+    isMonthlyAmount,
+    MONTHLY_AMOUNTS,
+    MONTHLY_AMOUNT_HELP,
+    parseMonthlyAmountBani,
+    type MonthlyAmount,
+} from "@/lib/monthly-amounts"
+import { cn } from "@/lib/utils"
 
 export function MonthlySupportCard({ initialAmount = 25 }: { initialAmount?: number }) {
-    const [amount, setAmount] = useState<MonthlyAmount>(
-        MONTHLY_AMOUNTS.includes(initialAmount as MonthlyAmount) ? (initialAmount as MonthlyAmount) : 25
+    const [option, setOption] = useState<MonthlyAmount | "custom">(
+        isMonthlyAmount(initialAmount) ? initialAmount : "custom",
+    )
+    const [customAmount, setCustomAmount] = useState(
+        () => isMonthlyAmount(initialAmount) ? "" : String(initialAmount).replace(".", ","),
     )
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
+    const [amountError, setAmountError] = useState(false)
+    const amountId = useId()
+    const helpId = useId()
+    const headingId = useId()
+    const options = [...MONTHLY_AMOUNTS, "custom" as const]
 
-    const start = async () => {
-        setLoading(true)
+    async function start(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        if (loading) return
         setError("")
-        const result = await startMonthlySubscription(amount)
-        if (!result.success) {
-            setError(result.error)
-            setLoading(false)
+        setAmountError(false)
+        const bani = option === "custom" ? parseMonthlyAmountBani(customAmount) : option * 100
+        if (bani === null) {
+            setAmountError(true)
+            setError(MONTHLY_AMOUNT_HELP)
             return
         }
-        window.location.assign(result.url)
+
+        setLoading(true)
+        try {
+            const result = await startMonthlySubscription(bani)
+            if (result.success) {
+                window.location.assign(result.url)
+                return
+            }
+            setError(result.error)
+        } catch {
+            setError("Donația lunară nu a putut fi inițiată. Încearcă din nou.")
+        }
+        setLoading(false)
     }
 
     return (
-        <div className="rounded-3xl border border-white/40 bg-white/80 p-4 text-center shadow-2xl backdrop-blur-xl sm:p-8 md:p-12">
-            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-600 md:mb-6 md:px-4 md:py-1.5 md:text-sm">
-                <Heart className="w-4 h-4 fill-rose-600" />
-                Devino Eroul Nostru
-            </span>
-
-            <h2 className="mb-2 text-xl font-black tracking-tight text-slate-900 sm:mb-6 sm:text-3xl md:text-5xl">
-                Ajută-ne să ținem <span className="text-blue-600">lumina aprinsă.</span>
+        <section
+            aria-labelledby={headingId}
+            className="rounded-3xl border border-[var(--vph-clay)]/25 bg-[var(--vph-paper)] px-4 py-6 text-center text-[var(--vph-ink)] sm:px-10 sm:py-11"
+        >
+            <p className="mb-4 text-sm font-semibold text-[var(--vph-clay)]">Sprijin lunar</p>
+            <h2 id={headingId} className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+                Ajută-ne să ținem <em className="vph-handwritten-accent">lumina aprinsă.</em>
             </h2>
-
-            <p className="mx-auto mb-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mb-10 sm:text-lg">
-                Suntem o echipă mică cu visuri mari. Contribuția ta lunară ne asigură continuitatea și ne ajută să găsim copiii, să verificăm poveștile și să livrăm bucurie constant, lună de lună.
+            <p className="mx-auto mb-7 max-w-2xl text-base leading-relaxed text-[var(--vph-subtle)] sm:text-lg">
+                100% din donațiile pentru scrisori merg direct la cadourile copiilor. Contribuția ta lunară separată acoperă funcționarea asociației: platformă, verificarea cazurilor și logistică.
             </p>
 
-            <div className="mx-auto mb-5 grid max-w-lg grid-cols-3 gap-2 sm:mb-8 sm:gap-4">
-                {MONTHLY_AMOUNTS.map((value) => {
-                    const selected = amount === value
-                    return (
-                        <Button
-                            key={value}
-                            type="button"
-                            variant="outline"
-                            onClick={() => setAmount(value)}
-                            aria-pressed={selected}
-                            className={
-                                selected
-                                    ? "min-h-12 min-w-0 px-1 text-sm font-bold sm:h-16 sm:text-lg border-2 border-blue-200 bg-blue-50/50 text-blue-800 hover:border-blue-600 hover:bg-blue-100 transition-colors rounded-xl shadow-sm sm:rounded-2xl"
-                                    : "min-h-12 min-w-0 px-1 text-sm font-bold sm:h-16 sm:text-lg border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 transition-colors rounded-xl sm:rounded-2xl"
-                            }
-                        >
-                            {value} Lei
-                        </Button>
-                    )
-                })}
-            </div>
-
-            <div>
+            <form onSubmit={start} aria-busy={loading}>
+                <fieldset disabled={loading} className="mx-auto mb-6 max-w-xl">
+                    <legend className="sr-only">Alege suma donației lunare</legend>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        {options.map((value) => (
+                            <Button
+                                key={value}
+                                type="button"
+                                variant="outline"
+                                aria-pressed={option === value}
+                                onClick={() => {
+                                    setOption(value)
+                                    setError("")
+                                    setAmountError(false)
+                                }}
+                                className={cn(
+                                    "h-12 rounded-xl border px-3 text-sm font-semibold shadow-none focus-visible:ring-[var(--vph-clay)]",
+                                    option === value
+                                        ? "border-[var(--vph-clay)] bg-[var(--vph-clay)] text-white hover:bg-[var(--vph-clay)] hover:text-white"
+                                        : "border-[var(--vph-control)] bg-transparent text-[var(--vph-ink)] hover:border-[var(--vph-clay)] hover:bg-[var(--vph-clay)]/8 hover:text-[var(--vph-clay)]",
+                                )}
+                            >
+                                {value === "custom" ? "Altă sumă" : value + " Lei"}
+                            </Button>
+                        ))}
+                    </div>
+                    {option === "custom" && (
+                        <div className="mx-auto mt-4 max-w-xs text-left">
+                            <label htmlFor={amountId} className="block text-sm font-semibold">Suma lunară în lei</label>
+                            <input
+                                id={amountId}
+                                type="text"
+                                inputMode="decimal"
+                                maxLength={7}
+                                value={customAmount}
+                                aria-describedby={helpId}
+                                aria-invalid={amountError || undefined}
+                                onChange={(event) => {
+                                    setCustomAmount(event.target.value)
+                                    setError("")
+                                    setAmountError(false)
+                                }}
+                                placeholder="Ex. 35,50"
+                                className="mt-2 h-12 w-full rounded-xl border border-[var(--vph-control)] bg-card px-3 text-[var(--vph-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vph-clay)]"
+                            />
+                            <p id={helpId} className="mt-2 text-sm text-[var(--vph-subtle)]">{MONTHLY_AMOUNT_HELP}</p>
+                        </div>
+                    )}
+                </fieldset>
                 <Button
-                    type="button"
+                    type="submit"
                     size="lg"
                     disabled={loading}
-                    onClick={start}
-                    className="min-h-12 w-full max-w-sm whitespace-normal rounded-full bg-slate-900 px-4 py-2 text-base font-bold text-white shadow-xl shadow-slate-200 transition-colors hover:bg-slate-800 sm:h-14 sm:w-auto sm:px-8 sm:text-lg"
+                    className="min-h-12 h-auto w-full whitespace-normal rounded-full bg-[var(--vph-clay)] px-6 py-3 text-base font-semibold text-white hover:bg-[var(--vph-clay)]/90 focus-visible:ring-[var(--vph-clay)] sm:w-auto"
                 >
                     {loading ? "Se deschide Stripe..." : "Activează Donația Lunară"}
                 </Button>
-                <p className="text-xs text-slate-400 mt-4 font-medium">
-                    Abonament lunar, separat de donația pentru o scrisoare. Îl poți opri oricând.
+                {error && <p role="alert" className="mt-3 text-sm font-semibold text-[var(--vph-clay)]">{error}</p>}
+                <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[var(--vph-subtle)]">
+                    Donație lunară pentru funcționarea asociației, separată de cadourile copiilor. Poți opri oricând. Securizat prin Stripe.
                 </p>
-                <p className="text-xs text-slate-400 mt-1 font-medium">✨ Securizat prin Stripe • Poți dona și anonim</p>
-                {error ? <p className="text-sm text-rose-600 mt-3">{error}</p> : null}
-            </div>
-        </div>
+            </form>
+        </section>
     )
 }

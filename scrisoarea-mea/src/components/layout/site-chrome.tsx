@@ -4,7 +4,6 @@ import { getSession } from "@/lib/auth"
 import { HeaderNavClient } from "@/components/layout/header-nav-client"
 import { HeaderShell } from "@/components/layout/header-shell"
 import { LegalLink } from "@/components/legal/legal-dialog"
-import { FooterAccessButtons } from "@/components/layout/footer-access-buttons"
 
 const LOGO_SRC = "/brand/visuri-pe-hartie-logo.webp"
 const LOGO_WIDTH = 2050
@@ -15,11 +14,23 @@ export async function SiteHeader() {
 
     return (
         <HeaderShell>
-            <div className="container mx-auto grid min-h-14 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:min-h-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
+                <defs>
+                    <filter id="vph-logo-tone" colorInterpolationFilters="sRGB">
+                        <feColorMatrix type="matrix" values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 1 0" />
+                        <feComponentTransfer>
+                            <feFuncR type="table" tableValues=".10 .13 .31 .46 .54 .70 .86 1" />
+                            <feFuncG type="table" tableValues=".10 .13 .15 .19 .25 .44 .70 .99" />
+                            <feFuncB type="table" tableValues=".10 .13 .13 .14 .16 .32 .57 .97" />
+                        </feComponentTransfer>
+                    </filter>
+                </defs>
+            </svg>
+            <div className="mx-auto grid min-h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 sm:px-8 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-12">
                 <Link
                     href="/"
                     aria-label="Visuri pe hartie – Acasă"
-                    className="flex min-h-11 min-w-0 items-center justify-self-start"
+                    className="col-start-1 row-start-1 flex min-h-16 min-w-0 items-center justify-self-start"
                 >
                     <Image
                         src={LOGO_SRC}
@@ -27,7 +38,7 @@ export async function SiteHeader() {
                         width={LOGO_WIDTH}
                         height={LOGO_HEIGHT}
                         priority
-                        className="h-auto w-full max-w-[min(34vw,128px)] object-contain sm:max-w-[160px] xl:max-w-[180px]"
+                        className="vph-brand-logo h-auto w-full max-w-[min(52vw,165px)] object-contain xl:max-w-[180px]"
                     />
                 </Link>
 
@@ -37,13 +48,10 @@ export async function SiteHeader() {
     )
 }
 
-export async function SiteFooter() {
-    const session = await getSession()
-    const showPartnerAccess = session?.role !== "DONOR"
-
+export function SiteFooter() {
     return (
-        <footer className="bg-[var(--pastel-sage)]/50 border-t pt-8 pb-8 text-slate-600 text-sm md:pt-16 md:pb-12">
-            <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-12 mb-6 md:mb-12">
+        <footer className="bg-[var(--vph-sand)] border-t pt-8 pb-8 text-slate-600 text-sm md:pt-16 md:pb-12">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-9 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-12 mb-10">
                 <div className="space-y-4">
                     <Link href="/" aria-label="Visuri pe hartie – Acasă" className="inline-block">
                         <Image
@@ -51,11 +59,11 @@ export async function SiteFooter() {
                             alt="Visuri pe hartie"
                             width={LOGO_WIDTH}
                             height={LOGO_HEIGHT}
-                            className="h-12 md:h-14 w-auto object-contain"
+                            className="vph-brand-logo h-12 md:h-14 w-auto object-contain"
                         />
                     </Link>
                     <p className="leading-relaxed text-slate-500">
-                        Platforma tehnologică 100% transparentă care conectează direct donatorii cu nevoile verificate ale copiilor din medii vulnerabile. Fără comisioane. Fără intermediari.
+                        Dorințe verificate, cadouri și dovezi de livrare. Contribuțiile lunare pentru funcționarea asociației sunt separate de donațiile pentru scrisori.
                     </p>
                     <div className="text-xs text-slate-400 space-y-1 mt-4">
                         <p><strong>Asociația pentru visuri și oportunități</strong></p>
@@ -76,10 +84,12 @@ export async function SiteFooter() {
                         <li><Link href="/scrisori" className="hover:text-teal-600 transition-colors inline-block py-2">Toate Scrisorile</Link></li>
                         <li><Link href="/directioneaza-35" className="text-[var(--brand)] font-semibold hover:underline inline-block py-2">Redirecționează 3.5%</Link></li>
                         <li><Link href="/directioneaza-20" className="text-[var(--brand)] font-semibold hover:underline inline-block py-2">Sponsorizare companii</Link></li>
-                        <li><Link href="/impact" className="hover:text-teal-600 transition-colors inline-block py-2">Dovezi de Impact</Link></li>
+                        <li><Link href="/impact" className="hover:text-teal-600 transition-colors inline-block py-2">Impact</Link></li>
                         <li><Link href="/fond" className="hover:text-teal-600 transition-colors inline-block py-2">Fondul pentru alte dorințe</Link></li>
                         <li><Link href="/transparenta" className="hover:text-teal-600 transition-colors inline-block py-2">Rapoarte Financiare</Link></li>
-                        <li><Link href="/contact" className="hover:text-teal-600 transition-colors inline-block py-2">Contact</Link></li>
+                        <li><Link href="/despre" className="hover:text-primary transition-colors inline-block py-2">Despre</Link></li>
+                        <li><Link href="/contact" className="hover:text-primary transition-colors inline-block py-2">Contact</Link></li>
+                        <li><Link href="/partner" className="hover:text-primary transition-colors inline-block py-2">Portal instituții</Link></li>
                     </ul>
                 </div>
 
@@ -105,16 +115,13 @@ export async function SiteFooter() {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 border-t pt-5 flex flex-col md:flex-row justify-between items-center text-xs text-slate-400 gap-4 md:pt-8 md:gap-6">
+            <div className="mx-auto max-w-7xl border-t px-5 pt-8 text-xs text-muted-foreground sm:px-8 lg:px-12">
                 <div className="flex flex-col gap-2">
                     <p>&copy; {new Date().getFullYear()} Asociația pentru visuri și oportunități. Cod Open Source.</p>
                     <div className="flex items-center gap-3 mt-2">
-                        <span className="opacity-70">Plăți securizate prin</span>
+                        <span className="text-slate-500">Plăți securizate prin</span>
                         <span className="font-bold text-slate-500">Stripe</span>
                     </div>
-                </div>
-                <div className="flex flex-wrap gap-4 items-center justify-center">
-                    <FooterAccessButtons showPartnerAccess={showPartnerAccess} />
                 </div>
             </div>
         </footer>
