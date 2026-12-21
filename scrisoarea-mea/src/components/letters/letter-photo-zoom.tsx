@@ -18,6 +18,7 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
     const closeRef = useRef<HTMLButtonElement>(null)
     const triggerRef = useRef<HTMLButtonElement>(null)
     const activePointer = useRef<number | null>(null)
+    const closeTimer = useRef<number | null>(null)
 
     useEffect(() => {
         if (!open) return
@@ -31,6 +32,10 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
         closeRef.current?.focus()
         return () => {
             activePointer.current = null
+            if (closeTimer.current !== null) {
+                window.clearTimeout(closeTimer.current)
+                closeTimer.current = null
+            }
             trigger?.focus({ preventScroll: true })
             document.body.style.overflow = previousOverflow
             window.removeEventListener("keydown", onKeyDown)
@@ -136,12 +141,12 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                               onClick={() => setOpen(false)}
                               onPointerUp={(event) => {
                                   if (event.pointerType === "mouse" || !event.isPrimary) return
-                                  // Some touch browsers suppress the compatibility click after a drag.
                                   const target = document.elementFromPoint(event.clientX, event.clientY)
-                                  if (event.currentTarget.contains(target)) {
-                                      event.preventDefault()
-                                      setOpen(false)
-                                  }
+                                  if (!event.currentTarget.contains(target)) return
+                                  // Let the native click close first. Keep the dialog in place so
+                                  // a delayed touch click cannot land on the underlying page.
+                                  if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
+                                  closeTimer.current = window.setTimeout(() => setOpen(false), 400)
                               }}
                           >
                               <X aria-hidden="true" className="pointer-events-none h-5 w-5" />
