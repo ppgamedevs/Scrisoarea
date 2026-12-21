@@ -174,7 +174,7 @@ export function HeaderNavClient({ role }: { role: Role | null }) {
             <Button type="button" variant="ghost" className="hidden min-h-11 px-2.5 text-slate-600 hover:text-teal-700 lg:inline-flex" onClick={() => openOverlay("partner")}>
               Portal instituții
             </Button>
-            <Button type="button" className="min-h-11 shrink-0 rounded-full bg-[var(--brand)] px-4 font-semibold text-[var(--brand-foreground)] hover:bg-teal-700" onClick={() => openOverlay("donor")}>
+            <Button type="button" variant="outline" className="min-h-11 shrink-0 rounded-full border-[var(--vph-control)] bg-card px-4 font-semibold text-foreground hover:bg-secondary hover:text-foreground" onClick={() => openOverlay("donor")}>
               Cont
             </Button>
           </>
