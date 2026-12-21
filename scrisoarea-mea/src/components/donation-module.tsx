@@ -113,10 +113,10 @@ export default function DonationModule({
     }
 
     return (
-        <div className="bg-[var(--pastel-cream)] border text-slate-800 border-slate-200 shadow-xl shadow-slate-200/50 rounded-2xl p-8 space-y-6">
+        <div id="donation-form" className="scroll-mt-20 space-y-3 text-slate-800 md:space-y-6">
             <div>
                 <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Trimite un cadou</p>
-                <div className="text-4xl font-black text-slate-900 mb-2">
+                <div className="mb-1 text-3xl font-black text-slate-900 md:mb-2 md:text-4xl">
                     {formatCurrency(remainingAmount)}
                 </div>
                 <p className="text-sm text-slate-500">
@@ -162,7 +162,7 @@ export default function DonationModule({
                 </div>
             </div>
 
-            <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-white p-4">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 md:p-4">
                 <input
                     type="checkbox"
                     checked={isAnonymous}
@@ -177,7 +177,7 @@ export default function DonationModule({
                 </span>
             </label>
 
-            <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div className="space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-3 md:p-4">
                 {isAnonymous ? (
                     <>
                         <p className="text-sm font-medium text-slate-700">Chitanță (opțional)</p>
@@ -227,7 +227,7 @@ export default function DonationModule({
             )}
 
             <Button
-                className="w-full text-lg h-14 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-lg shadow-blue-200 rounded-xl transition-all hover:scale-[1.02]"
+                className="h-12 w-full rounded-xl bg-blue-600 text-base text-white shadow-md shadow-blue-200 hover:bg-blue-700 md:h-14 md:text-lg"
                 onClick={handleDonate}
                 disabled={loading || !customAmount || Number(customAmount) < 5 || remainingAmount <= 0}
             >

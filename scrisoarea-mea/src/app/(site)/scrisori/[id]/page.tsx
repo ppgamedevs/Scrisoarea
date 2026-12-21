@@ -15,7 +15,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { pageMetadata } from "@/lib/seo/metadata"
 import { categoryLabel, resolveCategory } from "@/lib/seo/categories"
 import { ogImageUrl } from "@/lib/seo/site"
-import { Sparkles, PlayCircle, Heart, ArrowLeft } from "lucide-react"
+import { Sparkles, Heart } from "lucide-react"
 import { canManageLetter } from "@/lib/permissions"
 import {
     LetterModeration,
@@ -36,6 +36,8 @@ import PartnerActionsPanel from "@/components/partner-actions-panel"
 import { LetterPhotoZoom } from "@/components/letters/letter-photo-zoom"
 import { Button } from "@/components/ui/button"
 import { isNewLetter } from "@/lib/new-letter"
+import { StickyDonationBar } from "@/components/letters/sticky-donation-bar"
+import { LetterBackLink } from "@/components/letters/letter-back-link"
 
 export const revalidate = 3600
 
@@ -230,22 +232,31 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
 
     const isManaging = canManageLetter(session, letter)
     const isPartnerLoggedIn = session?.role === 'PARTNER'
+    const donationEligible =
+        !isManaging &&
+        !isPartnerLoggedIn &&
+        !isDonationDisabled &&
+        !isFullyFunded &&
+        !activeClaim
+    const stickyStatus = externallyFulfilled
+        ? "Îndeplinită extern"
+        : activeClaim && !ownsReservation
+          ? "Rezervată"
+          : isFullyFunded || isDonationDisabled
+            ? "Donații închise"
+            : "Disponibilă"
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-20 font-sans">
+        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-[calc(var(--sticky-cta-offset,5.5rem)+1rem)] font-sans lg:pb-20">
             <JsonLd data={[jsonLd, breadcrumbs]} />
             {/* Header Status Bar */}
-            <div className="container mx-auto px-4 py-8 max-w-6xl">
-                {/* Back Button */}
-                <div className="mb-6">
-                    <Link href="/scrisori" className="inline-flex items-center text-sm text-slate-500 hover:text-slate-900 transition-colors gap-1 group">
-                        <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                        Înapoi la scrisori
-                    </Link>
+            <div className="container mx-auto max-w-6xl px-4 py-3 md:py-8">
+                <div className="mb-2 md:mb-6">
+                    <LetterBackLink />
                 </div>
 
-                <div className="mb-10 pb-8 border-b border-slate-200">
-                    <div className="flex flex-wrap gap-2 mb-4">
+                <div className="mb-3 border-b border-slate-200 pb-3 md:mb-10 md:pb-8">
+                    <div className="mb-2 flex flex-wrap gap-1.5 md:mb-4 md:gap-2">
                         <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-200">{letter.category}</Badge>
                         {isNewLetter(letter) && (
                             <Badge className="border-none bg-teal-700 text-white hover:bg-teal-700">Nou</Badge>
@@ -265,8 +276,8 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                         {activeRule && <Badge className="bg-purple-100 text-purple-800 border-none">⚡ Matching 1:1 Activ</Badge>}
                     </div>
 
-                    <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">
-                        Dorința lui {letter.childFirstName}, <span className="text-slate-400 font-light">{letter.childAge} ani</span>
+                    <h1 className="mb-2 text-2xl font-bold tracking-tight text-slate-900 md:mb-4 md:text-5xl">
+                        Dorința lui {letter.childFirstName}, <span className="font-light text-slate-400">{letter.childAge} ani</span>
                     </h1>
                     {ownsShipment && activeClaim?.awbProvider && activeClaim.awbNumber ? (
                         <p className="mb-4 text-sm text-slate-600">
@@ -275,7 +286,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                             AWB: <span className="font-semibold text-slate-900">{activeClaim.awbNumber}</span>
                         </p>
                     ) : null}
-                    <p data-seo-summary className="text-slate-600 max-w-2xl">
+                    <p data-seo-summary className="max-w-2xl text-sm leading-relaxed text-slate-600 max-md:sr-only md:text-base">
                         {isIndividualCasesProfile(letter.institution.profileKind) ? (
                             publiclyVisible
                                 ? publicLetterPartnerExplanation(letter.institution, true)
@@ -289,7 +300,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                         )}
                     </p>
 
-                    <div className="flex items-center gap-2 text-slate-500 text-lg">
+                    <div className="mt-2 flex items-center gap-2 text-sm text-slate-500 md:mt-2 md:text-lg">
                         <span>adusă de</span>
                         <Link href={`/partener/${letter.institution.slug}`} className="font-medium text-blue-600 hover:underline decoration-blue-200 underline-offset-4">
                             {institutionPublicDisplayName(letter.institution)}
@@ -298,11 +309,17 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                             <span className="inline-flex items-center justify-center w-5 h-5 bg-blue-100 text-blue-600 rounded-full text-[10px]" title="Verificat">✓</span>
                         )}
                     </div>
+                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 lg:hidden">
+                        <div>
+                            <p className="text-base font-black text-slate-900">{formatCurrency(remaining)}</p>
+                            <p className="text-xs text-slate-500">mai sunt necesari din {formatCurrency(target)}</p>
+                        </div>
+                        <span className="text-sm font-bold text-blue-600">{percentage}%</span>
+                    </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                    {/* Left Column (Media & Story) */}
-                    <div className="lg:col-span-7 space-y-10">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-12">
+                    <div className="space-y-4 lg:col-span-7 lg:space-y-10">
                         <section className="bg-slate-900 rounded-2xl shadow-xl overflow-hidden relative group border border-slate-800">
                             {isVideo ? (
                                 <div className="aspect-video relative w-full bg-black">
@@ -321,22 +338,20 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                             )}
                         </section>
 
-                        <section className="prose prose-lg prose-slate max-w-none">
-                            <h3 className="font-bold text-2xl text-slate-900 mb-4 flex items-center gap-2">
-                                <span className="text-3xl">📖</span> Povestea lui {letter.childFirstName}
+                        <section className="prose prose-slate max-w-none">
+                            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900 md:mb-4 md:text-2xl">
+                                <span className="text-2xl md:text-3xl">📖</span> Povestea lui {letter.childFirstName}
                             </h3>
-                            <div className="bg-[var(--pastel-blue)]/30 p-8 rounded-2xl border border-slate-100 shadow-sm relative">
-                                <span className="absolute top-4 left-4 text-6xl text-[var(--pastel-blue)] font-serif leading-none select-none">“</span>
-                                <p className="text-slate-700 italic relative z-10 leading-loose">
+                            <div className="relative rounded-2xl border border-slate-100 bg-[var(--pastel-blue)]/30 p-4 shadow-sm md:p-8">
+                                <p className="relative z-10 text-sm italic leading-relaxed text-slate-700 md:text-base md:leading-loose">
                                     {letter.childStory || "Povestea nu a fost încă transcrisă, dar nevoia este reală și verificată."}
                                 </p>
-                                <span className="absolute bottom-4 right-4 text-6xl text-[var(--pastel-blue)] font-serif leading-none select-none rotate-180">“</span>
                             </div>
                         </section>
 
                         <section>
-                            <h3 className="font-bold text-xl text-slate-900 mb-6 flex items-center gap-2">
-                                <span className="text-2xl">🎁</span> Ce își dorește
+                            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900 md:mb-6 md:text-xl">
+                                <span className="text-xl md:text-2xl">🎁</span> Ce își dorește
                             </h3>
                             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                                 <ul className="divide-y">
@@ -346,7 +361,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                             return (
                                                 <li
                                                     key={idx}
-                                                    className="p-4 flex justify-between gap-4 text-sm"
+                                                    className="flex justify-between gap-4 p-3 text-sm md:p-4"
                                                 >
                                                     <span className="font-medium text-slate-900">
                                                         {item.name}
@@ -364,13 +379,13 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                         <li className="p-4 text-slate-700">{letter.wishList}</li>
                                     )}
                                 </ul>
-                                <div className="p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center justify-between border-t bg-slate-50">
+                                <div className="flex flex-col items-center justify-between gap-2 border-t bg-slate-50 p-3 md:flex-row md:gap-6 md:p-8">
                                     <div className="flex-1">
                                         <p className="text-sm text-slate-500">
                                             Suma necesară este stabilită de administrator după verificare.
                                         </p>
                                     </div>
-                                    <div className="text-right shrink-0 bg-white px-6 py-4 rounded-xl border border-slate-100">
+                                    <div className="shrink-0 rounded-xl border border-slate-100 bg-white px-4 py-3 text-right md:px-6 md:py-4">
                                         <div className="text-xs uppercase tracking-wider text-slate-500 font-bold mb-1">
                                             Necesar
                                         </div>
@@ -382,22 +397,21 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                             </div>
                         </section>
 
-                        <div className="bg-[var(--pastel-mint)]/50 text-slate-800 p-6 rounded-2xl text-sm flex gap-4 items-start border border-slate-200">
-                            <div className="p-2 bg-white rounded-full shadow-sm">🛡</div>
-                            <div>
-                                <strong className="block text-base mb-1">Impact Garantat</strong>
+                        <details className="rounded-2xl border border-slate-200 bg-[var(--pastel-mint)]/50 p-4 text-sm text-slate-800 md:p-6">
+                            <summary className="cursor-pointer font-semibold">Impact garantat și confidențialitate</summary>
+                            <p className="mt-2 leading-relaxed">
                                 Noi nu facilităm contactul direct pentru a proteja copiii. Dar îți promitem transparență totală: vei vedea dovada foto/video a bucuriei create, încărcată de partenerul nostru acreditat.
-                            </div>
-                        </div>
+                            </p>
+                        </details>
                     </div>
 
                     {/* Right Column (Action) */}
                     <div className="lg:col-span-5 relative">
                         <div className="sticky top-24 space-y-6">
-                            <div className="bg-[var(--pastel-cream)] p-6 md:p-8 border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/50">
+                            <div className="rounded-2xl border border-slate-200 bg-[var(--pastel-cream)] p-3 shadow-sm md:p-8 md:shadow-xl md:shadow-slate-200/50">
                                 <div className="flex justify-between items-end mb-4">
                                     <div>
-                                        <span className="text-4xl font-black text-slate-900">{formatCurrency(totalOccupied)}</span>
+                                        <span className="text-3xl font-black text-slate-900 md:text-4xl">{formatCurrency(totalOccupied)}</span>
                                         <span className="text-sm font-medium text-slate-500 block mt-1">strânși din {formatCurrency(target)}</span>
                                     </div>
                                     {percentage >= 100 ? (
@@ -410,7 +424,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                         </div>
                                     )}
                                 </div>
-                                <Progress value={percentage} className="h-3 mb-6 bg-slate-100" indicatorClassName={percentage >= 100 ? "bg-emerald-500" : "bg-blue-600"} />
+                                <Progress value={percentage} className="mb-4 h-2.5 bg-slate-100 md:mb-6 md:h-3" indicatorClassName={percentage >= 100 ? "bg-emerald-500" : "bg-blue-600"} />
 
                                 {externallyFulfilled ? (
                                     <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl mb-6 text-sm text-amber-950 space-y-2">
@@ -581,6 +595,12 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                     </div>
                 </div>
             </div>
+            <StickyDonationBar
+                remainingAmount={remaining}
+                eligible={donationEligible}
+                statusLabel={stickyStatus}
+                ctaLabel="Îndeplinește dorința"
+            />
         </main>
     )
 }

@@ -18,14 +18,14 @@ export default async function TransparentaPage() {
     const countDonations = raised.count
 
     return (
-        <main className="min-h-screen bg-slate-50 py-12">
+        <main className="min-h-screen bg-slate-50 py-6 md:py-12">
             <div className="container mx-auto px-4 max-w-5xl">
-                <div className="mb-12">
-                    <h1 className="text-3xl font-bold mb-2 text-slate-900">Transparență Radicală</h1>
-                    <p className="text-slate-500">Rapoarte financiare și activitate în timp real.</p>
+                <div className="mb-5 md:mb-12">
+                    <h1 className="mb-1 text-2xl font-bold text-slate-900 md:mb-2 md:text-3xl">Transparență Radicală</h1>
+                    <p className="text-sm text-slate-500 md:text-base">Rapoarte financiare și activitate în timp real.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div className="mb-5 grid grid-cols-2 gap-3 md:mb-12 md:grid-cols-2 md:gap-6">
                     <Card>
                         <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-slate-500">Total Direcționat</CardTitle></CardHeader>
                         <CardContent><div className="text-3xl font-bold">{formatCurrency(totalRaised)}</div></CardContent>

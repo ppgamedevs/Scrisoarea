@@ -26,7 +26,7 @@ export default async function ImpactDetailPage({ params }: { params: Promise<{ i
     const category = categoryLabel(entry.category)
 
     return (
-        <main className="min-h-screen bg-gradient-to-b from-teal-50 to-slate-50 px-6 py-10 sm:py-16">
+        <main className="min-h-screen bg-gradient-to-b from-teal-50 to-slate-50 px-4 py-5 sm:px-6 sm:py-16">
             <article className="mx-auto max-w-4xl">
                 <Link href="/impact" className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-teal-900 underline-offset-4 hover:underline">
                     <ArrowLeft size={16} aria-hidden="true" /> Înapoi la dorințe îndeplinite

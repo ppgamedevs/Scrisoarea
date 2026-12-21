@@ -51,8 +51,8 @@ function VerifyEmailInner() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-16">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border max-w-lg w-full space-y-5 text-center">
+        <main className="flex min-h-screen items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-6 md:py-16">
+            <div className="w-full max-w-lg space-y-4 rounded-2xl border bg-white p-4 text-center shadow-sm md:space-y-5 md:p-8">
                 <h1 className="text-2xl font-bold">Verifică adresa de email</h1>
                 <p className="text-slate-600">
                     Ți-am trimis un email de confirmare. Accesează linkul din email pentru a-ți

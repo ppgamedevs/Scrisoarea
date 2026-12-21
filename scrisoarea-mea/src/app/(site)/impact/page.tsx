@@ -21,19 +21,19 @@ export default async function ImpactPage() {
 
     return (
         <main className="min-h-screen bg-slate-50 pb-20">
-            <section className="border-b border-teal-100 bg-gradient-to-br from-teal-50 via-white to-sky-50 px-6 py-16 sm:py-24">
+            <section className="border-b border-teal-100 bg-gradient-to-br from-teal-50 via-white to-sky-50 px-4 py-6 sm:px-6 sm:py-24">
                 <div className="mx-auto max-w-6xl">
-                    <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-teal-800">
+                    <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-teal-800 md:mb-4">
                         <BadgeCheck aria-hidden="true" size={18} /> Impact verificat
                     </p>
-                    <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl">Dorințe îndeplinite</h1>
-                    <p className="mt-5 max-w-xl text-pretty leading-7 text-slate-600">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-6xl">Dorințe îndeplinite</h1>
+                    <p className="mt-2 max-w-xl text-pretty text-sm leading-6 text-slate-600 md:mt-5 md:text-base md:leading-7">
                         De la scrisoarea de mână la darul primit. Aici vezi dorințele îndeplinite pentru care am aprobat o fotografie sau un video de la livrare.
                     </p>
                 </div>
             </section>
 
-            <section aria-label="Galeria dorințelor îndeplinite" className="mx-auto max-w-7xl px-6 py-10 sm:px-8 sm:py-14">
+            <section aria-label="Galeria dorințelor îndeplinite" className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-14">
                 {entries.length === 0 ? (
                     <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm sm:p-12">
                         <HeartHandshake aria-hidden="true" className="mx-auto mb-4 text-teal-700" size={28} />
@@ -42,7 +42,7 @@ export default async function ImpactPage() {
                         <Link className="mt-5 inline-block font-semibold text-teal-800 underline-offset-4 hover:underline" href="/cum-functioneaza">Vezi cum funcționează</Link>
                     </div>
                 ) : (
-                    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
                         {entries.map(entry => {
                             const category = categoryLabel(entry.category)
                             const wish = impactWish(entry.items, entry.wishList, category)

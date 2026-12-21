@@ -95,7 +95,7 @@ export function DonorLoginCard({
     }
 
     return (
-            <div className="relative bg-white p-8 rounded-2xl shadow-sm border max-w-md w-full space-y-6">
+            <div className="relative w-full max-w-md space-y-4 rounded-2xl border bg-white p-4 shadow-sm md:space-y-6 md:p-8">
                 {onClose ? (
                     <button
                         type="button"
@@ -190,7 +190,7 @@ export function DonorLoginCard({
 export default function DonorLoginForm() {
     const searchParams = useSearchParams()
     return (
-        <main className="min-h-screen flex items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-16">
+        <main className="flex min-h-screen items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-6 md:py-16">
             <DonorLoginCard returnTo={searchParams.get("returnTo")} />
         </main>
     )

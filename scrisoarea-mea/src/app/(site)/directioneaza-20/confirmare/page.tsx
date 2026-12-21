@@ -25,7 +25,7 @@ export default async function Confirmare20Page({
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-            <div className="w-full max-w-lg space-y-6 rounded-2xl bg-white p-8 text-center shadow-xl">
+            <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 text-center shadow-xl md:space-y-6 md:p-8">
                 <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-blue-600">
                     <FileCheck className="h-10 w-10" />
                 </div>

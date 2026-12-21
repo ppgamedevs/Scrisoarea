@@ -41,9 +41,9 @@ export default function PartnerRegisterPage() {
     const [acceptTerms, setAcceptTerms] = useState(false)
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-16">
-            <div className="w-full max-w-2xl space-y-6">
-                <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-2">
+        <main className="flex min-h-screen items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-6 md:py-16">
+            <div className="w-full max-w-2xl space-y-4 md:space-y-6">
+                <div className="space-y-2 rounded-2xl border bg-white p-4 shadow-sm md:p-8">
                     <h1 className="text-2xl font-bold text-slate-900">Înregistrează instituția</h1>
                     <p className="text-slate-500 text-sm">
                         Cont pentru orfelinate, case de copii, centre de plasament și organizații
@@ -58,7 +58,7 @@ export default function PartnerRegisterPage() {
                     </p>
                 </div>
 
-                <form action={formAction} className="space-y-6">
+                <form action={formAction} className="space-y-4 md:space-y-6">
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-lg text-slate-900">Cont</CardTitle>
@@ -246,7 +246,7 @@ export default function PartnerRegisterPage() {
                         </CardContent>
                     </Card>
 
-                    <div className="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
+                    <div className="space-y-4 rounded-2xl border bg-white p-4 shadow-sm md:p-6">
                         <label className="flex items-start gap-3 text-sm text-slate-600">
                             <Checkbox
                                 checked={confirmRepresentation}

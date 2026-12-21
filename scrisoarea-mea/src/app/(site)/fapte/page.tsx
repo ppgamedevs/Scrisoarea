@@ -38,17 +38,17 @@ export default async function FactsPage() {
     const facts = await getFacts()
 
     return (
-        <main className="min-h-screen bg-white py-12 px-4">
+        <main className="min-h-screen bg-white px-4 py-6 md:py-12">
             <div className="container mx-auto max-w-3xl prose prose-slate">
-                <h1 className="text-4xl font-bold text-slate-900 mb-2">Fapte și Cifre</h1>
-                <p className="lead text-xl text-slate-500 mb-12">
+                <h1 className="mb-1 text-2xl font-bold text-slate-900 md:mb-2 md:text-4xl">Fapte și Cifre</h1>
+                <p className="lead mb-5 text-sm text-slate-500 md:mb-12 md:text-xl">
                     Sursa oficială de date pentru platforma Visuri pe hartie. Aceste informații sunt actualizate în timp real.
                 </p>
 
-                <hr className="my-8" />
+                <hr className="my-4 md:my-8" />
 
                 {/* Section A: What is it */}
-                <section className="mb-12">
+                <section className="mb-6 md:mb-12">
                     <h2 className="text-2xl font-bold mb-4">Ce este Visuri pe hartie?</h2>
                     <p>Visuri pe hartie este o platformă tehnologică non-profit care conectează transparent donatorii cu nevoile specifice ale copiilor din medii vulnerabile. Nu suntem un fond general de caritate, ci un facilitator de ajutor direct, 1-la-1.</p>
 
@@ -61,9 +61,9 @@ export default async function FactsPage() {
                 </section>
 
                 {/* Section B: Key Numbers */}
-                <section className="mb-12 bg-slate-50 p-8 rounded-xl border">
-                    <h2 className="text-2xl font-bold mb-6 mt-0">Metrici Cheie (Live)</h2>
-                    <div className="grid grid-cols-2 gap-8">
+                <section className="mb-6 rounded-xl border bg-slate-50 p-4 md:mb-12 md:p-8">
+                    <h2 className="mb-3 mt-0 text-xl font-bold md:mb-6 md:text-2xl">Metrici Cheie (Live)</h2>
+                    <div className="grid grid-cols-2 gap-3 md:gap-8">
                         <div>
                             <div className="text-sm text-slate-500 uppercase font-bold">Scrisori Active</div>
                             <div className="text-3xl font-bold">{facts.activeLetters}</div>
@@ -84,8 +84,8 @@ export default async function FactsPage() {
                 </section>
 
                 {/* Section C: Definitions */}
-                <section className="mb-12">
-                    <h2 className="text-2xl font-bold mb-6">Glosar de Termeni</h2>
+                <section className="mb-6 md:mb-12">
+                    <h2 className="mb-3 text-xl font-bold md:mb-6 md:text-2xl">Glosar de Termeni</h2>
                     <dl className="space-y-4">
                         <div>
                             <dt className="font-bold text-slate-900">Scrisoare</dt>

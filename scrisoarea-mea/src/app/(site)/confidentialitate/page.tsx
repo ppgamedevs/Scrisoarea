@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 
 export default function ConfidentialitatePage() {
     return (
-        <main className="min-h-screen bg-white py-12 px-4 md:py-20">
+        <main className="min-h-screen bg-white px-4 py-6 md:py-20">
             <div className="container mx-auto max-w-3xl">
                 <div className="mb-8">
                     <Button variant="ghost" size="sm" asChild className="-ml-3 text-slate-500 hover:text-slate-900">

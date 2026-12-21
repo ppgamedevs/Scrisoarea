@@ -89,7 +89,7 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                     setOpen(true)
                 }}
                 aria-label="Mărește scrisoarea"
-                className="aspect-[4/3] relative w-full bg-slate-100 overflow-hidden flex items-center justify-center cursor-zoom-in"
+                className="relative flex aspect-[4/3] max-h-[200px] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-slate-100 max-[359px]:max-h-[168px] md:aspect-[4/3] md:max-h-none"
             >
                 <div
                     className="absolute inset-0 bg-cover bg-center blur-2xl opacity-60 scale-110"

@@ -67,14 +67,14 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
 
             {/* Header */}
             <div className="bg-white border-b">
-                <div className="container mx-auto px-4 py-12">
-                    <div className="flex flex-col md:flex-row items-start gap-8">
-                        <div className="w-24 h-24 bg-slate-100 rounded-xl flex items-center justify-center border text-slate-300 font-bold text-3xl overflow-hidden">
+                <div className="container mx-auto px-4 py-5 md:py-12">
+                    <div className="flex flex-col items-start gap-4 md:flex-row md:gap-8">
+                        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border bg-slate-100 text-2xl font-bold text-slate-300 md:h-24 md:w-24 md:text-3xl">
                             {partner.logoUrl ? <img src={partner.logoUrl} className="w-full h-full object-cover" alt="Logo" /> : institutionPublicDisplayName(partner).charAt(0)}
                         </div>
                         <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
-                                <h1 className="text-3xl font-bold text-slate-900">{institutionPublicDisplayName(partner)}</h1>
+                                <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">{institutionPublicDisplayName(partner)}</h1>
                                 {partner.verified && (
                                     <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-none gap-1 pl-1 pr-2">
                                         <CheckCircle2 className="w-3 h-3" /> Partener Verificat
@@ -104,8 +104,8 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
             </div>
 
             {/* Stats & Trust Block */}
-            <div className="container mx-auto px-4 -mt-8 mb-12 relative z-10">
-                <div className="bg-white rounded-xl shadow-sm border p-6 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+            <div className="container relative z-10 mx-auto mb-5 px-4 -mt-3 md:-mt-8 md:mb-12">
+                <div className="grid grid-cols-1 items-center gap-3 rounded-xl border bg-white p-4 shadow-sm md:grid-cols-3 md:gap-8 md:p-6">
                     <div>
                         <div className="text-sm text-slate-500 uppercase font-bold text-xs tracking-wider mb-1">Impact Total</div>
                         <div className="text-2xl font-bold">{partner.scrisori.length} Scrisori Publicate</div>
@@ -134,12 +134,12 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
             </div>
 
             {/* Active Letters */}
-            <div className="container mx-auto px-4 pb-20">
-                <h2 className="text-2xl font-bold mb-6">Cazuri Active ({partner.scrisori.length})</h2>
+            <div className="container mx-auto px-4 pb-10 md:pb-20">
+                <h2 className="mb-3 text-xl font-bold md:mb-6 md:text-2xl">Cazuri Active ({partner.scrisori.length})</h2>
                 {partner.scrisori.length === 0 ? (
                     <p className="text-slate-500 italic">Nu există scrisori active momentan.</p>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                         {partner.scrisori.map(l => (
                             <ScrisoareCard key={l.id} letter={l} />
                         ))}

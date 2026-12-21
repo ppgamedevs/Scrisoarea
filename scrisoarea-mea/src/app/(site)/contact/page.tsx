@@ -4,16 +4,16 @@ import { ContactForm } from "@/components/forms/contact-form"
 
 export default function ContactPage() {
     return (
-        <main className="min-h-screen bg-slate-50 py-20 px-4">
-            <div className="container mx-auto max-w-xl min-w-0 bg-white p-5 sm:p-8 rounded-xl shadow-sm border">
-                <div className="text-center mb-8 space-y-2">
-                    <h1 className="text-3xl font-bold">Contact</h1>
+        <main className="min-h-screen bg-slate-50 px-4 py-6 md:py-20">
+            <div className="container mx-auto max-w-xl min-w-0 rounded-xl border bg-white p-4 shadow-sm sm:p-8">
+                <div className="mb-4 space-y-1 text-center md:mb-8 md:space-y-2">
+                    <h1 className="text-2xl font-bold md:text-3xl">Contact</h1>
                     <p className="text-slate-500">Suntem aici pentru întrebări, parteneriate sau feedback.</p>
                 </div>
 
                 <ContactForm />
 
-                <div className="mt-8 pt-8 border-t text-center text-sm text-slate-500 space-y-2">
+                <div className="mt-4 space-y-1 border-t pt-4 text-center text-sm text-slate-500 md:mt-8 md:space-y-2 md:pt-8">
                     <p>
                         <strong>Email Direct:</strong> contact@visuripehartie.ro
                     </p>

@@ -38,7 +38,7 @@ export default async function CancelPage({
     if (paidAfterReturn) {
         return (
             <div className="min-h-screen bg-green-50 flex items-center justify-center p-4">
-                <div className="bg-white p-12 rounded-2xl shadow-xl max-w-lg w-full text-center space-y-6">
+                <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 text-center shadow-xl md:space-y-6 md:p-12">
                     <h1 className="text-2xl text-neutral-900">Plata a fost înregistrată</h1>
                     <p className="text-neutral-500">
                         Donația era deja plătită, așa că am păstrat-o.
@@ -53,7 +53,7 @@ export default async function CancelPage({
 
     return (
         <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
-            <div className="bg-white p-12 rounded-2xl shadow-xl max-w-lg w-full text-center space-y-6">
+            <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 text-center shadow-xl md:space-y-6 md:p-12">
                 <div className="text-6xl mb-4 text-neutral-300">✕</div>
                 <h1 className="text-2xl text-neutral-900">Plată anulată</h1>
                 <p className="text-neutral-500">

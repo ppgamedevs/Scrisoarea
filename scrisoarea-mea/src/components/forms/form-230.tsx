@@ -74,7 +74,7 @@ export default function Form230({ fiscalYear }: { fiscalYear: number }) {
         <form
             method="post"
             onSubmit={handleSubmit}
-            className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8"
+            className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:space-y-6 sm:p-8"
         >
             <input type="hidden" name="fiscalYear" value={fiscalYear} />
             <div className="rounded-lg border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm text-indigo-900">

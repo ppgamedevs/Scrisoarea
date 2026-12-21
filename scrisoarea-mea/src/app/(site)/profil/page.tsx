@@ -33,11 +33,11 @@ export default async function DonorProfilePage({
     return (
         <main className="min-h-screen bg-neutral-50 pb-20">
             {/* Hero Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white pt-12 pb-24 px-4">
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-4 pb-6 pt-5 text-white md:pb-24 md:pt-12">
                 <div className="max-w-5xl mx-auto flex justify-between items-start md:items-center">
                     <div>
-                        <h1 className="text-3xl font-bold mb-2">Salut, {data.user.firstName || firstName}! 👋</h1>
-                        <p className="opacity-90 max-w-lg text-lg">
+                        <h1 className="mb-1 text-2xl font-bold md:mb-2 md:text-3xl">Salut, {data.user.firstName || firstName}! 👋</h1>
+                        <p className="max-w-lg text-sm opacity-90 md:text-lg">
                             Mulțumim că faci parte din comunitatea noastră de bine! Fiecare donație ajunge 100% la copii.
                         </p>
                     </div>
@@ -60,16 +60,16 @@ export default async function DonorProfilePage({
                 </div>
             </div>
 
-            <div className="max-w-5xl mx-auto px-4 -mt-16 space-y-12">
+            <div className="mx-auto max-w-5xl space-y-5 px-4 -mt-4 md:-mt-16 md:space-y-12">
                 {volunteer && <Card className="shadow-sm"><CardContent className="p-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-lg">Spațiul tău de voluntariat</h2><p className="text-sm text-slate-600">Contract, instituții, scrisori și pontaje.</p></div><Button asChild><Link href={volunteer.status==="INVITED"?"/voluntariat/inregistrare":"/voluntariat"}>{volunteer.status==="INVITED"?"Finalizează înregistrarea":"Deschide portalul"}</Link></Button></CardContent></Card>}
                 <Suspense fallback={<p id="donatie-lunara" className="text-sm text-neutral-600">Se încarcă donația lunară…</p>}>
                     <MonthlyDonationManagement profile={session} result={typeof donatie === "string" ? donatie : undefined} />
                 </Suspense>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
                     <Card className="shadow-lg border-none">
-                        <CardContent className="p-6 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4 md:p-6">
                             <div>
                                 <p className="text-sm text-neutral-500 font-medium">Total Donat</p>
                                 <h3 className="text-2xl font-bold mt-1 text-neutral-900">{formatCurrency(stats.totalDonated)}</h3>
@@ -81,7 +81,7 @@ export default async function DonorProfilePage({
                     </Card>
 
                     <Card className="shadow-lg border-none">
-                        <CardContent className="p-6 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4 md:p-6">
                             <div>
                                 <p className="text-sm text-neutral-500 font-medium">Copii Susținuți</p>
                                 <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.uniqueChildrenSupported}</h3>
@@ -93,7 +93,7 @@ export default async function DonorProfilePage({
                     </Card>
 
                     <Card className="shadow-lg border-none">
-                        <CardContent className="p-6 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4 md:p-6">
                             <div>
                                 <p className="text-sm text-neutral-500 font-medium">Donații Totale</p>
                                 <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.donationCount}</h3>
@@ -122,7 +122,7 @@ export default async function DonorProfilePage({
                     </div>
 
                     {stats.donationCount === 0 ? (
-                        <div className="bg-white rounded-xl border border-dashed border-neutral-300 p-12 text-center">
+                        <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-center md:p-12">
                             <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
                                 <Heart className="w-8 h-8" />
                             </div>
@@ -135,7 +135,7 @@ export default async function DonorProfilePage({
                             </Link>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                             {impactGallery.map((child: { slug: string, imageUrl: string, childName: string, age: number, totalGivenToThisChild: number, status: string }) => (
                                 <Link href={`/scrisori/${child.slug}`} key={child.slug} className="group block h-full">
                                     <div className="bg-white rounded-xl overflow-hidden border border-neutral-200 shadow-sm hover:shadow-md transition-all h-full flex flex-col">

@@ -38,12 +38,12 @@ export default async function PartnerLayout({
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <header className="bg-white border-b px-6 py-4 flex justify-between items-center">
-                <div className="font-bold text-slate-800 flex items-center gap-2">
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b bg-white px-4 py-3 md:px-6 md:py-4">
+                <div className="flex min-w-0 items-center gap-2 font-bold text-slate-800">
                     <span>Portal Instituții</span>
-                    <span className="text-sm font-normal text-slate-500">| {session.email}</span>
+                    <span className="truncate text-sm font-normal text-slate-500">| {session.email}</span>
                 </div>
-                <nav className="flex gap-4">
+                <nav className="flex gap-3 md:gap-4">
                     <Link href="/partner" className="text-sm hover:underline">
                         Scrisorile Tale
                     </Link>
@@ -53,7 +53,7 @@ export default async function PartnerLayout({
                 </nav>
                 <PartnerLogoutButton variant="ghost" size="sm" />
             </header>
-            <main className="p-6 max-w-7xl mx-auto">{children}</main>
+            <main className="mx-auto max-w-7xl p-4 md:p-6">{children}</main>
         </div>
     )
 }

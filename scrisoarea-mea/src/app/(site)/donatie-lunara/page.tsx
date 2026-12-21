@@ -21,7 +21,7 @@ export default async function DonatieLunaraPage({
     const portalUrl = monthlyPortalLoginUrl()
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-cream)] py-20 px-4">
+        <main className="min-h-screen bg-[var(--pastel-cream)] px-4 py-6 md:py-20">
             <div className="container mx-auto max-w-4xl">
                 <MonthlySupportCard initialAmount={initialAmount} />
                 <p className="mt-6 text-center text-sm text-neutral-700">

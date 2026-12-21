@@ -13,7 +13,7 @@ export const metadata = {title:"Înregistrare voluntar",robots:{index:false,foll
 
 export default async function RegistrationPage() {
     const session = await getSession()
-    const base = "max-w-3xl mx-auto p-5 py-12 space-y-5"
+    const base = "mx-auto max-w-3xl space-y-4 p-4 py-6 md:space-y-5 md:p-5 md:py-12"
     if (!session) return <main className={base}>
         <header><p className="text-sm text-teal-700 font-medium">Visuri pe Hârtie · Voluntariat</p><h1 className="text-3xl font-bold mt-2">Bine ai venit!</h1></header>
         <div className={panel}>

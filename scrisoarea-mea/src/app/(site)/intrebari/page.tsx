@@ -39,18 +39,18 @@ const FAQ_INDEX = [
 
 export default function IntrebariPage() {
     return (
-        <main className="min-h-screen bg-white py-12 px-4">
+        <main className="min-h-screen bg-white px-4 py-6 md:py-12">
             <JsonLd data={generateFaqSchema([...FAQ_ITEMS, ...FAQ_INDEX.flatMap((cat) => cat.questions)])} />
             <div className="container mx-auto max-w-3xl prose prose-slate">
-                <h1 className="text-3xl font-bold mb-12">Index Întrebări Frecvente</h1>
+                <h1 className="mb-5 text-2xl font-bold md:mb-12 md:text-3xl">Index Întrebări Frecvente</h1>
 
                 {FAQ_INDEX.map((cat, i) => (
-                    <section key={i} className="mb-12">
-                        <h2 className="text-2xl font-bold border-b pb-2 mb-6 text-slate-900">{cat.category}</h2>
-                        <div className="space-y-8">
+                    <section key={i} className="mb-6 md:mb-12">
+                        <h2 className="mb-3 border-b pb-2 text-xl font-bold text-slate-900 md:mb-6 md:text-2xl">{cat.category}</h2>
+                        <div className="space-y-4 md:space-y-8">
                             {cat.questions.map((item, j) => (
                                 <div key={j}>
-                                    <h3 className="font-bold text-lg text-slate-800 mt-0 mb-2">{item.q}</h3>
+                                    <h3 className="mb-1 mt-0 text-base font-bold text-slate-800 md:mb-2 md:text-lg">{item.q}</h3>
                                     <p className="text-slate-600 mb-0">{item.a}</p>
                                 </div>
                             ))}

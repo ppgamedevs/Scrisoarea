@@ -14,13 +14,13 @@ const volunteerHome = "/voluntariat"
 export default async function VolunteerPage({ searchParams }: { searchParams: Promise<{ actiune?: string; institutie?: string }> }) {
     const { actiune, institutie } = await searchParams
     const session = await getSession()
-    if (!session) return <main className="max-w-3xl mx-auto p-6 py-16 space-y-4">
+    if (!session) return <main className="mx-auto max-w-3xl space-y-4 p-4 py-6 md:p-6 md:py-16">
         <h1 className="text-3xl font-bold">Spațiu voluntari</h1>
         <p>Accesul este disponibil voluntarilor invitați de asociație, după verificarea emailului și semnarea contractului.</p>
         <div className="flex gap-4"><Link className={button} href="/login?returnTo=/voluntariat">Autentificare</Link><Link className="underline" href="/voluntariat/inregistrare">Creează cont</Link></div>
     </main>
     const v = await getVolunteer()
-    if (!v) return <main className="max-w-3xl mx-auto p-6 py-16 space-y-3">
+    if (!v) return <main className="mx-auto max-w-3xl space-y-3 p-4 py-6 md:p-6 md:py-16">
         <h1 className="text-3xl font-bold">Spațiu voluntari</h1>
         <p>{session.emailVerified ? "Contul nu are încă acces de voluntar. Dacă ai o invitație, finalizează înregistrarea și semnează contractul." : "Confirmă adresa ta de email înainte de activare."}</p>
         <Link className={button} href="/voluntariat/inregistrare">Finalizează înregistrarea</Link>

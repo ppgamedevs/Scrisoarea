@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { getSession } from "@/lib/auth"
 import { HeaderNavClient } from "@/components/layout/header-nav-client"
+import { HeaderShell } from "@/components/layout/header-shell"
 import { LegalLink } from "@/components/legal/legal-dialog"
 import { FooterAccessButtons } from "@/components/layout/footer-access-buttons"
 
@@ -13,8 +14,8 @@ export async function SiteHeader() {
     const session = await getSession()
 
     return (
-        <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm shadow-slate-200/50 backdrop-blur-md">
-            <div className="container mx-auto grid min-h-16 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <HeaderShell>
+            <div className="container mx-auto grid min-h-14 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:min-h-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
                 <Link
                     href="/"
                     aria-label="Visuri pe hartie – Acasă"
@@ -26,13 +27,13 @@ export async function SiteHeader() {
                         width={LOGO_WIDTH}
                         height={LOGO_HEIGHT}
                         priority
-                        className="h-auto w-full max-w-[min(37vw,140px)] object-contain sm:max-w-[160px] xl:max-w-[180px]"
+                        className="h-auto w-full max-w-[min(34vw,128px)] object-contain sm:max-w-[160px] xl:max-w-[180px]"
                     />
                 </Link>
 
                 <HeaderNavClient role={session?.role ?? null} />
             </div>
-        </header>
+        </HeaderShell>
     )
 }
 
@@ -41,8 +42,8 @@ export async function SiteFooter() {
     const showPartnerAccess = session?.role !== "DONOR"
 
     return (
-        <footer className="bg-[var(--pastel-sage)]/50 border-t pt-16 pb-12 text-slate-600 text-sm">
-            <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-12 mb-12">
+        <footer className="bg-[var(--pastel-sage)]/50 border-t pt-8 pb-8 text-slate-600 text-sm md:pt-16 md:pb-12">
+            <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-12 mb-6 md:mb-12">
                 <div className="space-y-4">
                     <Link href="/" aria-label="Visuri pe hartie – Acasă" className="inline-block">
                         <Image
@@ -104,7 +105,7 @@ export async function SiteFooter() {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 border-t pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-400 gap-6">
+            <div className="container mx-auto px-4 border-t pt-5 flex flex-col md:flex-row justify-between items-center text-xs text-slate-400 gap-4 md:pt-8 md:gap-6">
                 <div className="flex flex-col gap-2">
                     <p>&copy; {new Date().getFullYear()} Asociația pentru visuri și oportunități. Cod Open Source.</p>
                     <div className="flex items-center gap-3 mt-2">

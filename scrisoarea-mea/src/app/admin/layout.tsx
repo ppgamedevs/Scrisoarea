@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
     return (
         <div className="min-h-screen bg-neutral-100 lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-            <aside className="bg-neutral-900 text-white p-3 lg:p-6 flex flex-col gap-2 lg:gap-6">
+            <aside className="flex flex-col gap-2 bg-neutral-900 p-3 text-white lg:gap-6 lg:p-6">
                 <div className="font-bold text-xl tracking-tight">AdminPanel</div>
                 <nav aria-label="Meniu administrare" className="flex flex-wrap gap-1 text-sm lg:flex-col lg:gap-2 lg:text-base">
                     <Link href="/admin/scrisori" className="p-2 hover:bg-neutral-800 rounded">

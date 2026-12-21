@@ -40,7 +40,7 @@ export function CookieBanner() {
     if (!visible) return null
 
     return (
-        <div className="fixed inset-x-0 bottom-0 z-50 max-h-[70dvh] w-full overflow-y-auto border-t border-slate-200 bg-[var(--pastel-lavender)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom duration-500 md:p-6">
+        <div className="fixed inset-x-0 bottom-0 z-50 max-h-[55dvh] w-full overflow-y-auto border-t border-slate-200 bg-[var(--pastel-lavender)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl md:p-6">
             <div className="container mx-auto flex min-w-0 flex-col items-stretch justify-between gap-3 md:flex-row md:items-center md:gap-6">
                 <div className="min-w-0 text-sm text-slate-700 md:max-w-2xl">
                     <p className="font-bold text-slate-900 mb-1">Politica de Cookie-uri</p>

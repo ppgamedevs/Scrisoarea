@@ -61,22 +61,22 @@ export default async function CategoryLettersPage({ params }: { params: Promise<
                     ),
                 ]}
             />
-            <div className="bg-[var(--pastel-cream)] border-b py-12 px-4 mb-8">
+            <div className="mb-4 border-b bg-[var(--pastel-cream)] px-4 py-4 md:mb-8 md:py-12">
                 <div className="container mx-auto max-w-5xl">
                     <p className="text-sm text-slate-500 mb-2">
                         <Link href="/scrisori" className="hover:underline">Toate scrisorile</Link>
                         {" / "}
                         {category.label}
                     </p>
-                    <h1 className="text-3xl font-bold text-slate-900 mb-3">{category.title}</h1>
+                    <h1 className="mb-2 text-2xl font-bold text-slate-900 md:mb-3 md:text-3xl">{category.title}</h1>
                     <p className="text-slate-600 max-w-3xl">{category.description}</p>
                 </div>
             </div>
             <div className="container mx-auto px-4">
                 {letters.length === 0 ? (
-                    <p className="text-center text-slate-500 py-16">Nu sunt scrisori publice în această categorie acum.</p>
+                    <p className="py-10 text-center text-slate-500 md:py-16">Nu sunt scrisori publice în această categorie acum.</p>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                         {letters.map((letter) => (
                             <ScrisoareCard key={letter.id} letter={letter} />
                         ))}

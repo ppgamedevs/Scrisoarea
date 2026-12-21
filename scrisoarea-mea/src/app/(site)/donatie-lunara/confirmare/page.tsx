@@ -39,7 +39,7 @@ export default async function DonatieLunaraConfirmarePage({
 
     return (
         <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-            <div className="bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full text-center space-y-6">
+            <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 text-center shadow-xl md:space-y-6 md:p-8">
                 <div className="w-20 h-20 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto">
                     <Heart className="w-10 h-10 fill-rose-500" />
                 </div>

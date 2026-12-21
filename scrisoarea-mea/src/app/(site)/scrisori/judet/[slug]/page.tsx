@@ -86,24 +86,24 @@ export default async function CountyLettersPage({ params }: { params: Promise<{ 
                     ),
                 ]}
             />
-            <div className="bg-[var(--pastel-cream)] border-b py-12 px-4 mb-8">
+            <div className="bg-[var(--pastel-cream)] border-b py-5 px-4 mb-4 md:py-12 md:mb-8">
                 <div className="container mx-auto max-w-5xl">
-                    <p className="text-sm text-slate-500 mb-2">
+                    <p className="text-sm text-slate-500 mb-1.5 md:mb-2">
                         <Link href="/scrisori" className="hover:underline">Toate scrisorile</Link>
                         {" / "}
                         {county}
                     </p>
-                    <h1 className="text-3xl font-bold text-slate-900 mb-3">Scrisori verificate din județul {county}</h1>
-                    <p className="text-slate-600 max-w-3xl">
+                    <h1 className="text-2xl font-bold text-slate-900 mb-1.5 md:text-3xl md:mb-3">Scrisori verificate din județul {county}</h1>
+                    <p className="text-slate-600 max-w-3xl text-sm md:text-base">
                         Aceste scrisori sunt publicate de instituții partenere din {county}. Livrarea se face la sediul partenerului, nu la adresa copilului.
                     </p>
                 </div>
             </div>
             <div className="container mx-auto px-4">
                 {letters.length === 0 ? (
-                    <p className="text-center text-slate-500 py-16">Nu sunt scrisori publice din acest județ acum.</p>
+                    <p className="text-center text-slate-500 py-10 md:py-16">Nu sunt scrisori publice din acest județ acum.</p>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
                         {letters.map((letter) => (
                             <ScrisoareCard key={letter.id} letter={letter} />
                         ))}

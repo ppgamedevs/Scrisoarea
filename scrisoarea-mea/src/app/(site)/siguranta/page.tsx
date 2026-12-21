@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 
 export default function SigurantaPage() {
     return (
-        <main className="min-h-screen bg-white py-12 px-4">
+        <main className="min-h-screen bg-white px-4 py-6 md:py-12">
             <div className="container mx-auto max-w-3xl prose prose-slate">
                 <h1 className="text-3xl font-bold mb-8">Politici de Siguranță și Protecție</h1>
 

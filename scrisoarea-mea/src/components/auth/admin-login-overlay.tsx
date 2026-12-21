@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
-import { AdminLoginCard } from "@/app/admin/login/page"
+import { AdminLoginCard } from "@/components/auth/admin-login-card"
 
 export function AdminLoginOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
     const panelRef = useRef<HTMLDivElement>(null)

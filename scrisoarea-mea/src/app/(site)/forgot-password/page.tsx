@@ -30,8 +30,8 @@ export default function ForgotPasswordPage() {
     }
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-16">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border max-w-md w-full space-y-6">
+        <main className="flex min-h-screen items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-6 md:py-16">
+            <div className="w-full max-w-md space-y-4 rounded-2xl border bg-white p-4 shadow-sm md:space-y-6 md:p-8">
                 <div>
                     <h1 className="text-2xl font-bold">Ai uitat parola?</h1>
                     <p className="text-sm text-slate-500 mt-1">

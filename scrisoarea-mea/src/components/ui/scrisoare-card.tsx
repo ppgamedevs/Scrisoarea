@@ -7,9 +7,8 @@ import { PlayCircle } from "lucide-react"
 import { institutionPublicDisplayName } from "@/lib/individual-cases-partner"
 import { isNewLetter } from "@/lib/new-letter"
 
-// Minimal simplified card for reuse
 interface ScrisoareCardProps {
-    letter: any // using any for MVP velocity, ideally Prisma type
+    letter: any
 }
 
 export function ScrisoareCard({ letter }: ScrisoareCardProps) {
@@ -17,6 +16,7 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
     const percent = target > 0
         ? Math.min(100, Math.round((Number(letter.collectedAmount) / target) * 100))
         : 0
+    const remaining = Math.max(0, target - Number(letter.collectedAmount))
     const isExternallyFulfilled =
         letter.moderationStatus === "externally_fulfilled" ||
         letter.status === "EXTERN_FULFILLED" ||
@@ -29,7 +29,7 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
             letter.status === "INCHIS" ||
             percent >= 100)
     const institution = letter.institution
-    const isVideo = letter.mediaType === 'VIDEO'
+    const isVideo = letter.mediaType === "VIDEO"
     const claims = Array.isArray(letter.fulfillmentClaims) ? letter.fulfillmentClaims : []
     const inDelivery = claims.some((claim: { status?: string }) => claim.status === "SHIPPED" || claim.status === "COMPLETED")
     const pendingClaim = claims.find((claim: { status?: string; expiresAt?: string | Date }) => {
@@ -39,111 +39,96 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
     })
     const reservedUntil = !inDelivery && pendingClaim?.expiresAt ? new Date(pendingClaim.expiresAt).toISOString() : null
     const showNewTag = isNewLetter(letter)
+    const href = `/scrisori/${letter.slug || letter.id}`
 
     return (
-        <LetterCardFrame className="bg-[var(--pastel-cream)] rounded-xl shadow-sm border border-[var(--pastel-lavender)]/30 overflow-hidden hover:shadow-md transition-all h-full flex flex-col relative group">
-            <Link href={`/scrisori/${letter.slug || letter.id}`} className="absolute inset-0 z-0">
+        <LetterCardFrame className="relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--pastel-lavender)]/30 bg-[var(--pastel-cream)] shadow-sm transition-all hover:shadow-md group">
+            <Link href={href} className="absolute inset-0 z-0">
                 <span className="sr-only">Citește povestea ✨</span>
             </Link>
 
-            <div className="aspect-[16/10] bg-neutral-100 relative overflow-hidden pointer-events-none">
-                {isVideo ? (
-                    <video
-                        src={letter.originalImgUrl}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        muted
-                        loop
-                        playsInline
-                        poster={letter.originalImgUrl.replace('.mp4', '_thumb.jpg')} // Optimistic attempt, fallback to first frame
-                    />
-                ) : (
-                    <img src={letter.originalImgUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={`Dorința lui ${letter.childFirstName}`} />
-                )}
+            <div className="flex md:flex-col">
+                <div className="relative h-28 w-28 shrink-0 overflow-hidden bg-neutral-100 pointer-events-none md:aspect-[16/10] md:h-auto md:w-full">
+                    {isVideo ? (
+                        <video
+                            src={letter.originalImgUrl}
+                            className="h-full w-full object-cover md:transition-transform md:duration-500 md:group-hover:scale-105"
+                            muted
+                            loop
+                            playsInline
+                            preload="metadata"
+                            poster={letter.originalImgUrl.replace(".mp4", "_thumb.jpg")}
+                        />
+                    ) : (
+                        <img
+                            src={letter.originalImgUrl}
+                            className="h-full w-full object-cover md:transition-transform md:duration-500 md:group-hover:scale-105"
+                            alt={`Dorința lui ${letter.childFirstName}`}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    )}
 
-                {isVideo && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/10 pointer-events-none group-hover:opacity-0 transition-opacity duration-300">
-                        <PlayCircle className="w-12 h-12 text-white/90 drop-shadow-md" />
-                    </div>
-                )}
+                    {isVideo && (
+                        <div className="absolute inset-0 hidden items-center justify-center bg-black/10 md:flex">
+                            <PlayCircle className="h-10 w-10 text-white/90 drop-shadow-md" />
+                        </div>
+                    )}
 
-                {(showNewTag || inDelivery || reservedUntil) && (
-                    <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
-                        {showNewTag && (
-                            <Badge className="border-none bg-teal-700 text-white hover:bg-teal-700">Nou</Badge>
-                        )}
-                        {inDelivery ? <InDeliveryTag /> : reservedUntil ? <ReservedHoursTag expiresAt={reservedUntil} /> : null}
-                    </div>
-                )}
-                {letter.campaign && (
-                    <div className="absolute top-2 right-2 bg-purple-600 text-white text-[10px] font-bold px-2 py-1 rounded z-10 shadow-sm">
-                        ⚡ Dublăm bucuria
-                    </div>
-                )}
-                {isExternallyFulfilled && (
-                    <div className="absolute inset-0 bg-amber-500/25 flex items-center justify-center z-10 backdrop-blur-[1px]">
-                        <span className="bg-amber-700 text-white px-3 py-1 rounded-full font-bold text-sm shadow-sm">
-                            Îndeplinită extern
-                        </span>
-                    </div>
-                )}
-                {isFunded && (
-                    <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center z-10 backdrop-blur-[1px]">
-                        <span className="bg-emerald-600 text-white px-3 py-1 rounded-full font-bold text-sm shadow-sm flex items-center gap-1">
-                            ✨ Dorință împlinită
-                        </span>
-                    </div>
-                )}
-            </div>
-            <div className="p-5 flex-1 flex flex-col z-10 relative pointer-events-none">
-                <div className="mb-4">
-                    <div className="flex justify-between items-start mb-2">
-                        <Link href={`/scrisori/${letter.slug || letter.id}`} className="pointer-events-auto font-bold text-lg hover:underline decoration-slate-300 underline-offset-4 text-slate-900">
+                    {(showNewTag || inDelivery || reservedUntil) && (
+                        <div className="absolute top-1.5 left-1.5 z-20 flex flex-col items-start gap-1">
+                            {showNewTag && (
+                                <Badge className="border-none bg-teal-700 px-1.5 py-0 text-[10px] text-white hover:bg-teal-700">Nou</Badge>
+                            )}
+                            {inDelivery ? <InDeliveryTag /> : reservedUntil ? <ReservedHoursTag expiresAt={reservedUntil} /> : null}
+                        </div>
+                    )}
+                    {isExternallyFulfilled && (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-amber-500/25">
+                            <span className="rounded-full bg-amber-700 px-2 py-0.5 text-[10px] font-bold text-white">Extern</span>
+                        </div>
+                    )}
+                    {isFunded && (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-emerald-500/20">
+                            <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">Împlinită</span>
+                        </div>
+                    )}
+                </div>
+
+                <div className="relative z-10 flex min-w-0 flex-1 flex-col p-3 pointer-events-none md:p-5">
+                    <div className="mb-1 flex items-start justify-between gap-2">
+                        <Link href={href} className="pointer-events-auto text-base font-bold text-slate-900 hover:underline md:text-lg">
                             {letter.childFirstName}, {letter.childAge} ani
                         </Link>
-                        <Badge variant="secondary" className="text-xs border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200">{letter.category}</Badge>
+                        <Badge variant="secondary" className="shrink-0 border-transparent bg-slate-100 text-[10px] text-slate-600 md:text-xs">{letter.category}</Badge>
                     </div>
 
-                    {/* Partner Line */}
                     {institution && (
-                        <div className="text-xs text-slate-500 mb-3 flex items-center gap-1">
-                            <span>Poveste adusă de</span>
+                        <div className="mb-1.5 flex items-center gap-1 text-[11px] text-slate-500 md:mb-3 md:text-xs">
+                            <span className="hidden md:inline">Poveste adusă de</span>
                             {institution.slug ? (
-                                <Link href={`/partener/${institution.slug}`} className="pointer-events-auto font-medium text-slate-700 hover:text-blue-600 hover:underline">
+                                <Link href={`/partener/${institution.slug}`} className="pointer-events-auto truncate font-medium text-slate-700 hover:text-blue-600 hover:underline">
                                     {institutionPublicDisplayName(institution)}
                                 </Link>
                             ) : (
-                                <span className="font-medium text-slate-700">{institutionPublicDisplayName(institution)}</span>
-                            )}
-                            {institution.verified && (
-                                <span className="inline-block w-3 h-3 text-blue-500" title="Organizație Verificată">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" /></svg>
-                                </span>
+                                <span className="truncate font-medium text-slate-700">{institutionPublicDisplayName(institution)}</span>
                             )}
                         </div>
                     )}
 
-                    <p className="text-slate-600 text-sm line-clamp-2 mb-4 leading-relaxed font-normal">"{letter.childStory || "O poveste specială..."}"</p>
+                    <p className="mb-2 line-clamp-2 text-sm leading-snug text-slate-600 md:mb-4 md:leading-relaxed">
+                        {letter.childStory || "O poveste specială..."}
+                    </p>
 
-                    {/* Progress Bar */}
-                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-2">
-                        <div className="bg-emerald-500 h-full transition-all duration-1000 rounded-full" style={{ width: `${percent}%` }}></div>
+                    <div className="mt-auto">
+                        <div className="mb-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 md:h-2">
+                            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${percent}%` }}></div>
+                        </div>
+                        <div className="flex justify-between text-xs font-medium text-slate-500">
+                            <span className="font-semibold text-slate-900">{formatCurrency(remaining)} rămași</span>
+                            <span>din {formatCurrency(target)}</span>
+                        </div>
                     </div>
-                    <div className="flex justify-between text-xs font-medium text-slate-500">
-                        <span className="text-slate-900">{formatCurrency(Number(letter.collectedAmount))}</span>
-                        <span>necesar {formatCurrency(target)}</span>
-                    </div>
-                    {isExternallyFulfilled && Number(letter.collectedAmount) > 0 ? (
-                        <p className="text-[11px] text-amber-800 mt-2 leading-snug">
-                            {formatCurrency(Number(letter.collectedAmount))} strânși înainte de
-                            îndeplinirea externă. Suma a fost transferată în Fondul pentru alte dorințe.
-                        </p>
-                    ) : null}
-                </div>
-
-                <div className="mt-auto pt-2">
-                    <Link href={`/scrisori/${letter.slug || letter.id}`} className="pointer-events-auto text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 group/link">
-                        Citește povestea <span className="group-hover/link:translate-x-0.5 transition-transform">→</span>
-                    </Link>
                 </div>
             </div>
         </LetterCardFrame>

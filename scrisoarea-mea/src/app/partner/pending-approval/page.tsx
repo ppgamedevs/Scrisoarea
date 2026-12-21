@@ -45,7 +45,7 @@ export default async function PartnerPendingApprovalPage() {
     const location = [institution.county, institution.city].filter(Boolean).join(", ")
 
     return (
-        <main className="min-h-screen flex items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-16">
+        <main className="flex min-h-screen items-center justify-center bg-[var(--pastel-sage)]/30 px-4 py-6 md:py-16">
             <Card className="max-w-lg w-full bg-white">
                 <CardHeader>
                     <CardTitle className="text-2xl text-slate-900">

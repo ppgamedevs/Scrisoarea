@@ -18,19 +18,19 @@ export default async function DesprePage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <section className="bg-slate-50 py-20 px-4 border-b">
-                <div className="container mx-auto max-w-4xl text-center space-y-6">
-                    <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900">Despre Noi</h1>
-                    <p className="text-xl text-slate-500 max-w-3xl mx-auto">
+            <section className="border-b bg-slate-50 px-4 py-6 md:py-20">
+                <div className="container mx-auto max-w-4xl space-y-3 text-center md:space-y-6">
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-5xl">Despre Noi</h1>
+                    <p className="mx-auto max-w-3xl text-sm text-slate-500 md:text-xl">
                         Visuri pe hartie este o platformă tehnologică non-profit care conectează direct dorințele copiilor din medii vulnerabile cu donatorii care le pot îndeplini, eliminând intermediarii și opacitatea.
                     </p>
                 </div>
             </section>
 
-            <section className="py-20 px-4 container mx-auto max-w-5xl">
-                <div className="grid md:grid-cols-2 gap-12 items-center mb-24">
-                    <div className="space-y-6">
-                        <h2 className="text-3xl font-bold">Misiunea Noastră</h2>
+            <section className="container mx-auto max-w-5xl px-4 py-6 md:py-20">
+                <div className="mb-6 grid items-center gap-4 md:mb-24 md:grid-cols-2 md:gap-12">
+                    <div className="space-y-3 md:space-y-6">
+                        <h2 className="text-2xl font-bold md:text-3xl">Misiunea Noastră</h2>
                         <p className="text-slate-600 leading-relaxed">
                             Credem că filantropia modernă trebuie să fie transparentă, eficientă și demnă. Nu folosim imagini dramatice pentru a stârni mila. Ne concentrăm pe demnitatea beneficiarilor și pe bucuria simplă a unei dorințe îndeplinite.
                         </p>
@@ -38,35 +38,35 @@ export default async function DesprePage() {
                             Scopul nostru este să digitalizăm procesul de ajutorare pentru centrele de plasament și asociațiile partenere, reducând birocrația și timpul de așteptare.
                         </p>
                     </div>
-                    <div className="bg-slate-100 p-8 rounded-2xl grid grid-cols-2 gap-4">
-                        <div className="bg-white p-6 rounded-xl shadow-sm">
-                            <Target className="w-8 h-8 text-blue-600 mb-3" />
+                    <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-3 md:gap-4 md:p-8">
+                        <div className="rounded-xl bg-white p-3 shadow-sm md:p-6">
+                            <Target className="mb-2 h-6 w-6 text-blue-600 md:mb-3 md:h-8 md:w-8" />
                             <h3 className="font-bold">Eficiență</h3>
-                            <p className="text-xs text-slate-500 mt-1">Fonduri direcționate 100%.</p>
+                            <p className="mt-1 text-xs text-slate-500">Fonduri direcționate 100%.</p>
                         </div>
-                        <div className="bg-white p-6 rounded-xl shadow-sm">
-                            <Users2 className="w-8 h-8 text-emerald-600 mb-3" />
+                        <div className="rounded-xl bg-white p-3 shadow-sm md:p-6">
+                            <Users2 className="mb-2 h-6 w-6 text-emerald-600 md:mb-3 md:h-8 md:w-8" />
                             <h3 className="font-bold">Comunitate</h3>
-                            <p className="text-xs text-slate-500 mt-1">Conexiune umană, nu tranzacțională.</p>
+                            <p className="mt-1 text-xs text-slate-500">Conexiune umană, nu tranzacțională.</p>
                         </div>
-                        <div className="bg-white p-6 rounded-xl shadow-sm">
-                            <Scale className="w-8 h-8 text-purple-600 mb-3" />
+                        <div className="rounded-xl bg-white p-3 shadow-sm md:p-6">
+                            <Scale className="mb-2 h-6 w-6 text-purple-600 md:mb-3 md:h-8 md:w-8" />
                             <h3 className="font-bold">Etică</h3>
-                            <p className="text-xs text-slate-500 mt-1">Respect pentru demnitatea copilului.</p>
+                            <p className="mt-1 text-xs text-slate-500">Respect pentru demnitatea copilului.</p>
                         </div>
-                        <div className="bg-white p-6 rounded-xl shadow-sm">
-                            <Heart className="w-8 h-8 text-red-600 mb-3" />
+                        <div className="rounded-xl bg-white p-3 shadow-sm md:p-6">
+                            <Heart className="mb-2 h-6 w-6 text-red-600 md:mb-3 md:h-8 md:w-8" />
                             <h3 className="font-bold">Impact</h3>
-                            <p className="text-xs text-slate-500 mt-1">Rezultate măsurabile imediat.</p>
+                            <p className="mt-1 text-xs text-slate-500">Rezultate măsurabile imediat.</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="mb-24">
-                    <h2 className="text-3xl font-bold mb-12 text-center">Echipa</h2>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="mb-8 md:mb-24">
+                    <h2 className="mb-4 text-center text-2xl font-bold md:mb-12 md:text-3xl">Echipa</h2>
+                    <div className="grid gap-3 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
                         {team.map((m) => (
-                            <div key={m.id} className="bg-white border rounded-xl p-6 text-center hover:shadow-md transition-shadow">
+                            <div key={m.id} className="rounded-xl border bg-white p-4 text-center transition-shadow hover:shadow-md md:p-6">
                                 {m.imageUrl ? (
                                     <img
                                         src={m.imageUrl}
@@ -88,12 +88,12 @@ export default async function DesprePage() {
 
             <section
                 id="contact"
-                className="scroll-mt-20 border-t bg-slate-50 py-20 px-4"
+                className="scroll-mt-20 border-t bg-slate-50 px-4 py-8 md:py-20"
                 aria-labelledby="contact-heading"
             >
                 <div className="container mx-auto max-w-xl min-w-0">
-                    <div className="mb-8 text-center space-y-3">
-                        <h2 id="contact-heading" className="text-3xl font-bold text-slate-900">
+                    <div className="mb-4 space-y-2 text-center md:mb-8 md:space-y-3">
+                        <h2 id="contact-heading" className="text-2xl font-bold text-slate-900 md:text-3xl">
                             Contact
                         </h2>
                         <p className="text-slate-500 leading-relaxed">

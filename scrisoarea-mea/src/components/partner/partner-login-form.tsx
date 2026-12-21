@@ -80,7 +80,7 @@ export function PartnerLoginForm({ onClose, onOpenDonor }: { onClose?: () => voi
     }
 
     return (
-        <div className="relative bg-white p-8 rounded-2xl shadow-sm border max-w-md w-full space-y-6">
+        <div className="relative w-full max-w-md space-y-4 rounded-2xl border bg-white p-4 shadow-sm md:space-y-6 md:p-8">
             {onClose ? (
                 <button
                     type="button"

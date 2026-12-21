@@ -36,15 +36,15 @@ export default async function FondPage() {
 
     return (
         <main className="min-h-screen bg-[var(--pastel-sage)]/20">
-            <section className="bg-[var(--pastel-cream)] border-b px-4 py-16 sm:py-20">
-                <div className="container mx-auto max-w-3xl space-y-5">
+            <section className="border-b bg-[var(--pastel-cream)] px-4 py-6 sm:py-20">
+                <div className="container mx-auto max-w-3xl space-y-2 md:space-y-5">
                     <p className="text-sm font-semibold uppercase tracking-wider text-teal-800">
                         Transparență
                     </p>
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
                         {GENERAL_FUND_NAME}
                     </h1>
-                    <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+                    <p className="text-sm leading-relaxed text-slate-600 sm:text-lg">
                         Uneori, o dorință este îndeplinită direct de un donator, după ce alți oameni
                         au contribuit deja financiar la ea. În astfel de situații, banii strânși nu
                         se pierd. Ei sunt transferați în Fondul pentru alte dorințe și folosiți
@@ -53,8 +53,8 @@ export default async function FondPage() {
                 </div>
             </section>
 
-            <section className="container mx-auto max-w-3xl px-4 py-10 sm:py-14">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <section className="container mx-auto max-w-3xl px-4 py-5 sm:py-14">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4">
                     <StatCard label="Fond disponibil" value={formatCurrency(balances.available)} emphasize />
                     <StatCard label="Transferat în fond" value={formatCurrency(balances.totalIn)} />
                     <StatCard

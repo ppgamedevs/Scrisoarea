@@ -26,17 +26,17 @@ export function MonthlySupportCard({ initialAmount = 25 }: { initialAmount?: num
     }
 
     return (
-        <div className="bg-white/80 backdrop-blur-xl border border-white/40 shadow-2xl rounded-3xl p-5 text-center sm:p-8 md:p-12">
-            <span className="inline-flex items-center gap-2 bg-rose-50 text-rose-600 px-4 py-1.5 rounded-full text-sm font-bold border border-rose-100 mb-6">
+        <div className="rounded-3xl border border-white/40 bg-white/80 p-4 text-center shadow-2xl backdrop-blur-xl sm:p-8 md:p-12">
+            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-600 md:mb-6 md:px-4 md:py-1.5 md:text-sm">
                 <Heart className="w-4 h-4 fill-rose-600" />
                 Devino Eroul Nostru
             </span>
 
-            <h2 className="mb-4 text-2xl font-black tracking-tight text-slate-900 sm:mb-6 sm:text-3xl md:text-5xl">
+            <h2 className="mb-2 text-xl font-black tracking-tight text-slate-900 sm:mb-6 sm:text-3xl md:text-5xl">
                 Ajută-ne să ținem <span className="text-blue-600">lumina aprinsă.</span>
             </h2>
 
-            <p className="mx-auto mb-6 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mb-10 sm:text-lg">
+            <p className="mx-auto mb-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mb-10 sm:text-lg">
                 Suntem o echipă mică cu visuri mari. Contribuția ta lunară ne asigură continuitatea și ne ajută să găsim copiii, să verificăm poveștile și să livrăm bucurie constant, lună de lună.
             </p>
 

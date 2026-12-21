@@ -129,7 +129,7 @@ export default function FulfillmentModule({
         // If just visiting, we show "Locked".
         if (view === 'INITIAL') {
             return (
-                <div className="bg-amber-50 border border-amber-200 p-6 rounded-lg text-center">
+                <div className="bg-amber-50 border border-amber-200 p-4 md:p-6 rounded-lg text-center">
                     <h3 className="text-lg font-bold text-amber-900 mb-2">Rezervat temporar</h3>
                     <p className="text-amber-800 text-sm">
                         Un donator s-a angajat să îndeplinească această dorință. <br />
@@ -143,15 +143,15 @@ export default function FulfillmentModule({
     // 2. Initial View (No Claims)
     if (view === 'INITIAL') {
         return (
-            <div className="bg-white border text-slate-800 border-slate-200 shadow-xl shadow-slate-200/50 rounded-2xl p-8 space-y-6">
+            <div className="bg-white border text-slate-800 border-slate-200 shadow-sm md:shadow-xl md:shadow-slate-200/50 rounded-2xl p-4 md:p-8 space-y-4 md:space-y-6">
                 <div className="text-center">
-                    <h3 className="text-xl font-bold mb-2 flex items-center justify-center gap-2">
+                    <h3 className="text-lg md:text-xl font-bold mb-2 flex items-center justify-center gap-2">
                         <span>🎁</span> Pregătești tu pachetul?
                     </h3>
-                    <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+                    <p className="text-sm text-slate-500 mb-4 md:mb-6 leading-relaxed">
                         Poți cumpăra și expedia personal cadoul. Îți vom oferi adresa centrului partener și instrucțiuni pas cu pas. Este o experiență magică!
                     </p>
-                    <Button onClick={() => setView(isLoggedIn ? 'EMAIL_FORM' : 'LOGIN_REQUIRED')} className="w-full text-lg h-14 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-lg shadow-blue-200 rounded-xl transition-all hover:scale-[1.02]">
+                    <Button onClick={() => setView(isLoggedIn ? 'EMAIL_FORM' : 'LOGIN_REQUIRED')} className="w-full text-base md:text-lg min-h-11 md:h-14 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-lg shadow-blue-200 rounded-xl transition-all md:hover:scale-[1.02]">
                         Vreau să pregătesc cadoul ✨
                     </Button>
                     <p className="text-xs text-slate-400 mt-2">
@@ -164,7 +164,7 @@ export default function FulfillmentModule({
 
     if (view === 'LOGIN_REQUIRED') {
         return (
-            <div className="bg-white border text-slate-800 border-slate-200 shadow-xl shadow-slate-200/50 rounded-2xl p-8 text-center">
+            <div className="bg-white border text-slate-800 border-slate-200 shadow-sm md:shadow-xl md:shadow-slate-200/50 rounded-2xl p-4 md:p-8 text-center">
                 <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-2xl ring-8 ring-teal-50/70">
                     🎁
                 </div>
@@ -190,7 +190,7 @@ export default function FulfillmentModule({
     // 3. Email Form
     if (view === 'EMAIL_FORM') {
         return (
-            <div className="bg-white border p-8 rounded-xl space-y-4">
+            <div className="bg-white border p-4 md:p-8 rounded-xl space-y-4">
                 <h3 className="font-bold">Pasul 1: Date de contact</h3>
                 <p className="text-sm text-neutral-500">Rezervarea rămâne legată de contul cu care ești autentificat.</p>
 
@@ -219,7 +219,7 @@ export default function FulfillmentModule({
     // 4. Instructions & AWB Form (Combined for flow)
     if (view === 'INSTRUCTIONS') {
         return (
-            <div className="bg-white border border-indigo-100 p-8 rounded-xl space-y-6">
+            <div className="bg-white border border-indigo-100 p-4 md:p-8 rounded-xl space-y-4 md:space-y-6">
                 <div className="bg-green-50 text-green-800 p-4 rounded-xl mb-4">
                     <p>✅ <strong>Dorința e rezervată pt tine!</strong> Ai 72 de ore la dispoziție să livrezi cadourile.</p>
                     {expiresAt ? <ReservationCountdown expiresAt={expiresAt} /> : null}
@@ -266,7 +266,7 @@ export default function FulfillmentModule({
 
     if (view === 'CONFIRMATION') {
         return (
-            <div className="bg-green-50 border border-green-200 p-8 rounded-xl text-center">
+            <div className="bg-green-50 border border-green-200 p-4 md:p-8 rounded-xl text-center">
                 <h3 className="text-2xl mb-2">🎉 Mulțumim!</h3>
                 <p className="text-green-800">Am înregistrat AWB-ul. Vom urmări livrarea și te vom notifica când ajunge la destinație.</p>
                 {provider && awb ? (
