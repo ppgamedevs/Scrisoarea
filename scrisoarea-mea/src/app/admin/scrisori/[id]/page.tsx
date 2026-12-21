@@ -127,7 +127,10 @@ export default async function AdminScrisoareDetail({
                 )}
                 {canDelete ? (
                     <form action={deleteScrisoare.bind(null, id)} className="space-y-3 rounded-md border border-red-200 p-4">
-                        <p className="text-sm text-slate-700">Ștergerea este definitivă. Scrie codul <strong>{letter.publicCode}</strong> pentru confirmare.</p>
+                        <p className="text-sm text-slate-700">
+                            Înregistrarea va fi eliminată definitiv din site. Fișierul încărcat nu este șters prin această acțiune.
+                            Scrie codul <strong>{letter.publicCode}</strong> pentru confirmare.
+                        </p>
                         <label className="grid gap-1 text-sm font-medium">
                             Codul scrisorii
                             <input name="confirmation" required maxLength={200} autoComplete="off" className="min-h-11 max-w-xs rounded-md border border-slate-300 px-3" />
