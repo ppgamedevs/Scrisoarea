@@ -1,13 +1,15 @@
 import { SiteHeader, SiteFooter } from "@/components/layout/site-chrome"
+import { HomeReturn } from "@/components/layout/home-return"
 import { CookieBanner } from "@/components/layout/cookie-banner"
 import { AuthOverlayProvider } from "@/components/auth/auth-overlay-provider"
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
     return (
         <AuthOverlayProvider>
-            <div className="flex min-h-screen flex-col font-sans">
+            <div data-visuri-theme className="bg-background font-sans text-foreground">
                 <SiteHeader />
-                <div className="flex-1">{children}</div>
+                <HomeReturn />
+                <div className="vph-page-content">{children}</div>
                 <SiteFooter />
                 <CookieBanner />
             </div>

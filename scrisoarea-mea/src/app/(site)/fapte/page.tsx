@@ -1,12 +1,14 @@
 import { getVerifiedImpactCount } from "@/lib/impact"
 import prisma from "@/lib/prisma"
 import { formatCurrency } from "@/lib/utils"
-// import { Metadata } from "next"
 
 import { pageMetadata } from "@/lib/seo/metadata"
 import { getLiveRaised } from "@/lib/live-donations"
 
 export const dynamic = "force-dynamic"
+
+// Public reference, not a measured average or a guaranteed service level.
+const APPROVAL_REFERENCE_HOURS = 24
 
 export const metadata = pageMetadata({
     title: "Fapte și cifre publice",
@@ -23,14 +25,10 @@ async function getFacts() {
     })
     const fulfilledLetters = await getVerifiedImpactCount()
 
-    // Simulating Average Time (would be complex SQL otherwise)
-    const avgTime = "14 zile"
-
     return {
         activeLetters,
         fulfilledLetters,
         raised: raisedTotals.total,
-        avgTime
     }
 }
 
@@ -42,7 +40,7 @@ export default async function FactsPage() {
             <div className="container mx-auto max-w-3xl prose prose-slate">
                 <h1 className="mb-1 text-2xl font-bold text-slate-900 md:mb-2 md:text-4xl">Fapte și Cifre</h1>
                 <p className="lead mb-5 text-sm text-slate-500 md:mb-12 md:text-xl">
-                    Sursa oficială de date pentru platforma Visuri pe hartie. Aceste informații sunt actualizate în timp real.
+                    Sursa oficială de date pentru platforma Visuri pe hartie. Cifrele despre scrisori și donații se actualizează în timp real.
                 </p>
 
                 <hr className="my-4 md:my-8" />
@@ -62,7 +60,7 @@ export default async function FactsPage() {
 
                 {/* Section B: Key Numbers */}
                 <section className="mb-6 rounded-xl border bg-slate-50 p-4 md:mb-12 md:p-8">
-                    <h2 className="mb-3 mt-0 text-xl font-bold md:mb-6 md:text-2xl">Metrici Cheie (Live)</h2>
+                    <h2 className="mb-3 mt-0 text-xl font-bold md:mb-6 md:text-2xl">Metrici cheie</h2>
                     <div className="grid grid-cols-2 gap-3 md:gap-8">
                         <div>
                             <div className="text-sm text-slate-500 uppercase font-bold">Scrisori Active</div>
@@ -77,8 +75,8 @@ export default async function FactsPage() {
                             <div className="text-3xl font-bold text-blue-600">{formatCurrency(facts.raised)}</div>
                         </div>
                         <div>
-                            <div className="text-sm text-slate-500 uppercase font-bold">Timp Mediu Aprobare</div>
-                            <div className="text-3xl font-bold">{facts.avgTime}</div>
+                            <div className="text-sm text-slate-500 uppercase font-bold">Timp orientativ de aprobare</div>
+                            <div className="text-3xl font-bold">{APPROVAL_REFERENCE_HOURS} ore</div>
                         </div>
                     </div>
                 </section>

@@ -441,7 +441,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                             </p>
                                         ) : null}
                                         <Link
-                                            href="/fond"
+                                            href="/transparenta#fondul-pentru-alte-dorinte"
                                             className="inline-flex font-semibold text-teal-800 hover:underline"
                                         >
                                             Vezi Fondul pentru alte dorințe →
@@ -469,7 +469,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                 </li>
                                             </ul>
                                         </details>
-                                        <Link href="/fond" className="inline-flex font-semibold hover:underline">
+                                        <Link href="/transparenta#fondul-pentru-alte-dorinte" className="inline-flex font-semibold hover:underline">
                                             Vezi fondul →
                                         </Link>
                                     </div>
@@ -566,7 +566,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                         </p>
                                                         {externallyFulfilled ? (
                                                             <Link
-                                                                href="/fond"
+                                                                href="/transparenta#fondul-pentru-alte-dorinte"
                                                                 className="inline-flex text-sm font-semibold text-teal-700 hover:underline"
                                                             >
                                                                 Vezi Fondul pentru alte dorințe →

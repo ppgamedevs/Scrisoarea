@@ -9,7 +9,8 @@ import { generateBreadcrumbSchema, generateCollectionPageSchema, generateItemLis
 import { pageMetadata } from "@/lib/seo/metadata"
 import { pendingReservationInclude } from "@/lib/letters"
 
-export const revalidate = 1800
+// Letter visibility and partner suspension must apply on the next request.
+export const dynamic = "force-dynamic"
 
 export async function generateStaticParams() {
     try {

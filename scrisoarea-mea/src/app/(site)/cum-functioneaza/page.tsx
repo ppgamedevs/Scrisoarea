@@ -5,24 +5,24 @@ import { pageMetadata } from "@/lib/seo/metadata"
 export const metadata = pageMetadata({
     title: "Cum funcționează donațiile verificate",
     description:
-        "Patru pași: instituția încarcă scrisoarea, o verificăm, donezi, apoi vezi dovada predării. Fără comision din cadou. visuripehartie.ro",
+        "Cinci pași: instituția încarcă scrisoarea, o verificăm, donezi, apoi vezi dovada predării. Fără comision din cadou. visuripehartie.ro",
     path: "/cum-functioneaza",
     keywords: ["cum donez", "transparență ONG", "dovadă livrare"],
 })
 
 export default function CumFunctioneazaPage() {
     return (
-        <main className="min-h-screen bg-neutral-50 py-6 md:py-20">
+        <main className="bg-background pb-8 pt-5 md:pb-10 md:pt-8">
             <JsonLd data={generateHowToSchema()} />
             <div className="container mx-auto max-w-4xl px-4 md:px-6">
-                <div className="mb-6 space-y-2 text-center md:mb-16 md:space-y-4">
+                <div className="mb-6 space-y-2 text-center md:mb-9 md:space-y-3">
                     <h1 className="text-2xl font-bold tracking-tight text-neutral-900 md:text-4xl">Un proces simplu, verificabil</h1>
                     <p className="text-sm text-neutral-500 md:text-xl">
                         Transparența este fundația pe care construim. Iată cum funcționează Visuri pe hartie.
                     </p>
                 </div>
 
-                <div className="space-y-4 md:space-y-12">
+                <div className="space-y-5 md:space-y-7">
                     <div className="flex items-start gap-3 md:gap-6">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-600 md:h-12 md:w-12 md:text-xl">1</div>
                         <div className="space-y-1 md:space-y-2">

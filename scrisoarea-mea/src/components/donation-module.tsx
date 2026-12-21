@@ -129,7 +129,8 @@ export default function DonationModule({
                     <Button
                         key={preset}
                         variant={Number(customAmount) === preset ? "default" : "outline"}
-                        className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-600 border-slate-200"}`}
+                        aria-pressed={Number(customAmount) === preset}
+                        className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
                         onClick={() => handlePreset(preset)}
                     >
                         {preset} LEI
@@ -138,7 +139,8 @@ export default function DonationModule({
                 {payableMax > 0 && !presets.includes(payableMax) && (
                     <Button
                         variant={Number(customAmount) === payableMax ? "default" : "outline"}
-                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-600 border-slate-200"}`}
+                        aria-pressed={Number(customAmount) === payableMax}
+                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
                         onClick={() => handlePreset(payableMax)}
                     >
                         Integral
@@ -227,7 +229,7 @@ export default function DonationModule({
             )}
 
             <Button
-                className="h-12 w-full rounded-xl bg-blue-600 text-base text-white shadow-md shadow-blue-200 hover:bg-blue-700 md:h-14 md:text-lg"
+                className="h-12 w-full rounded-xl bg-primary text-base text-primary-foreground shadow-md shadow-blue-200/70 transition-colors hover:bg-[var(--vph-clay-hover)] md:h-14 md:text-lg"
                 onClick={handleDonate}
                 disabled={loading || !customAmount || Number(customAmount) < 5 || remainingAmount <= 0}
             >
@@ -237,7 +239,7 @@ export default function DonationModule({
             <p className="text-xs text-slate-500 leading-relaxed text-left bg-slate-50 border border-slate-100 rounded-xl p-3">
                 Donația ta este destinată acestei dorințe. Dacă dorința este între timp îndeplinită
                 direct sau nu mai poate fi realizată, suma poate fi transferată în{" "}
-                <a href="/fond" className="text-teal-700 font-medium underline underline-offset-2">
+                <a href="/transparenta#fondul-pentru-alte-dorinte" className="text-teal-700 font-medium underline underline-offset-2">
                     Fondul pentru alte dorințe
                 </a>{" "}
                 și folosită pentru o altă nevoie verificată.

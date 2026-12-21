@@ -1,17 +1,18 @@
+import { Suspense } from "react"
 import { getVerifiedImpactCount } from "@/lib/impact"
 import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/auth"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { formatCurrency } from "@/lib/utils"
-// import { FAQ_ITEMS } from "@/lib/constants"
-import { CheckCircle2, Heart, Sparkles } from "lucide-react"
+import { ArrowDownRight, ArrowRight, Camera, Check, ChevronDown, Heart, ShieldCheck } from "lucide-react"
+import { LetterCollage } from "@/components/landing/letter-collage"
 import { ScrisoareCard } from "@/components/ui/scrisoare-card"
 import { MonthlySupportCard } from "@/components/monthly-support"
 import { JsonLd } from "@/components/seo/json-ld"
-import { FAQ_ITEMS } from "@/lib/constants"
 import { generateFaqSchema, generateHowToSchema } from "@/lib/seo/jsonld"
 import { pageMetadata } from "@/lib/seo/metadata"
+import { LetterModeration, publicWishlistWhere } from "@/lib/letter-moderation"
 import { pendingReservationInclude } from "@/lib/letters"
 import { getLiveRaised } from "@/lib/live-donations"
 
@@ -24,12 +25,13 @@ export const metadata = pageMetadata({
 })
 
 async function getStats() {
-    const { LetterModeration } = await import("@/lib/letter-moderation")
-    const activeLetters = await prisma.scrisoare.count({
-        where: { moderationStatus: LetterModeration.APPROVED, status: 'ACTIV', institution: { disabledAt: null } }
-    })
-    const fulfilledLetters = await getVerifiedImpactCount()
-    const raised = await getLiveRaised()
+    const [activeLetters, fulfilledLetters, raised] = await Promise.all([
+        prisma.scrisoare.count({
+            where: { moderationStatus: LetterModeration.APPROVED, status: "ACTIV", institution: { disabledAt: null } },
+        }),
+        getVerifiedImpactCount(),
+        getLiveRaised(),
+    ])
     return {
         active: activeLetters,
         fulfilled: fulfilledLetters,
@@ -38,7 +40,6 @@ async function getStats() {
 }
 
 async function getFeaturedLetters() {
-    const { publicWishlistWhere } = await import("@/lib/letter-moderation")
     return prisma.scrisoare.findMany({
         where: { ...publicWishlistWhere, status: 'ACTIV' },
         take: 6,
@@ -47,184 +48,155 @@ async function getFeaturedLetters() {
     })
 }
 
-const FAQ_ITEMS_REFINED = [
-    { q: "Ajunge cadoul la copil?", a: "Absolut! Partenerii noștri (asociații verificate) încarcă o poză sau un video când înmânează cadoul tău. Vei primi notificarea pe email." },
-    { q: "Sunt datele copiilor sigure?", a: "Da. Folosim doar prenumele și nu publicăm niciodată locația exactă. Siguranța lor este prioritatea noastră zero." },
-    { q: "Pot cumpăra eu cadoul?", a: "Sigur! Poți rezerva o dorință și să trimiți pachetul personal. Noi îți dăm detaliile de livrare imediat după rezervare." },
-    { q: "Ce este un 'Matching'?", a: "E magie! ✨ O companie sponsor alege să dubleze donațiile. Dacă tu donezi 50 lei, ei pun încă 50 lei." },
-    { q: "Pot ajuta lunar?", a: "Da. Donația lunară este un abonament Stripe de 10, 25 sau 50 lei, separat de cadoul pentru o scrisoare. Îl poți opri oricând." },
-    {
-        q: "Ce fac dacă am o întrebare?",
-        a: "Dacă ai orice întrebare, ne poți scrie folosind formularul de contact din pagina Despre. Îți vom răspunde cât de curând putem.",
-        linkHref: "/despre#contact",
-        linkText: "pagina Despre",
-    },
+const HOME_FAQ = [
+    { q: "Ajunge cadoul la copil?", a: "Instituția parteneră confirmă livrarea cu o fotografie sau un video care protejează identitatea copilului. După verificare, dovada apare în pagina Impact." },
+    { q: "Sunt datele copiilor în siguranță?", a: "Publicăm doar informațiile necesare despre dorință. Nu publicăm numele complet sau adresa copilului." },
+    { q: "Pot cumpăra eu cadoul?", a: "Da, atunci când scrisoarea are opțiunea de rezervare. După ce o rezervi, primești instrucțiunile de livrare, fără a intra în contact direct cu copilul." },
+    { q: "Ce este un Matching?", a: "În anumite campanii, un sponsor poate dubla contribuția ta, în limita bugetului anunțat. De exemplu, la 50 de lei donați, sponsorul poate adăuga încă 50 de lei." },
+    { q: "Pot ajuta lunar?", a: "Da. Contribuția lunară finanțează funcționarea asociației, nu cadoul unei scrisori. Este opțională și o poți opri oricând." },
+    { q: "Ce fac dacă am o întrebare?", a: "Ne poți scrie prin formularul de contact.", href: "/contact" },
 ]
 
-export default async function HomePage() {
-    const session = await getSession()
-    const stats = await getStats()
-    const letters = await getFeaturedLetters()
+const trust = [
+    { label: "Copii verificați", icon: ShieldCheck },
+    { label: "100% impact", icon: Heart },
+    { label: "Dovadă foto la livrare", icon: Camera },
+]
+
+export default function HomePage() {
+    const stats = getStats()
+    const letters = getFeaturedLetters()
 
     return (
-        <main className="bg-[var(--pastel-sage)]/30">
-            <JsonLd data={[generateFaqSchema([...FAQ_ITEMS, ...FAQ_ITEMS_REFINED]), generateHowToSchema()]} />
-            {/* Hero */}
-            <section className="relative border-b bg-[var(--pastel-cream)] px-4 pb-5 pt-5 text-center sm:pb-20 sm:pt-24">
-                <div className="mx-auto max-w-4xl space-y-3 sm:space-y-8">
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--pastel-lavender)] px-3 py-1 text-xs font-medium text-slate-700 sm:mb-4 sm:text-sm">
-                        <Sparkles className="w-4 h-4" />
-                        <span>Fă o faptă bună azi</span>
-                    </div>
-                    <h1 className="text-[1.75rem] font-black leading-[1.1] tracking-tight text-slate-900 sm:text-[clamp(2rem,8vw,3rem)] md:text-6xl">
-                        Fii motivul <br />
-                        <span className="text-blue-600">zâmbetului lor.</span>
-                    </h1>
-                    <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-xl">
-                        În spatele fiecărei scrisori este un copil cu o dorință simplă și o speranță mare. Alege o scrisoare și transformă un vis scris pe hârtie într-un moment adevărat de bucurie.
-                    </p>
-
-                    <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 py-0.5 text-[11px] font-medium text-slate-600 sm:gap-6 sm:py-2 sm:text-sm">
-                        <div className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Copii verificați</div>
-                        <div className="flex items-center gap-1.5"><Heart className="w-3.5 h-3.5 text-rose-500" /> 100% Impact</div>
-                        <div className="flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-500" /> Transparență totală</div>
-                    </div>
-
-                    <div className="mx-auto flex max-w-xs flex-col items-stretch justify-center gap-2 pt-1 sm:max-w-none sm:flex-row sm:items-center sm:gap-4 sm:pt-4">
-                        <Button asChild size="lg" className="min-h-11 whitespace-normal rounded-full bg-blue-600 px-4 text-base text-white shadow-lg shadow-blue-200 transition-colors hover:bg-blue-700 sm:h-14 sm:px-8 sm:text-lg">
-                            <Link href="/scrisori">Găsește o dorință 🎁</Link>
-                        </Button>
-                        <Button asChild size="lg" variant="ghost" className="min-h-11 whitespace-normal rounded-full px-4 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900 sm:h-14 sm:px-8 sm:text-lg">
-                            <Link href="/cum-functioneaza">Cum funcționează?</Link>
-                        </Button>
-                    </div>
-                </div>
-            </section>
-
-            <section className="relative z-10 border-b border-slate-100 bg-[var(--pastel-blue)]/50 py-3 text-center shadow-sm sm:py-10">
-                <div className="container mx-auto grid grid-cols-3 gap-2 px-4 text-slate-900 sm:gap-8">
-                    <div>
-                        <span className="block text-lg leading-tight sm:text-3xl font-black text-slate-800">{stats.active}</span>
-                        <span className="mt-1 block text-[0.625rem] font-semibold uppercase leading-snug tracking-wide text-slate-600 sm:text-xs">Dorințe așteaptă</span>
-                    </div>
-                    <div>
-                        <span className="block text-lg leading-tight sm:text-3xl font-black text-emerald-500">{stats.fulfilled}</span>
-                        <span className="mt-1 block text-[0.625rem] font-semibold uppercase leading-snug tracking-wide text-slate-600 sm:text-xs">Visuri împlinite</span>
-                    </div>
+        <main className="bg-background">
+            <JsonLd data={[generateFaqSchema(HOME_FAQ), generateHowToSchema()]} />
+            <section aria-labelledby="home-hero" className="border-b border-border">
+                <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 pb-9 pt-11 sm:px-8 sm:py-14 lg:grid-cols-[1.03fr_1fr] lg:gap-10 lg:px-12 lg:py-[4.75rem]">
                     <div className="min-w-0">
-                        <span className="block text-lg leading-tight sm:text-3xl font-black text-blue-600">{formatCurrency(stats.raised).replace(/\s+/g, " ")}</span>
-                        <span className="mt-1 block text-[0.625rem] font-semibold uppercase leading-snug tracking-wide text-slate-600 sm:text-xs">Donați</span>
-                    </div>
-                </div>
-            </section>
-
-            {/* Featured Letters */}
-            <section className="container mx-auto px-4 py-5 sm:py-24">
-                <div className="mx-auto mb-3 max-w-2xl text-center sm:mb-16">
-                    <h2 className="mb-1 text-2xl font-bold text-slate-900 md:mb-4 md:text-4xl">Povești Noi</h2>
-                    <p className="text-sm text-slate-500 md:text-lg">Câteva dintre scrisorile care au nevoie de ajutor chiar acum.</p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-                    {letters.map((l) => (
-                        <div key={l.id} className="h-full">
-                            <ScrisoareCard letter={l} />
+                        <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--vph-line)] bg-card px-3 py-1 text-[.7rem] font-bold uppercase tracking-[.13em] text-primary">
+                            <Check aria-hidden="true" className="size-3.5" />
+                            100% transparent
+                        </span>
+                        <h1 id="home-hero" className="text-[clamp(2.6rem,6.2vw,5.25rem)] font-bold leading-[1.03] tracking-[-.055em] text-foreground">
+                            Fii motivul <span className="vph-handwritten-accent block">zâmbetului lor.</span>
+                        </h1>
+                        <p className="mt-5 max-w-[31rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+                            Alege o scrisoare verificată și ajută un copil să primească darul pe care și l-a dorit. 100% din donația pentru scrisoare merge către cadou.
+                        </p>
+                        <ul aria-label="Cum verificăm donațiile" className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground sm:text-sm">
+                            {trust.map(({ label, icon: Icon }) => (
+                                <li key={label} className="inline-flex items-center gap-1.5">
+                                    <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--vph-pine)]" />
+                                    {label}
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <Button asChild size="lg" className="min-h-12 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--vph-clay-hover)]">
+                                <Link href="/scrisori">Găsește o dorință <ArrowRight aria-hidden="true" className="size-4" /></Link>
+                            </Button>
+                            <Link href="/cum-functioneaza" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline decoration-[var(--vph-line)] underline-offset-4 hover:decoration-primary">
+                                Cum funcționează? <ArrowDownRight aria-hidden="true" className="size-4 text-primary" />
+                            </Link>
                         </div>
-                    ))}
-                </div>
-
-                <div className="mt-5 text-center md:mt-16">
-                    <Button asChild variant="outline" size="lg" className="h-11 rounded-full border-slate-300 px-6 text-slate-700 hover:border-slate-800 hover:bg-slate-50 md:h-12 md:px-8">
-                        <Link href="/scrisori">Vezi toate dorințele &rarr;</Link>
-                    </Button>
+                    </div>
+                    <LetterCollage />
                 </div>
             </section>
-
-            {session?.role !== 'PARTNER' && (
-                <section className="relative overflow-hidden py-8 md:py-24">
-                    {/* Background Blobs for depth */}
-                    <div className="absolute top-0 left-0 w-full h-full opacity-30 pointer-events-none">
-                        <div className="absolute top-20 -left-20 w-96 h-96 bg-[var(--pastel-blue)] rounded-full blur-3xl mix-blend-multiply"></div>
-                        <div className="absolute bottom-20 right-20 w-80 h-80 bg-[var(--pastel-pink)] rounded-full blur-3xl mix-blend-multiply"></div>
+            <Suspense fallback={<HomeMetricsPending />}>
+                <HomeMetrics work={stats} />
+            </Suspense>
+            <section aria-labelledby="home-letters" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+                <div className="mb-7 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
+                    <div>
+                        <p className="mb-2 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Dorințe care așteaptă</p>
+                        <h2 id="home-letters" className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Povești Noi</h2>
+                        <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">Fiecare scrisoare spune ce își dorește un copil. Alege darul la care vrei să contribui.</p>
                     </div>
-
-                    <div className="container mx-auto px-4 max-w-4xl relative z-10">
-                        <MonthlySupportCard initialAmount={25} />
-                    </div>
-                </section>
-            )}
-
-            {/* Transparency — secondary to main wishlist CTA */}
-            <section className="border-y border-slate-100 bg-white py-6 md:py-14">
-                <div className="container mx-auto px-4 max-w-3xl">
-                    <div className="rounded-2xl border border-teal-100 bg-teal-50/60 px-5 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div className="space-y-1.5 min-w-0">
-                            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                                Fondul pentru alte dorințe
-                            </h2>
-                            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                                Banii redirecționați din dorințe îndeplinite extern rămân vizibili și sunt
-                                folosiți pentru alte nevoi verificate.
+                    <Link href="/scrisori" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline underline-offset-4">
+                        Vezi toate dorințele <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                </div>
+                <Suspense fallback={<p role="status" className="rounded-2xl border border-border bg-card p-5 text-muted-foreground">Se încarcă scrisorile verificate…</p>}>
+                    <HomeFeaturedLetters work={letters} />
+                </Suspense>
+            </section>
+            <Suspense fallback={null}><HomeMonthlySupport /></Suspense>
+            <section aria-labelledby="home-faq" className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
+                <div className="mb-7 sm:mb-9">
+                    <p className="mb-2 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Bine de știut</p>
+                    <h2 id="home-faq" className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Întrebări frecvente</h2>
+                </div>
+                <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-[var(--vph-line)]">
+                    {HOME_FAQ.map(({ q, a, href }, index) => (
+                        <details name="home-faq-accordion" key={q} open={index === 0} className="group">
+                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-sm font-semibold text-foreground marker:content-none hover:bg-secondary/45 focus-visible:outline-offset-[-3px] [&::-webkit-details-marker]:hidden sm:px-6 sm:text-base">
+                                {q}
+                                <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                            </summary>
+                            <p className="px-4 pb-5 text-sm leading-relaxed text-muted-foreground sm:px-6 sm:text-base">
+                                {a}{href ? <> <Link href={href} className="font-semibold text-primary underline underline-offset-4">Mergi la Contact</Link>.</> : null}
                             </p>
-                        </div>
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="shrink-0 rounded-full border-teal-300 text-teal-800 hover:bg-teal-100 hover:text-teal-900"
-                        >
-                            <Link href="/fond">Vezi fondul</Link>
-                        </Button>
-                    </div>
-                </div>
-            </section>
-
-            {/* Trust/FAQ */}
-            <section className="bg-[var(--pastel-cream)] py-8 md:py-24">
-                <div className="container mx-auto max-w-3xl px-4">
-                    <div className="mb-5 text-center md:mb-14">
-                        <h2 className="mb-1 text-2xl font-bold text-slate-900 md:mb-3 md:text-4xl">Totul e simplu și curat</h2>
-                        <p className="text-sm text-slate-500 md:text-lg">Răspundem la ce contează.</p>
-                    </div>
-
-                    <div className="grid gap-3 md:gap-5">
-                        {FAQ_ITEMS_REFINED.map((item, idx) => {
-                            const linkHref = "linkHref" in item ? item.linkHref : undefined
-                            const linkText = "linkText" in item ? item.linkText : undefined
-                            const parts =
-                                linkHref && linkText && item.a.includes(linkText)
-                                    ? item.a.split(linkText)
-                                    : null
-
-                            return (
-                            <div key={idx} className="rounded-2xl border border-slate-100 bg-white p-3.5 text-left shadow-sm shadow-slate-200/50 transition-all hover:border-slate-200 hover:shadow-md sm:p-8">
-                                <div className="flex gap-3 sm:gap-5">
-                                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[var(--pastel-blue)] text-sm font-bold text-blue-600 sm:h-8 sm:w-8" aria-hidden>?</span>
-                                    <div className="min-w-0">
-                                        <h3 className="mb-1 text-sm font-bold leading-snug text-slate-900 sm:mb-2 sm:text-lg">{item.q}</h3>
-                                        <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                            {parts ? (
-                                                <>
-                                                    {parts[0]}
-                                                    <Link
-                                                        href={linkHref!}
-                                                        className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800"
-                                                    >
-                                                        {linkText}
-                                                    </Link>
-                                                    {parts[1]}
-                                                </>
-                                            ) : (
-                                                item.a
-                                            )}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            )
-                        })}
-                    </div>
+                        </details>
+                    ))}
                 </div>
             </section>
         </main>
+    )
+}
+
+
+function HomeMetricsPending() {
+    return (
+        <div role="status" aria-busy="true" className="flex min-h-[4.5rem] items-center justify-center border-b border-border bg-[var(--vph-sand)] px-4 py-4 text-sm text-muted-foreground sm:min-h-28">
+            Se încarcă cifrele de impact…
+        </div>
+    )
+}
+
+async function HomeMetrics({ work }: { work: ReturnType<typeof getStats> }) {
+    const stats = await work
+    const metrics = [
+        { label: "Dorințe așteaptă", value: stats.active },
+        { label: "Visuri împlinite cu dovadă", value: stats.fulfilled },
+        { label: "Donați cu drag", value: formatCurrency(stats.raised).replace(/\s+/g, " ") },
+    ]
+
+    return (
+        <section aria-label="Impact în cifre" className="border-b border-border bg-[var(--vph-sand)]">
+            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-2 py-4 text-center sm:px-8 sm:py-8">
+                {metrics.map(({ label, value }) => (
+                    <div key={label} className="flex min-w-0 flex-col-reverse items-center justify-end gap-1 px-2 sm:gap-2">
+                        <dt className="max-w-[13rem] text-[0.69rem] font-medium leading-tight text-muted-foreground sm:text-sm">{label}</dt>
+                        <dd className="text-[clamp(.95rem,4vw,2.1rem)] font-bold leading-tight tracking-tight tabular-nums text-foreground">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    )
+}
+
+async function HomeFeaturedLetters({ work }: { work: ReturnType<typeof getFeaturedLetters> }) {
+    const letters = await work
+    return (
+        <>
+            {letters.length ? (
+                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                    {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
+                </div>
+            ) : (
+                <p className="rounded-2xl border border-border bg-card p-6 text-muted-foreground">Momentan nu sunt dorințe noi. Revino pentru următoarele scrisori verificate.</p>
+            )}
+        </>
+    )
+}
+
+async function HomeMonthlySupport() {
+    const session = await getSession()
+    if (session?.role === "PARTNER") return null
+    return (
+        <section aria-label="Sprijin lunar pentru asociație" className="border-y border-border bg-[var(--vph-sand)] px-5 py-12 sm:px-8 sm:py-16">
+            <div className="mx-auto max-w-4xl"><MonthlySupportCard initialAmount={25} /></div>
+        </section>
     )
 }

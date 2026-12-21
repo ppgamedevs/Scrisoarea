@@ -1,22 +1,22 @@
 import Link from "next/link"
 import { MonthlySupportCard } from "@/components/monthly-support"
-import { isMonthlyAmount } from "@/lib/monthly-amounts"
+import { parseMonthlyAmountBani } from "@/lib/monthly-amounts"
 
 import { monthlyPortalLoginUrl } from "@/lib/monthly-management"
 
 export const metadata = {
     title: "Donație lunară",
-    description: "Abonament lunar de 10, 25 sau 50 lei pentru funcționarea Visuri pe hârtie. Separat de donația pentru o scrisoare.",
+    description: "Donație lunară pentru funcționarea Visuri pe hârtie, separată de cadourile copiilor.",
 }
 
 export default async function DonatieLunaraPage({
     searchParams,
 }: {
-    searchParams: Promise<{ suma?: string }>
+    searchParams: Promise<{ suma?: string | string[] }>
 }) {
     const { suma } = await searchParams
-    const parsed = Number(suma)
-    const initialAmount = isMonthlyAmount(parsed) ? parsed : 25
+    const bani = typeof suma === "string" ? parseMonthlyAmountBani(suma) : null
+    const initialAmount = (bani ?? 2500) / 100
 
     const portalUrl = monthlyPortalLoginUrl()
 

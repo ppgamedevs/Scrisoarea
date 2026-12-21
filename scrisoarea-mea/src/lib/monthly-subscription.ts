@@ -1,7 +1,8 @@
 import type Stripe from "stripe"
 import prisma from "@/lib/prisma"
 import { getStripe } from "@/lib/stripe"
-import { isMonthlyAmount, type MonthlyAmount } from "@/lib/monthly-amounts"
+import { isMonthlyBani, parseMonthlyAmountBani, type MonthlyAmount } from "@/lib/monthly-amounts"
+import { monthlyCheckoutLine } from "@/lib/monthly-checkout-line"
 
 export { MONTHLY_AMOUNTS, isMonthlyAmount } from "@/lib/monthly-amounts"
 export type { MonthlyAmount } from "@/lib/monthly-amounts"
@@ -31,6 +32,20 @@ export async function ensureMonthlyPrice(amount: MonthlyAmount) {
     return created.id
 }
 
+export async function monthlyLineItem(bani: number) {
+    return monthlyCheckoutLine(
+        bani,
+        ensureMonthlyPrice,
+        async (priceId) => {
+            const price = await getStripe().prices.retrieve(priceId)
+            if (price.currency !== "ron" || price.recurring?.interval !== "month" || price.recurring.interval_count !== 1) {
+                throw new Error("Invalid monthly support price")
+            }
+            return typeof price.product === "string" ? price.product : price.product.id
+        },
+    )
+}
+
 function subscriptionIdOf(session: Stripe.Checkout.Session) {
     if (typeof session.subscription === "string") return session.subscription
     return session.subscription?.id ?? null
@@ -49,60 +64,69 @@ function mapSubscriptionStatus(status: string | null | undefined, paid: boolean)
     return "INCOMPLETE"
 }
 
-export async function syncMonthlyCheckout(session: Stripe.Checkout.Session) {
-    if (session.mode !== "subscription" && session.metadata?.kind !== "monthly_support") return null
+export async function syncMonthlyCheckout(
+    session: Stripe.Checkout.Session,
+    loadSubscription = (id: string) => getStripe().subscriptions.retrieve(id),
+) {
+    if (session.mode !== "subscription" || session.metadata?.kind !== "monthly_support") return null
+    if (session.currency && session.currency !== "ron") return null
 
     const stripeSubscriptionId = subscriptionIdOf(session)
+    if (!stripeSubscriptionId) return null
     let subscriptionStatus: string | null = null
-    let amount = Number(session.metadata?.amount || 0)
+    let bani = parseMonthlyAmountBani(session.metadata?.amount ?? "")
     if (stripeSubscriptionId) {
-        const subscription = await getStripe().subscriptions.retrieve(stripeSubscriptionId)
+        const subscription = await loadSubscription(stripeSubscriptionId)
         subscriptionStatus = subscription.status
-        const unit = subscription.items.data[0]?.price.unit_amount
-        if (unit) amount = unit / 100
+        const price = subscription.items.data[0]?.price
+        if (price?.currency && price.currency !== "ron") return null
+        if (typeof price?.unit_amount === "number") bani = price.unit_amount
     }
-    if (!amount && session.amount_total) amount = session.amount_total / 100
-    if (!isMonthlyAmount(amount)) return null
+    bani ??= session.amount_total
+    if (!isMonthlyBani(bani)) return null
 
     const paid = session.payment_status === "paid" || session.status === "complete"
+    const stripeCustomerId = customerIdOf(session)
+    const donorEmail = session.customer_details?.email || session.customer_email || ""
     const data = {
-        stripeCustomerId: customerIdOf(session),
-        stripeSubscriptionId,
-        amount,
+        stripeSessionId: session.id,
+        amount: bani / 100,
         currency: "RON",
-        donorEmail: session.customer_details?.email || session.customer_email || "",
         status: mapSubscriptionStatus(subscriptionStatus, paid),
     }
 
     return prisma.monthlySubscription.upsert({
-        where: { stripeSessionId: session.id },
-        create: { ...data, stripeSessionId: session.id },
-        update: data,
+        where: { stripeSubscriptionId },
+        create: { ...data, stripeSubscriptionId, stripeCustomerId, donorEmail },
+        update: {
+            ...data,
+            ...(stripeCustomerId ? { stripeCustomerId } : {}),
+            ...(donorEmail ? { donorEmail } : {}),
+        },
     })
 }
 
 export async function syncMonthlySubscriptionRecord(subscription: Stripe.Subscription) {
     if (subscription.metadata?.kind !== "monthly_support") return null
-    const unit = subscription.items.data[0]?.price.unit_amount
-    const amount = unit ? unit / 100 : Number(subscription.metadata.amount || 0)
+    const price = subscription.items.data[0]?.price
+    if (price?.currency && price.currency !== "ron") return null
+    const bani = price?.unit_amount ?? parseMonthlyAmountBani(subscription.metadata.amount ?? "")
     const status = mapSubscriptionStatus(subscription.status, subscription.status === "active")
-    const existing = await prisma.monthlySubscription.findUnique({
-        where: { stripeSubscriptionId: subscription.id },
-    })
-    if (!existing) {
-        if (!isMonthlyAmount(amount)) return null
-        return prisma.monthlySubscription.create({
-            data: {
-                stripeSubscriptionId: subscription.id,
-                stripeCustomerId: typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
-                amount,
-                currency: "RON",
-                status,
-            },
-        })
+    const stripeSubscriptionId = subscription.id
+    if (!isMonthlyBani(bani)) {
+        await prisma.monthlySubscription.updateMany({ where: { stripeSubscriptionId }, data: { status } })
+        return prisma.monthlySubscription.findUnique({ where: { stripeSubscriptionId } })
     }
-    return prisma.monthlySubscription.update({
-        where: { stripeSubscriptionId: subscription.id },
-        data: { status },
+    return prisma.monthlySubscription.upsert({
+        where: { stripeSubscriptionId },
+        create: {
+            stripeSubscriptionId,
+            stripeCustomerId: typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
+            amount: bani / 100,
+            currency: "RON",
+            status,
+        },
+        // Only Checkout owns these contact fields; a subscription replay must never erase them.
+        update: { status },
     })
 }

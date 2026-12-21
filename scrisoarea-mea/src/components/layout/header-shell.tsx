@@ -32,8 +32,8 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
     return (
         <header
             className={cn(
-                "sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm shadow-slate-200/50 backdrop-blur-md transition-transform duration-200",
-                hidden && "max-lg:-translate-y-full"
+                "sticky top-0 z-50 w-full border-b border-slate-200/80 bg-card/95 shadow-sm shadow-slate-200/50 backdrop-blur-md transition-transform duration-200",
+                hidden && "max-lg:-translate-y-full max-lg:focus-within:translate-y-0"
             )}
         >
             {children}
