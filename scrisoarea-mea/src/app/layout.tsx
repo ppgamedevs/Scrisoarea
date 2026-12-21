@@ -17,6 +17,10 @@ export const viewport: Viewport = {
 
 export const metadata = {
     ...defaultMetadata,
+    icons: {
+        icon: [{ url: "/brand/favicon-teracota.svg", type: "image/svg+xml", sizes: "any" }],
+        apple: [{ url: "/brand/icon-teracota-180.png", type: "image/png", sizes: "180x180" }],
+    },
     verification: {
         google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
         other: {
