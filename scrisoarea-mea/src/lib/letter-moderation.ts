@@ -57,6 +57,7 @@ export function canPartnerEdit(status: string) {
 
 /** Letters visible on the public wishlist / public API. */
 export const publicWishlistWhere: Prisma.ScrisoareWhereInput = {
+    moderationStatus: { not: LetterModeration.ARCHIVED },
     institution: { disabledAt: null },
     OR: [
         {
