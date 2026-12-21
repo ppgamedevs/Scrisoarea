@@ -170,3 +170,10 @@
     letter-spacing: -0.035em;
   }
 }
+
+/* Override component outline resets without affecting back-office routes. */
+:where([data-visuri-theme], body:has([data-visuri-theme]))
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--vph-pine);
+  outline-offset: 3px;
+}

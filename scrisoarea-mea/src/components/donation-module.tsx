@@ -129,6 +129,7 @@ export default function DonationModule({
                     <Button
                         key={preset}
                         variant={Number(customAmount) === preset ? "default" : "outline"}
+                        aria-pressed={Number(customAmount) === preset}
                         className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
                         onClick={() => handlePreset(preset)}
                     >
@@ -138,6 +139,7 @@ export default function DonationModule({
                 {payableMax > 0 && !presets.includes(payableMax) && (
                     <Button
                         variant={Number(customAmount) === payableMax ? "default" : "outline"}
+                        aria-pressed={Number(customAmount) === payableMax}
                         className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
                         onClick={() => handlePreset(payableMax)}
                     >
