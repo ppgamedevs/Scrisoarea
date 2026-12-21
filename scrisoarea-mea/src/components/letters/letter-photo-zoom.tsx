@@ -4,24 +4,11 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 
-const LENS_WIDTH = 440
-const LENS_HEIGHT = 200
-const ZOOM = 2
+import { getLetterLoupe } from "./letter-zoom-geometry"
+
 const MAGNIFIER_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='13' cy='13' r='7.5' fill='white' stroke='black' stroke-width='2'/><path d='M18.5 18.5 L27 27' stroke='black' stroke-width='2.5' stroke-linecap='round'/></svg>`
 )}") 13 13, zoom-in`
-
-function containedBox(frameWidth: number, frameHeight: number, naturalWidth: number, naturalHeight: number) {
-    const scale = Math.min(frameWidth / naturalWidth, frameHeight / naturalHeight)
-    const width = naturalWidth * scale
-    const height = naturalHeight * scale
-    return {
-        left: (frameWidth - width) / 2,
-        top: (frameHeight - height) / 2,
-        width,
-        height,
-    }
-}
 
 export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
     const [open, setOpen] = useState(false)
@@ -29,6 +16,8 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
     const imgRef = useRef<HTMLImageElement>(null)
     const loupeRef = useRef<HTMLDivElement>(null)
     const closeRef = useRef<HTMLButtonElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const activePointer = useRef<number | null>(null)
 
     useEffect(() => {
         if (!open) return
@@ -40,6 +29,8 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
         window.addEventListener("keydown", onKeyDown)
         closeRef.current?.focus()
         return () => {
+            activePointer.current = null
+            triggerRef.current?.focus({ preventScroll: true })
             document.body.style.overflow = previousOverflow
             window.removeEventListener("keydown", onKeyDown)
         }
@@ -52,46 +43,71 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
         if (frame) frame.style.cursor = MAGNIFIER_CURSOR
     }
 
-    function moveLoupe(event: React.PointerEvent<HTMLDivElement>) {
+    function moveLoupe(event: React.PointerEvent<HTMLDivElement>, clampToPhoto = false) {
         const frame = frameRef.current
         const image = imgRef.current
         const loupe = loupeRef.current
-        if (!frame || !image || !loupe || !image.naturalWidth) {
+        if (!frame || !image || !loupe) return false
+
+        const viewport = window.visualViewport
+        const position = getLetterLoupe({
+            frame: frame.getBoundingClientRect(),
+            viewport: {
+                left: viewport?.offsetLeft ?? 0,
+                top: viewport?.offsetTop ?? 0,
+                width: viewport?.width ?? window.innerWidth,
+                height: viewport?.height ?? window.innerHeight,
+            },
+            naturalWidth: image.naturalWidth,
+            naturalHeight: image.naturalHeight,
+            point: { x: event.clientX, y: event.clientY },
+            touch: event.pointerType !== "mouse",
+            clampToPhoto,
+        })
+        if (!position) {
             hideLoupe()
-            return
+            return false
         }
-        const rect = frame.getBoundingClientRect()
-        const box = containedBox(rect.width, rect.height, image.naturalWidth, image.naturalHeight)
-        const x = event.clientX - rect.left - box.left
-        const y = event.clientY - rect.top - box.top
-        if (x < 0 || y < 0 || x > box.width || y > box.height) {
-            hideLoupe()
-            return
-        }
-        const offsetY = event.pointerType === "touch" ? -(LENS_HEIGHT / 2 + 28) : 0
+
+        loupe.style.left = `${position.left}px`
+        loupe.style.top = `${position.top}px`
+        loupe.style.width = `${position.width}px`
+        loupe.style.height = `${position.height}px`
+        loupe.style.backgroundSize = `${position.backgroundWidth}px ${position.backgroundHeight}px`
+        loupe.style.backgroundPosition = `${position.backgroundLeft}px ${position.backgroundTop}px`
         loupe.style.opacity = "1"
-        loupe.style.left = `${event.clientX}px`
-        loupe.style.top = `${event.clientY + offsetY}px`
-        loupe.style.backgroundSize = `${box.width * ZOOM}px ${box.height * ZOOM}px`
-        loupe.style.backgroundPosition = `${-(x * ZOOM - LENS_WIDTH / 2)}px ${-(y * ZOOM - LENS_HEIGHT / 2)}px`
         frame.style.cursor = "none"
+        return true
+    }
+
+    function startDrag(event: React.PointerEvent<HTMLDivElement>) {
+        if (event.pointerType === "mouse" || !event.isPrimary || activePointer.current !== null) return
+        if (!moveLoupe(event)) return
+        activePointer.current = event.pointerId
+        event.currentTarget.setPointerCapture(event.pointerId)
+    }
+
+    function trackPointer(event: React.PointerEvent<HTMLDivElement>) {
+        if (activePointer.current === event.pointerId) moveLoupe(event, true)
+        else if (activePointer.current === null && event.pointerType === "mouse") moveLoupe(event)
+    }
+
+    function stopDrag(event: React.PointerEvent<HTMLDivElement>) {
+        if (activePointer.current !== event.pointerId) return
+        activePointer.current = null
+        hideLoupe()
     }
 
     return (
         <>
-            <div
-                role="button"
-                tabIndex={0}
+            <button
+                ref={triggerRef}
+                type="button"
                 onClick={() => setOpen(true)}
-                onKeyDown={(event) => {
-                    if (event.key !== "Enter" && event.key !== " ") return
-                    event.preventDefault()
-                    setOpen(true)
-                }}
                 aria-label="Mărește scrisoarea"
                 className="relative flex aspect-[4/3] max-h-[200px] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-slate-100 max-[359px]:max-h-[168px] md:aspect-[4/3] md:max-h-none"
             >
-                <div
+                <span
                     className="absolute inset-0 bg-cover bg-center blur-2xl opacity-60 scale-110"
                     style={{ backgroundImage: `url(${src})` }}
                 />
@@ -100,7 +116,7 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                     alt={alt}
                     className="relative w-full h-full object-contain z-10 drop-shadow-xl"
                 />
-            </div>
+            </button>
             {open && typeof document !== "undefined"
                 ? createPortal(
                       <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={alt}>
@@ -119,20 +135,27 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                           >
                               <X className="h-5 w-5" />
                           </button>
-                          <p className="pointer-events-none absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-black/60 px-4 py-2 text-sm text-white">
-                              Mișcă lupa peste scrisoare ca să citești textul.
+                          <p className="pointer-events-none absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100%_-_2rem)] -translate-x-1/2 rounded-2xl bg-black/60 px-4 py-2 text-center text-sm text-white">
+                              Glisează degetul sau mișcă mouse-ul peste scrisoare.
                           </p>
                           <div
                               ref={frameRef}
-                              className="absolute inset-4 z-10 md:inset-8"
+                              className="absolute inset-4 z-10 touch-none md:inset-8"
                               style={{ cursor: MAGNIFIER_CURSOR }}
-                              onPointerMove={moveLoupe}
-                              onPointerLeave={hideLoupe}
+                              onPointerDown={startDrag}
+                              onPointerMove={trackPointer}
+                              onPointerUp={stopDrag}
+                              onPointerCancel={stopDrag}
+                              onLostPointerCapture={stopDrag}
+                              onPointerLeave={() => {
+                                  if (activePointer.current === null) hideLoupe()
+                              }}
                           >
                               <img
                                   ref={imgRef}
                                   src={src}
                                   alt=""
+                                  draggable={false}
                                   className="pointer-events-none h-full w-full select-none object-contain"
                               />
                           </div>
@@ -141,10 +164,9 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                               aria-hidden="true"
                               className="pointer-events-none fixed z-20 rounded-md border-4 border-white shadow-2xl"
                               style={{
-                                  width: LENS_WIDTH,
-                                  height: LENS_HEIGHT,
                                   opacity: 0,
-                                  transform: "translate(-50%, -50%)",
+                                  boxSizing: "border-box",
+                                  backgroundOrigin: "border-box",
                                   backgroundImage: `url(${src})`,
                                   backgroundRepeat: "no-repeat",
                                   backgroundColor: "#f8f5ef",
