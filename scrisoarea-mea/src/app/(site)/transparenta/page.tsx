@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo/metadata"
 
 export const metadata = pageMetadata({
     title: "Transparență și activitate financiară",
-    description: "Rapoarte, activitate recentă și istoricul Fondului pentru alte dorințe.",
+    description: "Rapoarte, activitate recentă și totalurile Fondului pentru alte dorințe.",
     path: "/transparenta",
 })
 
