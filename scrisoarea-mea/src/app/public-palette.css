@@ -181,3 +181,9 @@
 .vph-brand-logo {
   filter: url(#vph-logo-tone);
 }
+
+/* A route's content belongs between the header and footer, not in another
+   full-height viewport. Scope this to the public page root, never overlays. */
+.vph-page-content > .min-h-screen {
+  min-height: 0;
+}
