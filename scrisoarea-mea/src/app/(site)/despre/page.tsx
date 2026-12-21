@@ -19,8 +19,8 @@ export default async function DesprePage() {
     })
 
     return (
-        <main className="min-h-screen bg-white">
-            <section className="border-b bg-slate-50 px-4 py-6 md:py-20">
+        <main className="min-h-screen bg-background">
+            <section className="border-b border-border bg-[var(--vph-paper)] px-4 py-6 md:py-20">
                 <div className="container mx-auto max-w-4xl space-y-3 text-center md:space-y-6">
                     <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-5xl">Despre Noi</h1>
                     <p className="mx-auto max-w-3xl text-sm text-slate-500 md:text-xl">

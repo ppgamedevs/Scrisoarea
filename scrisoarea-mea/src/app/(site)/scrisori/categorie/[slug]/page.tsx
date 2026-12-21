@@ -43,7 +43,7 @@ export default async function CategoryLettersPage({ params }: { params: Promise<
     })
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-20">
+        <main className="min-h-screen bg-background pb-10 md:pb-20">
             <JsonLd
                 data={[
                     generateCollectionPageSchema(category.title, category.description, `/scrisori/categorie/${category.slug}`),
@@ -62,15 +62,15 @@ export default async function CategoryLettersPage({ params }: { params: Promise<
                     ),
                 ]}
             />
-            <div className="mb-4 border-b bg-[var(--pastel-cream)] px-4 py-4 md:mb-8 md:py-12">
+            <div className="mb-3 border-b border-border bg-[var(--vph-paper)] px-4 py-3 md:mb-8 md:py-12">
                 <div className="container mx-auto max-w-5xl">
-                    <p className="text-sm text-slate-500 mb-2">
-                        <Link href="/scrisori" className="hover:underline">Toate scrisorile</Link>
+                    <p className="mb-1 text-sm text-muted-foreground md:mb-2">
+                        <Link href="/scrisori" className="inline-flex min-h-11 items-center hover:underline md:min-h-0">Toate scrisorile</Link>
                         {" / "}
                         {category.label}
                     </p>
-                    <h1 className="mb-2 text-2xl font-bold text-slate-900 md:mb-3 md:text-3xl">{category.title}</h1>
-                    <p className="text-slate-600 max-w-3xl">{category.description}</p>
+                    <h1 className="mb-1 text-xl font-bold text-foreground md:mb-3 md:text-3xl">{category.title}</h1>
+                    <p className="max-w-3xl text-sm text-muted-foreground max-md:line-clamp-2 md:text-base">{category.description}</p>
                 </div>
             </div>
             <div className="container mx-auto px-4">

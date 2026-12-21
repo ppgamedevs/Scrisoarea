@@ -39,7 +39,7 @@ const FAQ_INDEX = [
 
 export default function IntrebariPage() {
     return (
-        <main className="min-h-screen bg-white px-4 py-6 md:py-12">
+        <main className="min-h-screen bg-background px-4 py-6 md:py-12">
             <JsonLd data={generateFaqSchema([...FAQ_ITEMS, ...FAQ_INDEX.flatMap((cat) => cat.questions)])} />
             <div className="container mx-auto max-w-3xl prose prose-slate">
                 <h1 className="mb-5 text-2xl font-bold md:mb-12 md:text-3xl">Index Întrebări Frecvente</h1>
@@ -58,7 +58,7 @@ export default function IntrebariPage() {
                     </section>
                 ))}
 
-                <section className="bg-slate-50 p-6 rounded-lg mt-12 text-center">
+                <section className="mt-8 rounded-lg bg-[var(--vph-sand)] p-4 text-center md:mt-12 md:p-6">
                     <p className="font-medium">Nu ai găsit răspunsul?</p>
                     <p><a href="/contact">Contactează echipa de suport.</a></p>
                 </section>

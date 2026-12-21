@@ -68,22 +68,22 @@ export default function HomePage() {
     const letters = getFeaturedLetters()
 
     return (
-        <main className="bg-background">
+        <main className="flex flex-col bg-background">
             <JsonLd data={[generateFaqSchema(HOME_FAQ), generateHowToSchema()]} />
-            <section aria-labelledby="home-hero" className="border-b border-border">
-                <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 pb-9 pt-11 sm:px-8 sm:py-14 lg:grid-cols-[1.03fr_1fr] lg:gap-10 lg:px-12 lg:py-[4.75rem]">
+            <section aria-labelledby="home-hero" className="order-1 border-b border-border">
+                <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-4 px-4 pb-3 pt-3 sm:gap-8 sm:px-8 sm:py-14 lg:grid-cols-[1.03fr_1fr] lg:gap-10 lg:px-12 lg:py-[4.75rem]">
                     <div className="min-w-0">
-                        <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--vph-line)] bg-card px-3 py-1 text-[.7rem] font-bold uppercase tracking-[.13em] text-primary">
+                        <span className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--vph-line)] bg-card px-3 py-1 text-[.7rem] font-bold uppercase tracking-[.13em] text-primary sm:mb-5">
                             <Check aria-hidden="true" className="size-3.5" />
                             100% transparent
                         </span>
-                        <h1 id="home-hero" className="text-[clamp(2.6rem,6.2vw,5.25rem)] font-bold leading-[1.03] tracking-[-.055em] text-foreground">
+                        <h1 id="home-hero" className="text-[1.75rem] font-bold leading-[1.08] tracking-[-.04em] text-foreground sm:text-[clamp(2.6rem,6.2vw,5.25rem)] sm:leading-[1.03] sm:tracking-[-.055em]">
                             Fii motivul <span className="vph-handwritten-accent block">zâmbetului lor.</span>
                         </h1>
-                        <p className="mt-5 max-w-[31rem] text-base leading-relaxed text-muted-foreground sm:text-lg">
+                        <p className="mt-2 max-w-[31rem] text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
                             Alege o scrisoare verificată și ajută un copil să primească darul pe care și l-a dorit. 100% din donația pentru scrisoare merge către cadou.
                         </p>
-                        <ul aria-label="Cum verificăm donațiile" className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground sm:text-sm">
+                        <ul aria-label="Cum verificăm donațiile" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground sm:mt-5 sm:gap-x-4 sm:text-sm">
                             {trust.map(({ label, icon: Icon }) => (
                                 <li key={label} className="inline-flex items-center gap-1.5">
                                     <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--vph-pine)]" />
@@ -91,8 +91,8 @@ export default function HomePage() {
                                 </li>
                             ))}
                         </ul>
-                        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
-                            <Button asChild size="lg" className="min-h-12 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--vph-clay-hover)]">
+                        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-7 sm:gap-x-5">
+                            <Button asChild size="lg" className="min-h-12 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-[var(--vph-clay-hover)] sm:px-6">
                                 <Link href="/scrisori">Găsește o dorință <ArrowRight aria-hidden="true" className="size-4" /></Link>
                             </Button>
                             <Link href="/cum-functioneaza" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-foreground underline decoration-[var(--vph-line)] underline-offset-4 hover:decoration-primary">
@@ -100,32 +100,40 @@ export default function HomePage() {
                             </Link>
                         </div>
                     </div>
-                    <LetterCollage />
+                    <div className="hidden lg:block">
+                        <LetterCollage />
+                    </div>
                 </div>
             </section>
+            <div className="order-3 md:order-2">
             <Suspense fallback={<HomeMetricsPending />}>
                 <HomeMetrics work={stats} />
             </Suspense>
-            <section aria-labelledby="home-letters" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
-                <div className="mb-7 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
-                    <div>
-                        <p className="mb-2 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Dorințe care așteaptă</p>
-                        <h2 id="home-letters" className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">Povești Noi</h2>
-                        <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">Fiecare scrisoare spune ce își dorește un copil. Alege darul la care vrei să contribui.</p>
+            </div>
+            <section aria-labelledby="home-letters" className="order-2 mx-auto w-full max-w-7xl px-4 py-3 sm:px-8 sm:py-14 md:order-3 lg:px-12 lg:py-20">
+                <div className="mb-3 flex items-end justify-between gap-3 sm:mb-10 sm:gap-5">
+                    <div className="min-w-0">
+                        <p className="mb-1 hidden text-[.68rem] font-bold uppercase tracking-[.16em] text-primary sm:mb-2 sm:block">Dorințe care așteaptă</p>
+                        <h2 id="home-letters" className="text-xl font-bold tracking-tight text-foreground sm:text-5xl">Povești Noi</h2>
+                        <p className="mt-1 hidden max-w-lg text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:block sm:text-base">Fiecare scrisoare spune ce își dorește un copil. Alege darul la care vrei să contribui.</p>
                     </div>
-                    <Link href="/scrisori" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline underline-offset-4">
-                        Vezi toate dorințele <ArrowRight aria-hidden="true" className="size-4" />
+                    <Link href="/scrisori" className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-primary hover:underline underline-offset-4 sm:text-base">
+                        <span className="sm:hidden">Vezi toate</span>
+                        <span className="hidden sm:inline">Vezi toate dorințele</span>
+                        <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
                 </div>
                 <Suspense fallback={<p role="status" className="rounded-2xl border border-border bg-card p-5 text-muted-foreground">Se încarcă scrisorile verificate…</p>}>
                     <HomeFeaturedLetters work={letters} />
                 </Suspense>
             </section>
+            <div className="order-4">
             <Suspense fallback={null}><HomeMonthlySupport /></Suspense>
-            <section aria-labelledby="home-faq" className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
-                <div className="mb-7 sm:mb-9">
-                    <p className="mb-2 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Bine de știut</p>
-                    <h2 id="home-faq" className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Întrebări frecvente</h2>
+            </div>
+            <section aria-labelledby="home-faq" className="order-5 mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-20">
+                <div className="mb-4 sm:mb-9">
+                    <p className="mb-1 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary sm:mb-2">Bine de știut</p>
+                    <h2 id="home-faq" className="text-xl font-bold tracking-tight text-foreground sm:text-4xl">Întrebări frecvente</h2>
                 </div>
                 <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-[var(--vph-line)]">
                     {HOME_FAQ.map(({ q, a, href }, index) => (
@@ -164,7 +172,7 @@ async function HomeMetrics({ work }: { work: ReturnType<typeof getStats> }) {
 
     return (
         <section aria-label="Impact în cifre" className="border-b border-border bg-[var(--vph-sand)]">
-            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-2 py-4 text-center sm:px-8 sm:py-8">
+            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-2 py-2.5 text-center sm:px-8 sm:py-8">
                 {metrics.map(({ label, value }) => (
                     <div key={label} className="flex min-w-0 flex-col-reverse items-center justify-end gap-1 px-2 sm:gap-2">
                         <dt className="max-w-[13rem] text-[0.69rem] font-medium leading-tight text-muted-foreground sm:text-sm">{label}</dt>
@@ -181,7 +189,7 @@ async function HomeFeaturedLetters({ work }: { work: ReturnType<typeof getFeatur
     return (
         <>
             {letters.length ? (
-                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                <div className="grid gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6">
                     {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
                 </div>
             ) : (
@@ -195,7 +203,7 @@ async function HomeMonthlySupport() {
     const session = await getSession()
     if (session?.role === "PARTNER") return null
     return (
-        <section aria-label="Sprijin lunar pentru asociație" className="border-y border-border bg-[var(--vph-sand)] px-5 py-12 sm:px-8 sm:py-16">
+        <section aria-label="Sprijin lunar pentru asociație" className="border-y border-border bg-[var(--vph-sand)] px-4 py-6 sm:px-8 sm:py-16">
             <div className="mx-auto max-w-4xl"><MonthlySupportCard initialAmount={25} /></div>
         </section>
     )

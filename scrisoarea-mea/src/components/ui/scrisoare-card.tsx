@@ -44,13 +44,15 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
     const reservedUntil = !inDelivery && pendingClaim?.expiresAt ? new Date(pendingClaim.expiresAt).toISOString() : null
     const showNewTag = isNewLetter(letter)
     const href = `/scrisori/${letter.slug || letter.id}`
+    const remaining = Math.max(0, target - collected)
     const action = isFunded || isExternallyFulfilled || reservedUntil || inDelivery
         ? "Vezi povestea"
         : giftAction(letter.childFirstName)
 
     return (
         <LetterCardFrame className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md motion-reduce:transition-none">
-            <div className="relative m-3 mb-0 aspect-[16/10] max-h-44 overflow-hidden md:max-h-none rounded-xl border border-border bg-secondary">
+            <div className="flex md:flex-col">
+            <div className="relative m-3 h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-secondary md:mb-0 md:h-auto md:w-auto md:aspect-[16/10] md:max-h-none">
                 {isVideo ? (
                     <video
                         src={letter.originalImgUrl}
@@ -76,7 +78,7 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
                 {(showNewTag || inDelivery || reservedUntil) && (
                     <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
                         {showNewTag && (
-                            <Badge className="border-none bg-teal-700 text-white hover:bg-teal-700">Nou</Badge>
+                            <Badge className="border-none bg-[var(--vph-pine)] text-white hover:bg-[var(--vph-pine)]">Nou</Badge>
                         )}
                         {inDelivery ? <InDeliveryTag /> : reservedUntil ? <ReservedHoursTag expiresAt={reservedUntil} /> : null}
                     </div>
@@ -101,16 +103,17 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
                     </div>
                 )}
             </div>
-            <div className="flex flex-1 flex-col p-4 md:p-5">
-                <div className="mb-3">
-                    <Badge variant="secondary" className="mb-2 max-w-full whitespace-normal border-transparent bg-secondary text-xs font-medium text-secondary-foreground hover:bg-secondary">
+            <div className="flex min-w-0 flex-1 flex-col p-3 md:p-5">
+                <div className="mb-1 md:mb-3">
+                    <Badge variant="secondary" className="mb-1 max-w-full whitespace-normal border-transparent bg-secondary text-xs font-medium text-secondary-foreground hover:bg-secondary md:mb-2">
                         {giftCategory(letter)}
                     </Badge>
-                    <h3 className="text-xl font-bold tracking-tight text-foreground">{letter.childFirstName}, {letter.childAge} ani</h3>
+                    <h3 className="text-base font-bold tracking-tight text-foreground md:text-xl">{letter.childFirstName}, {letter.childAge} ani</h3>
                 </div>
-                {letter.childStory ? <p className="mb-5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{letter.childStory}</p> : null}
+                {letter.childStory ? <p className="mb-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground md:mb-5">{letter.childStory}</p> : null}
                 <div className="mt-auto">
-                    <div className="grid grid-cols-[auto_minmax(1.75rem,1fr)_auto] items-center gap-2 text-xs font-medium tabular-nums text-muted-foreground">
+                    <p className="text-sm font-semibold text-foreground md:hidden">{formatCurrency(remaining)} rămași</p>
+                    <div className="mt-1 hidden grid-cols-[auto_minmax(1.75rem,1fr)_auto] items-center gap-2 text-xs font-medium tabular-nums text-muted-foreground md:mt-0 md:grid">
                         <span className="font-semibold text-foreground">{formatCurrency(collected)}</span>
                         <div role="progressbar" aria-label="Progresul donațiilor" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}
                             className="h-1.5 min-w-0 overflow-hidden rounded-full bg-secondary">
@@ -121,10 +124,11 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
                     {isExternallyFulfilled && collected > 0 ? (
                         <p className="mt-2 text-xs leading-snug text-amber-800">{formatCurrency(collected)} strânși înainte de îndeplinirea externă au fost transferați în Fondul pentru alte dorințe.</p>
                     ) : null}
-                    <Link href={href} className="mt-4 flex min-h-11 items-center gap-2 rounded-sm border-t border-border pt-3 text-sm font-semibold text-primary underline-offset-4 after:absolute after:inset-0 after:z-30 after:rounded-2xl after:content-[''] group-hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring">
+                    <Link href={href} className="mt-2 flex min-h-11 items-center gap-2 rounded-sm border-t border-border pt-2 text-[0.8rem] font-semibold leading-snug text-primary underline-offset-4 after:absolute after:inset-0 after:z-30 after:rounded-2xl after:content-[''] group-hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring md:mt-4 md:pt-3 md:text-sm">
                         {action} <span aria-hidden="true">→</span>
                     </Link>
                 </div>
+            </div>
             </div>
         </LetterCardFrame>
     )

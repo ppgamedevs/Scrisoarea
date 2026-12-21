@@ -56,13 +56,13 @@ export function MonthlySupportCard({ initialAmount = 25 }: { initialAmount?: num
     return (
         <section
             aria-labelledby={headingId}
-            className="rounded-3xl border border-[var(--vph-clay)]/25 bg-[var(--vph-paper)] px-4 py-6 text-center text-[var(--vph-ink)] sm:px-10 sm:py-11"
+            className="rounded-3xl border border-[var(--vph-clay)]/25 bg-[var(--vph-paper)] px-4 py-5 text-center text-[var(--vph-ink)] sm:px-10 sm:py-11"
         >
-            <p className="mb-4 text-sm font-semibold text-[var(--vph-clay)]">Sprijin lunar</p>
-            <h2 id={headingId} className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+            <p className="mb-2 text-sm font-semibold text-[var(--vph-clay)] sm:mb-4">Sprijin lunar</p>
+            <h2 id={headingId} className="mb-3 text-2xl font-semibold tracking-tight sm:mb-5 sm:text-4xl lg:text-5xl">
                 Ajută-ne să ținem <em className="vph-handwritten-accent">lumina aprinsă.</em>
             </h2>
-            <p className="mx-auto mb-7 max-w-2xl text-base leading-relaxed text-[var(--vph-subtle)] sm:text-lg">
+            <p className="mx-auto mb-4 max-w-2xl text-sm leading-relaxed text-[var(--vph-subtle)] sm:mb-7 sm:text-lg">
                 100% din donațiile pentru scrisori merg direct la cadourile copiilor. Contribuția ta lunară separată acoperă funcționarea asociației: platformă, verificarea cazurilor și logistică.
             </p>
 

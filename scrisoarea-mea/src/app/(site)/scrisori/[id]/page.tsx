@@ -247,7 +247,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
             : "Disponibilă"
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-[calc(var(--sticky-cta-offset,5.5rem)+1rem)] font-sans lg:pb-20">
+        <main className="min-h-screen bg-background pb-[calc(var(--sticky-cta-offset,5.5rem)+1rem)] font-sans lg:pb-20">
             <JsonLd data={[jsonLd, breadcrumbs]} />
             {/* Header Status Bar */}
             <div className="container mx-auto max-w-6xl px-4 py-3 md:py-8">
@@ -259,7 +259,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                     <div className="mb-2 flex flex-wrap gap-1.5 md:mb-4 md:gap-2">
                         <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-200">{letter.category}</Badge>
                         {isNewLetter(letter) && (
-                            <Badge className="border-none bg-teal-700 text-white hover:bg-teal-700">Nou</Badge>
+                            <Badge className="border-none bg-[var(--vph-pine)] text-white hover:bg-[var(--vph-pine)]">Nou</Badge>
                         )}
                         {externallyFulfilled && (
                             <Badge className="bg-amber-100 text-amber-900 border-none">
@@ -302,19 +302,19 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
 
                     <div className="mt-2 flex items-center gap-2 text-sm text-slate-500 md:mt-2 md:text-lg">
                         <span>adusă de</span>
-                        <Link href={`/partener/${letter.institution.slug}`} className="font-medium text-blue-600 hover:underline decoration-blue-200 underline-offset-4">
+                        <Link href={`/partener/${letter.institution.slug}`} className="font-medium text-primary hover:underline decoration-[var(--vph-line)] underline-offset-4">
                             {institutionPublicDisplayName(letter.institution)}
                         </Link>
                         {letter.institution.verified && (
-                            <span className="inline-flex items-center justify-center w-5 h-5 bg-blue-100 text-blue-600 rounded-full text-[10px]" title="Verificat">✓</span>
+                            <span className="inline-flex items-center justify-center w-5 h-5 bg-secondary text-primary rounded-full text-[10px]" title="Verificat">✓</span>
                         )}
                     </div>
-                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 lg:hidden">
+                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2 lg:hidden">
                         <div>
-                            <p className="text-base font-black text-slate-900">{formatCurrency(remaining)}</p>
-                            <p className="text-xs text-slate-500">mai sunt necesari din {formatCurrency(target)}</p>
+                            <p className="text-base font-black text-foreground">{formatCurrency(remaining)}</p>
+                            <p className="text-xs text-muted-foreground">mai sunt necesari din {formatCurrency(target)}</p>
                         </div>
-                        <span className="text-sm font-bold text-blue-600">{percentage}%</span>
+                        <span className="text-sm font-bold text-primary">{percentage}%</span>
                     </div>
                 </div>
 
