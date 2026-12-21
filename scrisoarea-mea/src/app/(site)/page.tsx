@@ -139,17 +139,6 @@ export default async function HomePage() {
                     <div className="mx-auto max-w-4xl"><MonthlySupportCard initialAmount={25} /></div>
                 </section>
             )}
-            <section aria-labelledby="home-fund" className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 lg:px-12">
-                <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-                    <div>
-                        <h2 id="home-fund" className="font-bold text-foreground">Fondul pentru alte dorințe</h2>
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Banii din dorințe îndeplinite extern rămân vizibili și susțin alte nevoi verificate.</p>
-                    </div>
-                    <Link href="/fond" className="inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-primary hover:underline underline-offset-4">
-                        Vezi fondul <ArrowRight aria-hidden="true" className="size-4" />
-                    </Link>
-                </div>
-            </section>
             <section aria-labelledby="home-faq" className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mb-7 sm:mb-9">
                     <p className="mb-2 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Bine de știut</p>

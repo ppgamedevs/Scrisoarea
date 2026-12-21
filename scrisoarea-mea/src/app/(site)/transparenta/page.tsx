@@ -1,4 +1,3 @@
-import Link from "next/link"
 import prisma from "@/lib/prisma"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -7,7 +6,14 @@ import { Badge } from "@/components/ui/badge"
 import { formatCurrency } from "@/lib/utils"
 import { getLiveRaised, listPublicTransactions } from "@/lib/live-donations"
 import { DonationActivity } from "./donation-activity"
-// import { TrendingUp } from "lucide-react"
+import { TransparencyFund } from "./transparency-fund"
+import { pageMetadata } from "@/lib/seo/metadata"
+
+export const metadata = pageMetadata({
+    title: "Transparență și activitate financiară",
+    description: "Rapoarte, activitate recentă și istoricul Fondului pentru alte dorințe.",
+    path: "/transparenta",
+})
 
 export default async function TransparentaPage() {
     const raised = await getLiveRaised()
@@ -47,27 +53,10 @@ export default async function TransparentaPage() {
                         <Card>
                             <CardHeader><CardTitle>Structură Costuri</CardTitle></CardHeader>
                             <CardContent>
-                                <p className="text-sm text-slate-600 mb-4">
-                                    Platforma Visuri pe hartie operează pe un model de <strong>100% Direct to Beneficiary</strong> pentru donațiile individuale.
-                                    Costurile operaționale (hosting, dezvoltare, verificare) sunt acoperite separat prin granturi și sponsorizări dedicate sau contribuții recurente specifice (&bdquo;Tips&rdquo;).
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    <strong>100% din donațiile pentru scrisori merg la cadourile copiilor.</strong>
+                                    {" "}Sprijinul lunar finanțează separat platforma, verificarea cazurilor și logistica.
                                 </p>
-                                <p className="text-sm text-slate-600 mb-4">
-                                    Dacă o dorință este îndeplinită direct în afara platformei după ce au existat deja
-                                    donații, sumele strânse nu dispar: sunt transferate în{" "}
-                                    <Link href="/fond" className="text-teal-700 font-medium underline underline-offset-2">
-                                        Fondul pentru alte dorințe
-                                    </Link>{" "}
-                                    și folosite exclusiv pentru alte nevoi verificate. Donațiile originale rămân în
-                                    istoric; transferul este o mișcare separată, vizibilă public.
-                                </p>
-                                <div className="h-4 w-full bg-slate-100 rounded-full overflow-hidden flex">
-                                    <div className="h-full bg-emerald-500 w-[95%]"></div>
-                                    <div className="h-full bg-slate-400 w-[5%]"></div>
-                                </div>
-                                <div className="flex justify-between text-xs mt-2 text-slate-500">
-                                    <span>95% Fonduri Cadouri</span>
-                                    <span>Procesare plăți (Stripe)</span>
-                                </div>
                             </CardContent>
                         </Card>
                     </TabsContent>
@@ -122,6 +111,7 @@ export default async function TransparentaPage() {
                         </Card>
                     </TabsContent>
                 </Tabs>
+                <TransparencyFund />
             </div>
         </main>
     )

@@ -85,7 +85,7 @@ export function SiteFooter() {
                         <li><Link href="/directioneaza-35" className="text-[var(--brand)] font-semibold hover:underline inline-block py-2">Redirecționează 3.5%</Link></li>
                         <li><Link href="/directioneaza-20" className="text-[var(--brand)] font-semibold hover:underline inline-block py-2">Sponsorizare companii</Link></li>
                         <li><Link href="/impact" className="hover:text-teal-600 transition-colors inline-block py-2">Impact</Link></li>
-                        <li><Link href="/fond" className="hover:text-teal-600 transition-colors inline-block py-2">Fondul pentru alte dorințe</Link></li>
+                        <li><Link href="/transparenta#fondul-pentru-alte-dorinte" className="hover:text-teal-600 transition-colors inline-block py-2">Fondul pentru alte dorințe</Link></li>
                         <li><Link href="/transparenta" className="hover:text-teal-600 transition-colors inline-block py-2">Rapoarte Financiare</Link></li>
                         <li><Link href="/despre" className="hover:text-primary transition-colors inline-block py-2">Despre</Link></li>
                         <li><Link href="/contact" className="hover:text-primary transition-colors inline-block py-2">Contact</Link></li>

@@ -121,7 +121,7 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
                     {isExternallyFulfilled && collected > 0 ? (
                         <p className="mt-2 text-xs leading-snug text-amber-800">{formatCurrency(collected)} strânși înainte de îndeplinirea externă au fost transferați în Fondul pentru alte dorințe.</p>
                     ) : null}
-                    <Link href={href} className="mt-4 flex min-h-11 items-center gap-2 rounded-sm border-t border-border pt-3 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                    <Link href={href} className="mt-4 flex min-h-11 items-center gap-2 rounded-sm border-t border-border pt-3 text-sm font-semibold text-primary underline-offset-4 after:absolute after:inset-0 after:z-30 after:rounded-2xl after:content-[''] group-hover:underline focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring">
                         {action} <span aria-hidden="true">→</span>
                     </Link>
                 </div>
