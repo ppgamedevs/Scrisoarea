@@ -129,7 +129,8 @@ export default function DonationModule({
                     <Button
                         key={preset}
                         variant={Number(customAmount) === preset ? "default" : "outline"}
-                        className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-600 border-slate-200"}`}
+                        aria-pressed={Number(customAmount) === preset}
+                        className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
                         onClick={() => handlePreset(preset)}
                     >
                         {preset} LEI
@@ -138,7 +139,8 @@ export default function DonationModule({
                 {payableMax > 0 && !presets.includes(payableMax) && (
                     <Button
                         variant={Number(customAmount) === payableMax ? "default" : "outline"}
-                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-600 border-slate-200"}`}
+                        aria-pressed={Number(customAmount) === payableMax}
+                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
                         onClick={() => handlePreset(payableMax)}
                     >
                         Integral
@@ -227,7 +229,7 @@ export default function DonationModule({
             )}
 
             <Button
-                className="w-full text-lg h-14 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white shadow-lg shadow-blue-200 rounded-xl transition-all hover:scale-[1.02]"
+                className="w-full text-lg h-14 bg-primary text-primary-foreground shadow-lg shadow-blue-200/70 rounded-xl transition-colors hover:bg-[var(--vph-clay-hover)]"
                 onClick={handleDonate}
                 disabled={loading || !customAmount || Number(customAmount) < 5 || remainingAmount <= 0}
             >

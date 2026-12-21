@@ -67,18 +67,18 @@ export default async function HomePage() {
     const letters = await getFeaturedLetters()
 
     return (
-        <main className="bg-[var(--pastel-sage)]/30">
+        <main className="bg-background">
             <JsonLd data={[generateFaqSchema([...FAQ_ITEMS, ...FAQ_ITEMS_REFINED]), generateHowToSchema()]} />
             {/* Hero */}
-            <section className="relative px-4 pb-12 pt-12 text-center sm:pb-20 sm:pt-24 border-b bg-[var(--pastel-cream)]">
+            <section className="relative px-4 pb-12 pt-12 text-center sm:pb-20 sm:pt-24 border-b vph-letter-paper">
                 <div className="mx-auto max-w-4xl space-y-5 sm:space-y-8">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--pastel-lavender)] text-slate-700 text-sm font-medium sm:mb-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--vph-sheet)] border border-[var(--vph-line)] text-[var(--vph-clay)] text-sm font-medium sm:mb-4">
                         <Sparkles className="w-4 h-4" />
                         <span>Fă o faptă bună azi</span>
                     </div>
                     <h1 className="text-[clamp(2rem,8vw,3rem)] font-black leading-[1.08] tracking-tight text-slate-900 md:text-6xl">
                         Fii motivul <br />
-                        <span className="text-blue-600">zâmbetului lor.</span>
+                        <span className="vph-handwritten-accent">zâmbetului lor.</span>
                     </h1>
                     <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 sm:text-xl">
                         În spatele fiecărei scrisori este un copil cu o dorință simplă și o speranță mare. Alege o scrisoare și transformă un vis scris pe hârtie într-un moment adevărat de bucurie.
@@ -88,11 +88,11 @@ export default async function HomePage() {
                     <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 py-1 text-xs font-medium text-slate-600 sm:gap-6 sm:py-2 sm:text-sm">
                         <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Copii verificați</div>
                         <div className="flex items-center gap-2"><Heart className="w-4 h-4 text-rose-500" /> 100% Impact</div>
-                        <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-amber-500" /> Transparență totală</div>
+                        <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-amber-800" /> Transparență totală</div>
                     </div>
 
                     <div className="mx-auto flex max-w-xs flex-col items-stretch justify-center gap-2 pt-2 sm:max-w-none sm:flex-row sm:items-center sm:gap-4 sm:pt-4">
-                        <Button asChild size="lg" className="min-h-12 whitespace-normal rounded-full bg-blue-600 px-4 text-base text-white shadow-xl shadow-blue-200 transition-colors hover:bg-blue-700 sm:h-14 sm:px-8 sm:text-lg">
+                        <Button asChild size="lg" className="min-h-12 whitespace-normal rounded-full bg-primary px-4 text-base text-primary-foreground shadow-lg shadow-blue-200/75 transition-colors hover:bg-[var(--vph-clay-hover)] sm:h-14 sm:px-8 sm:text-lg">
                             <Link href="/scrisori">Găsește o dorință 🎁</Link>
                         </Button>
                         <Button asChild size="lg" variant="ghost" className="min-h-12 whitespace-normal rounded-full px-4 text-base text-slate-700 hover:bg-slate-100 hover:text-slate-900 sm:h-14 sm:px-8 sm:text-lg">
@@ -103,14 +103,14 @@ export default async function HomePage() {
             </section>
 
             {/* Metrics Strip */}
-            <section className="py-6 sm:py-10 bg-[var(--pastel-blue)]/50 border-b border-slate-100 text-center shadow-sm z-10 relative">
+            <section className="py-6 sm:py-10 bg-[var(--vph-sand)] border-b border-[var(--vph-line)] text-center z-10 relative">
                 <div className="container mx-auto grid grid-cols-2 gap-x-3 gap-y-4 px-4 text-slate-900 sm:grid-cols-3 sm:gap-8">
                     <div>
                         <span className="block text-lg leading-tight sm:text-3xl font-black text-slate-800">{stats.active}</span>
                         <span className="mt-1 block text-[0.625rem] font-semibold uppercase leading-snug tracking-wide text-slate-600 sm:text-xs">Dorințe așteaptă</span>
                     </div>
                     <div>
-                        <span className="block text-lg leading-tight sm:text-3xl font-black text-emerald-500">{stats.fulfilled}</span>
+                        <span className="block text-lg leading-tight sm:text-3xl font-black text-emerald-700">{stats.fulfilled}</span>
                         <span className="mt-1 block text-[0.625rem] font-semibold uppercase leading-snug tracking-wide text-slate-600 sm:text-xs">Visuri împlinite cu dovadă</span>
                     </div>
                     <div className="col-span-2 min-w-0 border-t border-slate-900/10 pt-4 sm:col-span-1 sm:border-0 sm:pt-0">
@@ -143,7 +143,7 @@ export default async function HomePage() {
             </section>
 
             {session?.role !== 'PARTNER' && (
-                <section className="py-24 relative overflow-hidden">
+                <section className="py-14 sm:py-24 relative overflow-hidden bg-[var(--vph-sand)]/55">
                     {/* Background Blobs for depth */}
                     <div className="absolute top-0 left-0 w-full h-full opacity-30 pointer-events-none">
                         <div className="absolute top-20 -left-20 w-96 h-96 bg-[var(--pastel-blue)] rounded-full blur-3xl mix-blend-multiply"></div>
@@ -157,7 +157,7 @@ export default async function HomePage() {
             )}
 
             {/* Transparency — secondary to main wishlist CTA */}
-            <section className="py-14 border-y border-slate-100 bg-white">
+            <section className="py-14 border-y border-[var(--vph-line)] bg-card">
                 <div className="container mx-auto px-4 max-w-3xl">
                     <div className="rounded-2xl border border-teal-100 bg-teal-50/60 px-5 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div className="space-y-1.5 min-w-0">
@@ -198,7 +198,7 @@ export default async function HomePage() {
                                     : null
 
                             return (
-                            <div key={idx} className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm shadow-slate-200/50 hover:border-slate-200 hover:shadow-md transition-all text-left">
+                            <div key={idx} className="bg-card p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm shadow-slate-200/50 hover:border-slate-200 hover:shadow-md transition-all text-left">
                                 <div className="flex gap-4 sm:gap-5">
                                     <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[var(--pastel-blue)] text-blue-600 font-bold text-sm flex items-center justify-center" aria-hidden>?</span>
                                     <div className="min-w-0">
