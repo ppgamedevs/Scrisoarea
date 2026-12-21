@@ -84,6 +84,7 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
     function startDrag(event: React.PointerEvent<HTMLDivElement>) {
         if (event.pointerType === "mouse" || !event.isPrimary || activePointer.current !== null) return
         if (!moveLoupe(event)) return
+        event.preventDefault()
         activePointer.current = event.pointerId
         event.currentTarget.setPointerCapture(event.pointerId)
     }
@@ -124,17 +125,26 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                           <button
                               type="button"
                               aria-label="Închide"
-                              className="absolute inset-0 bg-slate-950/85"
+                              className="absolute inset-0 touch-manipulation bg-slate-950/85"
                               onClick={() => setOpen(false)}
                           />
                           <button
                               ref={closeRef}
                               type="button"
                               aria-label="Închide"
-                              className="absolute right-4 top-4 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white text-slate-900 shadow-lg hover:bg-slate-100"
+                              className="absolute right-4 top-4 z-30 flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-white text-slate-900 shadow-lg hover:bg-slate-100"
                               onClick={() => setOpen(false)}
+                              onPointerUp={(event) => {
+                                  if (event.pointerType === "mouse" || !event.isPrimary) return
+                                  // Some touch browsers suppress the compatibility click after a drag.
+                                  const target = document.elementFromPoint(event.clientX, event.clientY)
+                                  if (event.currentTarget.contains(target)) {
+                                      event.preventDefault()
+                                      setOpen(false)
+                                  }
+                              }}
                           >
-                              <X className="h-5 w-5" />
+                              <X aria-hidden="true" className="pointer-events-none h-5 w-5" />
                           </button>
                           <p className="pointer-events-none absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100%_-_2rem)] -translate-x-1/2 rounded-2xl bg-black/60 px-4 py-2 text-center text-sm text-white">
                               Glisează degetul sau mișcă mouse-ul peste scrisoare.
