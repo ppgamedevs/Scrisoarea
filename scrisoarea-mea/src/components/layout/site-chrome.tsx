@@ -13,7 +13,7 @@ export async function SiteHeader() {
     const session = await getSession()
 
     return (
-        <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm shadow-slate-200/50 backdrop-blur-md">
+        <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-card/95 shadow-sm shadow-slate-200/50 backdrop-blur-md">
             <div className="container mx-auto grid min-h-16 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
                 <Link
                     href="/"
@@ -41,7 +41,7 @@ export async function SiteFooter() {
     const showPartnerAccess = session?.role !== "DONOR"
 
     return (
-        <footer className="bg-[var(--pastel-sage)]/50 border-t pt-16 pb-12 text-slate-600 text-sm">
+        <footer className="bg-[var(--vph-sand)] border-t pt-16 pb-12 text-slate-600 text-sm">
             <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-12 mb-12">
                 <div className="space-y-4">
                     <Link href="/" aria-label="Visuri pe hartie – Acasă" className="inline-block">
@@ -108,7 +108,7 @@ export async function SiteFooter() {
                 <div className="flex flex-col gap-2">
                     <p>&copy; {new Date().getFullYear()} Asociația pentru visuri și oportunități. Cod Open Source.</p>
                     <div className="flex items-center gap-3 mt-2">
-                        <span className="opacity-70">Plăți securizate prin</span>
+                        <span className="text-slate-500">Plăți securizate prin</span>
                         <span className="font-bold text-slate-500">Stripe</span>
                     </div>
                 </div>

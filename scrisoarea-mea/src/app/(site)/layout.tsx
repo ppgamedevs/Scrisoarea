@@ -5,7 +5,7 @@ import { AuthOverlayProvider } from "@/components/auth/auth-overlay-provider"
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
     return (
         <AuthOverlayProvider>
-            <div className="flex min-h-screen flex-col font-sans">
+            <div data-visuri-theme className="flex min-h-screen flex-col bg-background font-sans text-foreground">
                 <SiteHeader />
                 <div className="flex-1">{children}</div>
                 <SiteFooter />

@@ -1,0 +1,172 @@
+/* Visuri pe Hartie: warm paper, clay actions and sage verification.
+ * The public-layout marker scopes the theme; body:has also reaches Radix
+ * menus and dialogs mounted in body, without recoloring admin or partner routes.
+ */
+:where([data-visuri-theme], body:has([data-visuri-theme])) {
+  --vph-paper: #fffaf3;
+  --vph-sheet: #fffdf9;
+  --vph-sand: #f6eadb;
+  --vph-blush: #f5e1d8;
+  --vph-ink: #30251f;
+  --vph-subtle: #6e594b;
+  --vph-line: #dfcdbb;
+  --vph-control: #907563;
+  --vph-clay: #943f2e;
+  --vph-clay-hover: #783024;
+  --vph-pine: #3e5b48;
+  --vph-sage: #ebf0e7;
+  --vph-ochre: #805522;
+  --vph-plum: #654e5c;
+
+  --background: var(--vph-paper);
+  --foreground: var(--vph-ink);
+  --card: var(--vph-sheet);
+  --card-foreground: var(--vph-ink);
+  --popover: var(--vph-sheet);
+  --popover-foreground: var(--vph-ink);
+  --primary: var(--vph-clay);
+  --primary-foreground: var(--vph-sheet);
+  --secondary: var(--vph-sand);
+  --secondary-foreground: var(--vph-ink);
+  --muted: var(--vph-sand);
+  --muted-foreground: var(--vph-subtle);
+  --accent: var(--vph-sage);
+  --accent-foreground: var(--vph-pine);
+  --border: var(--vph-line);
+  --input: var(--vph-control);
+  --ring: var(--vph-pine);
+  --focus-ring: var(--vph-pine);
+  --brand: var(--vph-clay);
+  --brand-foreground: var(--vph-sheet);
+  --pastel-cream: var(--vph-paper);
+  --pastel-sage: var(--vph-sage);
+  --pastel-blue: var(--vph-sand);
+  --pastel-pink: var(--vph-blush);
+  --pastel-lavender: var(--vph-blush);
+  --pastel-mint: var(--vph-sage);
+
+  /* Compatibility bridge for existing Tailwind utilities on public routes.
+     New components should start with the semantic tokens above. */
+  /* Earth */
+  --color-slate-50: #faf4eb;
+  --color-neutral-50: #faf4eb;
+  --color-slate-100: #f3eadd;
+  --color-neutral-100: #f3eadd;
+  --color-slate-200: #e8d9c8;
+  --color-neutral-200: #e8d9c8;
+  --color-slate-300: #d6bfaa;
+  --color-neutral-300: #d6bfaa;
+  --color-slate-400: #765f50;
+  --color-slate-500: #6e594b;
+  --color-neutral-500: #6e594b;
+  --color-slate-600: #5d4b40;
+  --color-neutral-600: #5d4b40;
+  --color-slate-700: #4f3e34;
+  --color-neutral-700: #4f3e34;
+  --color-slate-800: #3f3128;
+  --color-slate-900: #30251f;
+  --color-neutral-900: #30251f;
+  --color-slate-950: #241b17;
+  /* Clay */
+  --color-blue-50: #fcf0ea;
+  --color-rose-50: #fcf0ea;
+  --color-blue-100: #f6e4da;
+  --color-rose-100: #f6e4da;
+  --color-blue-200: #eed0c1;
+  --color-rose-200: #eed0c1;
+  --color-blue-300: #dcb29e;
+  --color-blue-500: #9a4b38;
+  --color-rose-500: #9a4b38;
+  --color-blue-600: #943f2e;
+  --color-rose-600: #943f2e;
+  --color-blue-700: #783024;
+  --color-rose-700: #783024;
+  --color-blue-800: #662a21;
+  --color-blue-900: #52251e;
+  /* Pine */
+  --color-teal-50: #f1f5ee;
+  --color-green-50: #f1f5ee;
+  --color-emerald-50: #f1f5ee;
+  --color-sky-50: #f1f5ee;
+  --color-teal-100: #ebf0e7;
+  --color-green-100: #ebf0e7;
+  --color-emerald-100: #ebf0e7;
+  --color-sky-100: #ebf0e7;
+  --color-teal-200: #d8e3d4;
+  --color-green-200: #d8e3d4;
+  --color-emerald-200: #d8e3d4;
+  --color-sky-200: #d8e3d4;
+  --color-teal-300: #becfb9;
+  --color-teal-400: #719177;
+  --color-green-500: #536f5b;
+  --color-emerald-500: #536f5b;
+  --color-teal-600: #4a6853;
+  --color-green-600: #4a6853;
+  --color-emerald-600: #4a6853;
+  --color-teal-700: #3e5b48;
+  --color-green-700: #3e5b48;
+  --color-emerald-700: #3e5b48;
+  --color-teal-800: #344e3d;
+  --color-green-800: #344e3d;
+  --color-emerald-800: #344e3d;
+  --color-teal-900: #283e30;
+  --color-green-900: #283e30;
+  --color-sky-900: #283e30;
+  --color-teal-950: #1b2c22;
+  --color-green-950: #1b2c22;
+  --color-sky-950: #1b2c22;
+  /* Plum */
+  --color-purple-50: #f7f0f3;
+  --color-indigo-50: #f7f0f3;
+  --color-purple-100: #f0e5eb;
+  --color-indigo-100: #f0e5eb;
+  --color-purple-200: #e4d3dd;
+  --color-indigo-200: #e4d3dd;
+  --color-indigo-300: #d3b9c9;
+  --color-purple-500: #866375;
+  --color-purple-600: #755368;
+  --color-indigo-600: #755368;
+  --color-purple-700: #654e5c;
+  --color-indigo-700: #654e5c;
+  --color-purple-800: #553b4b;
+  --color-indigo-800: #553b4b;
+  --color-purple-900: #452f3e;
+  --color-indigo-900: #452f3e;
+  --color-indigo-950: #372331;
+  /* Honey */
+  --color-amber-50: #fdf5e7;
+  --color-amber-100: #f8edda;
+  --color-amber-200: #f2e1be;
+  --color-amber-300: #e7c98e;
+  --color-yellow-300: #e7c98e;
+  --color-amber-500: #946221;
+  --color-amber-700: #805522;
+  --color-amber-800: #694317;
+  --color-amber-900: #503113;
+  --color-amber-950: #41280f;
+  /* Brick */
+  --color-red-50: #fcefeb;
+  --color-red-100: #f8e1db;
+  --color-red-200: #f2c8bc;
+  --color-red-500: #ad5145;
+  --color-red-600: #a44037;
+  --color-red-700: #91352d;
+  --color-red-800: #782a25;
+}
+
+@layer components {
+  .vph-letter-paper {
+    background:
+      radial-gradient(ellipse at 18% 0%, var(--vph-blush), transparent 49%),
+      radial-gradient(ellipse at 84% 100%, var(--vph-sand), transparent 49%),
+      var(--vph-paper);
+  }
+
+  .vph-handwritten-accent {
+    color: var(--vph-clay);
+    font-family: Georgia, ui-serif, serif;
+    font-weight: 600;
+    font-style: italic;
+    letter-spacing: -0.035em;
+  }
+}
