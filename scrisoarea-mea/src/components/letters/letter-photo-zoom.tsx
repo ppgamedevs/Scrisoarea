@@ -21,6 +21,7 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
 
     useEffect(() => {
         if (!open) return
+        const trigger = triggerRef.current
         const previousOverflow = document.body.style.overflow
         document.body.style.overflow = "hidden"
         function onKeyDown(event: KeyboardEvent) {
@@ -30,7 +31,7 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
         closeRef.current?.focus()
         return () => {
             activePointer.current = null
-            triggerRef.current?.focus({ preventScroll: true })
+            trigger?.focus({ preventScroll: true })
             document.body.style.overflow = previousOverflow
             window.removeEventListener("keydown", onKeyDown)
         }
