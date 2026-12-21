@@ -1,180 +1,104 @@
+import { Prisma } from "@prisma/client"
 import prisma from "@/lib/prisma"
 
-export const liveSucceededDonationWhere = {
-    status: "SUCCEEDED" as const,
-    stripeSessionId: { startsWith: "cs_live_" },
-}
-
-const liveMonthlyWhere = {
-    stripeSessionId: { startsWith: "cs_live_" },
-    status: { in: ["ACTIVE", "PAST_DUE", "CANCELED"] },
-}
-
-function addUtcMonths(date: Date, months: number) {
-    const next = new Date(date.getTime())
-    const day = next.getUTCDate()
-    next.setUTCMonth(next.getUTCMonth() + months)
-    if (next.getUTCDate() < day) next.setUTCDate(0)
-    return next
-}
-
-export function paidMonthlyCycles(start: Date, until: Date) {
-    let count = 0
-    while (count < 240 && addUtcMonths(start, count).getTime() <= until.getTime()) count += 1
-    return count
-}
-
-export function monthlyPaymentDates(start: Date, until: Date) {
-    return Array.from({ length: paidMonthlyCycles(start, until) }, (_, index) => addUtcMonths(start, index))
-}
+// Count the original gross payment, not a match, transfer, subscription schedule or payout.
+// A payment intent is the canonical identity when available; the session covers legacy rows.
+const recordedLiveOneTime = Prisma.sql`
+    WITH recorded AS (
+        SELECT id, scrisoareId, paidAt, createdAt, CAST(ROUND(amount * 100) AS INTEGER) AS bani,
+               ROW_NUMBER() OVER (
+                   PARTITION BY COALESCE(NULLIF(stripePaymentIntentId, ''), stripeSessionId)
+                   ORDER BY paidAt IS NULL, rowid
+               ) AS payment_rank
+        FROM Donation
+        WHERE status = 'SUCCEEDED'
+          AND stripeSessionId GLOB 'cs_live_?*'
+          AND upper(currency) = 'RON'
+          AND amount >= 0.01
+    )
+`
 
 export async function getLiveRaised() {
-    const [donations, subscriptions] = await Promise.all([
-        prisma.donation.aggregate({
-            where: liveSucceededDonationWhere,
-            _sum: { amount: true, matchedAmount: true },
-            _count: true,
-        }),
-        prisma.monthlySubscription.findMany({
-            where: liveMonthlyWhere,
-            select: { amount: true, status: true, createdAt: true, updatedAt: true },
-        }),
-    ])
-
-    const now = new Date()
-    let monthly = 0
-    let monthlyCount = 0
-    for (const subscription of subscriptions) {
-        const until = subscription.status === "CANCELED" ? subscription.updatedAt : now
-        const cycles = paidMonthlyCycles(subscription.createdAt, until)
-        monthly += cycles * Number(subscription.amount)
-        monthlyCount += cycles
-    }
-
-    const letters = Number(donations._sum.amount || 0)
-    const matched = Number(donations._sum.matchedAmount || 0)
+    const [row] = await prisma.$queryRaw<Array<{
+        gifts: number | bigint
+        giftCount: number | bigint
+        unassigned: number | bigint
+        unassignedCount: number | bigint
+    }>>`
+        ${recordedLiveOneTime}
+        SELECT COALESCE(SUM(CASE WHEN scrisoareId IS NOT NULL THEN bani END), 0) AS gifts,
+               COUNT(scrisoareId) AS giftCount,
+               COALESCE(SUM(CASE WHEN scrisoareId IS NULL THEN bani END), 0) AS unassigned,
+               COUNT(*) - COUNT(scrisoareId) AS unassignedCount
+        FROM recorded
+        WHERE payment_rank = 1
+    `
     return {
-        total: letters + matched + monthly,
-        count: donations._count + monthlyCount,
+        gifts: { grossRon: Number(row?.gifts ?? 0) / 100, count: Number(row?.giftCount ?? 0) },
+        unassigned: { grossRon: Number(row?.unassigned ?? 0) / 100, count: Number(row?.unassignedCount ?? 0) },
+        // MonthlySubscription is lifecycle state, not paid invoices. Do not publish a fake zero or estimate.
+        monthlyOperations: { grossRon: null, count: null, status: "awaiting_reconciliation" as const },
     }
 }
 
-export type PublicTransaction = {
-    id: string
-    donor: string
-    paidAt: Date
-    amount: number
-    currency: string
-    destination:
-        | { kind: "letter"; name: string; code: string | null; href: string }
-        | { kind: "monthly" }
-        | { kind: "archived" }
+const recordedDateSql = Prisma.sql`
+    CASE WHEN typeof(COALESCE(r.paidAt, r.createdAt)) IN ('integer', 'real')
+         THEN julianday(COALESCE(r.paidAt, r.createdAt) / 1000.0, 'unixepoch')
+         ELSE julianday(COALESCE(r.paidAt, r.createdAt)) END
+`
+
+const recordedDateTextSql = Prisma.sql`strftime('%Y-%m-%dT%H:%M:%fZ', ${recordedDateSql})`
+
+function parseRecordedDate(recordedAt: string | null) {
+    return recordedAt ? new Date(recordedAt) : null
 }
 
-export async function listPublicTransactions(limit = 100): Promise<PublicTransaction[]> {
-    const [donations, subscriptions] = await Promise.all([
-        prisma.$queryRaw<Array<{
-            id: string
-            donor: string
-            paidAt: Date | string
-            amount: number | string | bigint
-            currency: string
-            letterName: string | null
-            letterCode: string | null
-            letterHref: string | null
-        }>>`
-            SELECT
-                d.id AS id,
-                CASE
-                    WHEN d.isAnonymous = 1 OR d.donorName IS NULL OR trim(d.donorName) = '' THEN 'Anonim'
-                    WHEN instr(trim(d.donorName), ' ') = 0 THEN trim(d.donorName)
-                    ELSE substr(trim(d.donorName), 1, instr(trim(d.donorName), ' ') - 1) || ' ' ||
-                         upper(substr(trim(d.donorName), length(trim(d.donorName)) - instr(reverse(trim(d.donorName)), ' ') + 2, 1)) || '.'
-                END AS donor,
-                COALESCE(d.paidAt, d.createdAt) AS paidAt,
-                d.amount AS amount,
-                d.currency AS currency,
-                s.childFirstName AS letterName,
-                s.publicCode AS letterCode,
-                COALESCE(s.slug, s.publicCode, s.id) AS letterHref
-            FROM Donation d
-            LEFT JOIN Scrisoare s ON s.id = d.scrisoareId
-            WHERE d.status = 'SUCCEEDED'
-              AND d.stripeSessionId LIKE 'cs_live_%'
-              AND d.rowid IN (
-                    SELECT MIN(d2.rowid)
-                    FROM Donation d2
-                    WHERE d2.status = 'SUCCEEDED' AND d2.stripeSessionId LIKE 'cs_live_%'
-                    GROUP BY COALESCE(d2.stripePaymentIntentId, d2.id)
-              )
-            ORDER BY paidAt DESC
-            LIMIT ${limit}
-        `,
-        prisma.$queryRaw<Array<{
-            id: string
-            donor: string
-            amount: number | string | bigint
-            currency: string
-            status: string
-            createdAt: Date | string
-            updatedAt: Date | string
-        }>>`
-            SELECT
-                s.id AS id,
-                CASE
-                    WHEN joined.name IS NULL OR trim(joined.name) = '' THEN 'Anonim'
-                    WHEN instr(trim(joined.name), ' ') = 0 THEN trim(joined.name)
-                    ELSE substr(trim(joined.name), 1, instr(trim(joined.name), ' ') - 1) || ' ' ||
-                         upper(substr(trim(joined.name), length(trim(joined.name)) - instr(reverse(trim(joined.name)), ' ') + 2, 1)) || '.'
-                END AS donor,
-                s.amount AS amount,
-                s.currency AS currency,
-                s.status AS status,
-                s.createdAt AS createdAt,
-                s.updatedAt AS updatedAt
-            FROM MonthlySubscription s
-            LEFT JOIN (
-                SELECT
-                    email,
-                    TRIM(COALESCE(NULLIF(TRIM(COALESCE(firstName, '') || ' ' || COALESCE(lastName, '')), ''), name, '')) AS name
-                FROM user
-            ) joined ON LOWER(joined.email) = LOWER(s.donorEmail)
-            WHERE s.stripeSessionId LIKE 'cs_live_%'
-              AND s.status IN ('ACTIVE', 'PAST_DUE', 'CANCELED')
-        `,
-    ])
-
-    const letterRows: PublicTransaction[] = donations.map((donation) => ({
-        id: donation.id,
-        donor: donation.donor,
-        paidAt: new Date(donation.paidAt),
-        amount: Number(donation.amount),
-        currency: donation.currency || "RON",
-        destination: donation.letterName
-            ? {
-                kind: "letter",
-                name: donation.letterName,
-                code: donation.letterCode,
-                href: `/scrisori/${donation.letterHref}`,
-            }
-            : { kind: "archived" },
+export async function listPublicTransactions(limit = 10) {
+    // No names, emails, IDs, provider references, or child details leave the journal query.
+    const capped = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 10
+    const rows = await prisma.$queryRaw<Array<{
+        recordedAt: string | null
+        bani: number | bigint
+        kind: "gift" | "unassigned"
+    }>>`
+        ${recordedLiveOneTime}
+        SELECT ${recordedDateTextSql} AS recordedAt, bani,
+               CASE WHEN scrisoareId IS NULL THEN 'unassigned' ELSE 'gift' END AS kind
+        FROM recorded r
+        WHERE payment_rank = 1
+        ORDER BY ${recordedDateSql} DESC, r.id DESC
+        LIMIT ${capped}
+    `
+    return rows.map(({ recordedAt, bani, kind }) => ({
+        recordedAt: parseRecordedDate(recordedAt),
+        amount: Number(bani) / 100,
+        kind,
     }))
+}
 
-    const now = new Date()
-    const monthlyRows: PublicTransaction[] = subscriptions.flatMap((subscription) => {
-        const updatedAt = new Date(subscription.updatedAt)
-        const until = subscription.status === "CANCELED" ? updatedAt : now
-        return monthlyPaymentDates(new Date(subscription.createdAt), until).map((date, index) => ({
-            id: `${subscription.id}-${index}`,
-            donor: subscription.donor,
-            paidAt: date,
-            amount: Number(subscription.amount),
-            currency: subscription.currency || "RON",
-            destination: { kind: "monthly" as const },
-        }))
-    })
 
-    return [...letterRows, ...monthlyRows]
-        .sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime())
-        .slice(0, limit)
+// Called only after requireAdmin in the private ledger.
+export async function listAdminOneTimeTransactions() {
+    const rows = await prisma.$queryRaw<Array<{
+        id: string
+        recordedAt: string | null
+        bani: number | bigint
+        letterId: string | null
+        letterName: string | null
+        letterCode: string | null
+    }>>`
+        ${recordedLiveOneTime}
+        SELECT r.id, ${recordedDateTextSql} AS recordedAt, r.bani,
+               s.id AS letterId, s.childFirstName AS letterName, s.publicCode AS letterCode
+        FROM recorded r
+        LEFT JOIN Scrisoare s ON s.id = r.scrisoareId
+        WHERE r.payment_rank = 1
+        ORDER BY ${recordedDateSql} DESC, r.id DESC
+        LIMIT 100
+    `
+    return rows.map(({ bani, recordedAt, ...row }) => ({
+        ...row,
+        amount: Number(bani) / 100,
+        recordedAt: parseRecordedDate(recordedAt),
+    }))
 }

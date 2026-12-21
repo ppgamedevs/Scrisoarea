@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/auth"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { formatCurrency } from "@/lib/utils"
+import { formatReportedDonationAmount } from "@/lib/utils"
 import { ArrowDownRight, ArrowRight, Camera, Check, ChevronDown, Heart, ShieldCheck } from "lucide-react"
 import { LetterCollage } from "@/components/landing/letter-collage"
 import { ScrisoareCard } from "@/components/ui/scrisoare-card"
@@ -35,7 +35,7 @@ async function getStats() {
     return {
         active: activeLetters,
         fulfilled: fulfilledLetters,
-        raised: raised.total,
+        raised: raised.gifts.grossRon,
     }
 }
 
@@ -159,7 +159,7 @@ async function HomeMetrics({ work }: { work: ReturnType<typeof getStats> }) {
     const metrics = [
         { label: "Dorințe așteaptă", value: stats.active },
         { label: "Visuri împlinite cu dovadă", value: stats.fulfilled },
-        { label: "Donați cu drag", value: formatCurrency(stats.raised).replace(/\s+/g, " ") },
+        { label: "Donații pentru cadouri", value: formatReportedDonationAmount(stats.raised).replace(/\s+/g, " ") },
     ]
 
     return (

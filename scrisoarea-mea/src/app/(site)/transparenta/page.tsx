@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { formatCurrency } from "@/lib/utils"
+import { formatReportedDonationAmount } from "@/lib/utils"
 import { getLiveRaised, listPublicTransactions } from "@/lib/live-donations"
 import { DonationActivity } from "./donation-activity"
 import { TransparencyFund } from "./transparency-fund"
@@ -22,13 +22,13 @@ export const metadata = pageMetadata({
 export default function TransparentaPage() {
     const raised = getLiveRaised()
     const activeCampaigns = prisma.campaign.findMany({ where: { status: "ACTIVE" } })
-    const donations = listPublicTransactions(1000)
+    const donations = listPublicTransactions(10)
     return (
         <main className="min-h-screen bg-slate-50 py-6 md:py-12">
             <div className="container mx-auto px-4 max-w-5xl">
                 <div className="mb-5 md:mb-12">
                     <h1 className="mb-1 text-2xl font-bold text-slate-900 md:mb-2 md:text-3xl">Transparență Radicală</h1>
-                    <p className="text-sm text-slate-500 md:text-base">Rapoarte financiare și activitate în timp real.</p>
+                    <p className="text-sm text-slate-500 md:text-base">Donațiile pentru cadouri și sprijinul pentru funcționarea asociației sunt raportate separat.</p>
                 </div>
 
                 <Suspense fallback={<TransparencyPending message="Se încarcă totalurile…" />}>
@@ -78,17 +78,29 @@ function TransparencyPending({ message }: { message: string }) {
 }
 
 async function TransparencyTotals({ work }: { work: ReturnType<typeof getLiveRaised> }) {
-    const { total: totalRaised, count: countDonations } = await work
+    const { gifts, unassigned } = await work
     return (
-        <div className="mb-5 grid grid-cols-2 gap-3 md:mb-12 md:grid-cols-2 md:gap-6">
-            <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-slate-500">Total Direcționat</CardTitle></CardHeader>
-                <CardContent><div className="text-3xl font-bold">{formatCurrency(totalRaised)}</div></CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-slate-500">Număr Donații</CardTitle></CardHeader>
-                <CardContent><div className="text-3xl font-bold">{countDonations}</div></CardContent>
-            </Card>
+        <div className="mb-6 space-y-3 md:mb-10">
+            <div className="grid gap-3 sm:grid-cols-2 md:gap-6">
+                <Card>
+                    <CardHeader className="pb-2"><CardTitle>Donații pentru cadouri</CardTitle></CardHeader>
+                    <CardContent>
+                        <p className="text-3xl font-bold tabular-nums">{formatReportedDonationAmount(gifts.grossRon)}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">{gifts.count} {gifts.count === 1 ? "plată confirmată" : "plăți confirmate"} pentru scrisori</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="pb-2"><CardTitle>Sprijin pentru funcționarea asociației</CardTitle></CardHeader>
+                    <CardContent>
+                        <p className="font-semibold">Total în curs de verificare</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Vom afișa suma după verificarea plăților lunare în Stripe. Nu estimăm plățile din durata abonamentelor.</p>
+                    </CardContent>
+                </Card>
+            </div>
+            {unassigned.count > 0 && (
+                <p className="text-sm text-muted-foreground">Donații unice fără scrisoare asociată, raportate separat: <strong>{formatReportedDonationAmount(unassigned.grossRon)}</strong>.</p>
+            )}
+            <p className="text-sm text-muted-foreground">Sumele sunt brute, înainte de comisioane și eventuale rambursări. Matching-ul și transferurile interne nu se adună la aceste totaluri.</p>
         </div>
     )
 }
@@ -129,21 +141,10 @@ async function TransparencyJournal({ work }: { work: ReturnType<typeof listPubli
     const donations = await work
     return (
         <Card>
-            <CardHeader><CardTitle>Jurnal de Operațiuni</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Ultimele donații unice confirmate</CardTitle></CardHeader>
             <CardContent>
-                <DonationActivity
-                    rows={donations.map((donation) => ({
-                        id: donation.id,
-                        donor: donation.donor,
-                        date: donation.paidAt.toLocaleDateString("ro-RO", {
-                            timeZone: "Europe/Bucharest",
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                        }),
-                        amount: formatCurrency(donation.amount),
-                    }))}
-                />
+                <p className="mb-3 text-sm text-muted-foreground">Jurnal anonim. Afișăm cel mult 10 donații, fără nume sau detalii despre copii.</p>
+                <DonationActivity rows={donations} />
             </CardContent>
         </Card>
     )
