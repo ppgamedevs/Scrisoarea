@@ -1,18 +1,24 @@
+import Link from "next/link"
+import { archiveScrisoare, deleteScrisoare } from "@/app/actions/admin-actions"
+import { getRemovableAdminLetterIds } from "@/lib/admin-letter-removal"
+import { Button } from "@/components/ui/button"
 import { getImpactAttributions } from "@/lib/impact"
 import { saveImpactAttribution } from "@/app/actions/impact-actions"
 import prisma from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import { parseWishlistItems, sumSubmittedEstimates } from "@/lib/letter-items"
-import { publicTargetAmount } from "@/lib/letter-moderation"
+import { LetterModeration, normalizeModerationStatus, publicTargetAmount } from "@/lib/letter-moderation"
 import AdminLetterModerationForm from "./moderation-form"
 import { ExternalFulfillmentPanel } from "@/components/admin/external-fulfillment-panel"
 
 export default async function AdminScrisoareDetail({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>
+    searchParams: Promise<{ deleteError?: string }>
 }) {
-    const { id } = await params
+    const [{ id }, { deleteError }] = await Promise.all([params, searchParams])
     const letter = await prisma.scrisoare.findUnique({
         where: { id },
         include: { institution: true },
@@ -20,7 +26,18 @@ export default async function AdminScrisoareDetail({
 
     if (!letter) notFound()
 
-    const credits = await getImpactAttributions([id])
+    const [credits, removable] = await Promise.all([
+        getImpactAttributions([id]),
+        getRemovableAdminLetterIds([id]).catch(() => null),
+    ])
+    const canDelete = removable?.has(id) === true
+    const moderation = normalizeModerationStatus(letter.moderationStatus)
+    const activeTab = moderation === LetterModeration.EXTERNALLY_FULFILLED ? LetterModeration.FULFILLED : moderation
+    const deleteErrorMessage =
+        deleteError === "confirmation" ? "Codul nu corespunde. Scrisoarea nu a fost ștearsă."
+        : deleteError === "protected" ? "Scrisoarea nu a fost ștearsă pentru că are istoric sau nu mai este eligibilă. Poți folosi arhivarea."
+        : deleteError === "unavailable" ? "Nu am putut verifica dacă ștergerea este sigură. Scrisoarea nu a fost ștearsă."
+        : null
     const credit = credits?.[0]
     const items = parseWishlistItems(letter.items)
     const submittedTarget =
@@ -30,6 +47,9 @@ export default async function AdminScrisoareDetail({
 
     return (
         <div className="space-y-6">
+            <Link href={`/admin/scrisori?tab=${encodeURIComponent(activeTab)}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-2">
+                Înapoi la listă
+            </Link>
             <ExternalFulfillmentPanel
                 preview={{
                     id: letter.id,
@@ -96,6 +116,32 @@ export default async function AdminScrisoareDetail({
                     },
                 }}
             />
+            <section id="stergere" aria-labelledby="gestionare-scrisoare" className="scroll-mt-4 space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+                <h2 id="gestionare-scrisoare" className="font-semibold text-slate-900">Arhivare și ștergere</h2>
+                {deleteErrorMessage && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{deleteErrorMessage}</p>}
+                {moderation !== LetterModeration.ARCHIVED && (
+                    <form action={archiveScrisoare.bind(null, id)} className="space-y-2">
+                        <p className="text-sm text-slate-600">Arhivarea ascunde scrisoarea din listele publice și păstrează istoricul.</p>
+                        <Button type="submit" variant="outline">Arhivează scrisoarea</Button>
+                    </form>
+                )}
+                {canDelete ? (
+                    <form action={deleteScrisoare.bind(null, id)} className="space-y-3 rounded-md border border-red-200 p-4">
+                        <p className="text-sm text-slate-700">Ștergerea este definitivă. Scrie codul <strong>{letter.publicCode}</strong> pentru confirmare.</p>
+                        <label className="grid gap-1 text-sm font-medium">
+                            Codul scrisorii
+                            <input name="confirmation" required maxLength={200} autoComplete="off" className="min-h-11 max-w-xs rounded-md border border-slate-300 px-3" />
+                        </label>
+                        <Button type="submit" variant="destructive">Șterge definitiv</Button>
+                    </form>
+                ) : (
+                    <p className="text-sm text-slate-600">
+                        {removable === null
+                            ? "Eligibilitatea pentru ștergere nu poate fi verificată momentan."
+                            : "Ștergerea definitivă nu este disponibilă pentru scrisorile cu istoric. Datele rămân păstrate."}
+                    </p>
+                )}
+            </section>
         </div>
     )
 }

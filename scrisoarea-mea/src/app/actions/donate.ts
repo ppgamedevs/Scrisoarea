@@ -87,9 +87,12 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
     if (amount > remaining) return fail(`Suma maximă rămasă este ${remaining} RON.`)
 
     const donation = await prisma.$transaction(async tx => {
-        if (!(await tx.scrisoare.findFirst({
-            where: { id: scrisoareId, institution: { disabledAt: null } }, select: { id: true },
-        }))) return null
+        const currentLetter = await tx.scrisoare.findFirst({
+            where: { id: scrisoareId, institution: { disabledAt: null } },
+            select: { moderationStatus: true, status: true },
+        })
+        if (!currentLetter || !isApprovedPublic(currentLetter.moderationStatus) ||
+            ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXTERN_FULFILLED"].includes(currentLetter.status)) return null
         return tx.donation.create({
             data: {
                 amount,

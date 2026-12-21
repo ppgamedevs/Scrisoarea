@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
     approveScrisoare,
     rejectScrisoare,
-    archiveScrisoare,
     saveLetterModeration,
 } from "@/app/actions/admin-actions"
 import {
@@ -123,7 +122,7 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
         return false
     }
 
-    const run = (fn: () => Promise<{ error?: string } | void>, options?: { checkAmount?: boolean }) => {
+    const run = (fn: () => Promise<{ error?: string } | void>, options?: { checkAmount?: boolean; successMessage?: string }) => {
         setError("")
         if (options?.checkAmount && warnIfOverMax(targetAmount)) {
             setError(amountExceedsMaxMessage())
@@ -137,10 +136,13 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
                     if (overMax) toast.warning(result.error, { id: "amount-limit" })
                     else toast.error(result.error)
                     setError(result.error)
+                } else if (options?.successMessage) {
+                    toast.success(options.successMessage)
                 }
-            } catch (e: any) {
-                if (e?.digest?.includes("NEXT_REDIRECT") || e?.message === "NEXT_REDIRECT") return
-                const raw = typeof e?.message === "string" ? e.message : ""
+            } catch (e: unknown) {
+                const digest = e && typeof e === "object" && "digest" in e ? e.digest : null
+                const raw = e instanceof Error ? e.message : ""
+                if ((typeof digest === "string" && digest.includes("NEXT_REDIRECT")) || raw === "NEXT_REDIRECT") return
                 const safe = raw.startsWith("0:") || raw.includes('{"digest"') || raw.includes('{"a":')
                     ? "A apărut o eroare. Verifică suma și încearcă din nou."
                     : raw || "A apărut o eroare."
@@ -151,7 +153,7 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
     }
 
     return (
-        <div className="space-y-6">
+        <div id="modificare" className="scroll-mt-4 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold">
@@ -191,8 +193,9 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Pseudonim / prenume public</Label>
+                                <Label htmlFor="edit-letter-alias">Pseudonim / prenume public</Label>
                                 <Input
+                                    id="edit-letter-alias"
                                     value={childFirstName}
                                     onChange={(e) => setChildFirstName(e.target.value)}
                                 />
@@ -377,7 +380,7 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
                             onClick={() =>
                                 run(async () => {
                                     return saveLetterModeration(letter.id, buildFormData())
-                                }, { checkAmount: true })
+                                }, { checkAmount: true, successMessage: "Modificările au fost salvate." })
                             }
                         >
                             Salvează modificările
@@ -392,18 +395,6 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
                             }
                         >
                             Aprobă & Publică
-                        </Button>
-                        <Button
-                            className="w-full"
-                            variant="outline"
-                            disabled={pending}
-                            onClick={() =>
-                                run(async () => {
-                                    await archiveScrisoare(letter.id)
-                                })
-                            }
-                        >
-                            Arhivează
                         </Button>
 
                         <div className="pt-4 border-t space-y-2">

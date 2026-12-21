@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma"
+import { getRemovableAdminLetterIds } from "@/lib/admin-letter-removal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -31,6 +32,7 @@ export default async function AdminScrisoriPage({
         courier?: string
         missingAwb?: string
         missingVideo?: string
+        notice?: string
     }>
 }) {
     const params = await searchParams
@@ -67,6 +69,11 @@ export default async function AdminScrisoriPage({
                 </div>
             </div>
 
+            {params.notice === "deleted" && (
+                <p role="status" className="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+                    Scrisoarea a fost ștearsă definitiv.
+                </p>
+            )}
             <div className="flex flex-wrap gap-2 border-b pb-3">
                 {TABS.map((t) => (
                     <Link
@@ -113,6 +120,8 @@ async function ModerationTable({ activeTab }: { activeTab: string }) {
         include: { institution: true },
         orderBy: { createdAt: "asc" },
     })
+
+    const removable = await getRemovableAdminLetterIds(letters.map((letter) => letter.id)).catch(() => new Set<string>())
 
     return (
         <div className="bg-white shadow rounded-lg overflow-hidden">
@@ -171,9 +180,20 @@ async function ModerationTable({ activeTab }: { activeTab: string }) {
                                         {l.createdAt.toLocaleDateString("ro-RO")}
                                     </td>
                                     <td className="p-4">
-                                        <Button asChild size="sm">
-                                            <Link href={`/admin/scrisori/${l.id}`}>Verifică</Link>
-                                        </Button>
+                                        <div className="flex min-w-28 flex-wrap items-center gap-2">
+                                            <Button asChild size="sm">
+                                                <Link href={`/admin/scrisori/${l.id}#modificare`}>Modifică</Link>
+                                            </Button>
+                                            {removable.has(l.id) ? (
+                                                <Button asChild size="sm" variant="outline" className="text-red-700 hover:text-red-800">
+                                                    <Link href={`/admin/scrisori/${l.id}#stergere`}>Șterge</Link>
+                                                </Button>
+                                            ) : status !== LetterModeration.ARCHIVED && (
+                                                <Button asChild size="sm" variant="outline">
+                                                    <Link href={`/admin/scrisori/${l.id}#stergere`}>Arhivează</Link>
+                                                </Button>
+                                            )}
+                                        </div>
                                     </td>
                                 </tr>
                             )

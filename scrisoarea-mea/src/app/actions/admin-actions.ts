@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache"
 import prisma from "@/lib/prisma"
 import { redirect } from "next/navigation"
 import { getSession } from "@/lib/auth"
+import { removeUnencumberedAdminLetter } from "@/lib/admin-letter-removal"
 import {
     amountExceedsMaxMessage,
     LetterModeration,
     MAX_APPROVED_TARGET_RON,
     MIN_APPROVED_TARGET_RON,
+    normalizeModerationStatus,
     validateApproval,
 } from "@/lib/letter-moderation"
 import {
@@ -23,6 +25,24 @@ async function requireAdmin() {
     const session = await getSession()
     if (session?.role !== "ADMIN") throw new Error("Unauthorized")
     return session
+}
+
+function revalidateLetterViews(id: string, slug: string) {
+    revalidatePath("/")
+    revalidatePath("/admin/scrisori")
+    revalidatePath(`/admin/scrisori/${id}`)
+    revalidatePath("/scrisori")
+    revalidatePath(`/scrisori/${slug || id}`)
+    revalidatePath("/scrisori/categorie/[slug]", "page")
+    revalidatePath("/scrisori/judet/[slug]", "page")
+    revalidatePath("/partener/[slug]", "page")
+    revalidatePath("/api/public/letters")
+    revalidatePath("/api/public/facts")
+    revalidatePath("/api/public/impact")
+    revalidatePath("/impact")
+    revalidatePath(`/impact/${id}`)
+    revalidatePath("/fapte")
+    revalidatePath("/sitemap.xml")
 }
 
 function parseItemsFromForm(formData: FormData): WishlistItem[] {
@@ -62,8 +82,9 @@ export async function saveLetterModeration(id: string, formData: FormData) {
         }
     }
 
-    await prisma.scrisoare.update({
+    const letter = await prisma.scrisoare.update({
         where: { id },
+        select: { slug: true },
         data: {
             childFirstName: childFirstName || undefined,
             childAge: Number.isFinite(childAge) ? childAge : undefined,
@@ -78,8 +99,7 @@ export async function saveLetterModeration(id: string, formData: FormData) {
         },
     })
 
-    revalidatePath(`/admin/scrisori/${id}`)
-    revalidatePath("/admin/scrisori")
+    revalidateLetterViews(id, letter.slug)
 }
 
 export async function approveScrisoare(id: string, formData?: FormData) {
@@ -148,15 +168,39 @@ export async function rejectScrisoare(id: string, reason: string) {
 export async function archiveScrisoare(id: string) {
     await requireAdmin()
 
-    await prisma.scrisoare.update({
+    const letter = await prisma.scrisoare.update({
         where: { id },
+        select: { slug: true },
         data: {
             moderationStatus: LetterModeration.ARCHIVED,
         },
     })
 
-    revalidatePath("/admin/scrisori")
+    revalidateLetterViews(id, letter.slug)
     redirect("/admin/scrisori?tab=archived")
+}
+
+export async function deleteScrisoare(id: string, formData: FormData) {
+    const session = await requireAdmin()
+    const detailPath = `/admin/scrisori/${encodeURIComponent(id)}`
+    const confirmation = formData.get("confirmation")
+    if (typeof confirmation !== "string" || confirmation.length > 200) {
+        redirect(`${detailPath}?deleteError=confirmation#stergere`)
+    }
+
+    // Fail closed on database/transaction errors; never delete from a stale UI decision.
+    let result: Awaited<ReturnType<typeof removeUnencumberedAdminLetter>>
+    try {
+        result = await removeUnencumberedAdminLetter(id, confirmation, session.id)
+    } catch {
+        redirect(`${detailPath}?deleteError=unavailable#stergere`)
+    }
+    if (result.kind === "missing") redirect("/admin/scrisori")
+    if (result.kind !== "deleted") redirect(`${detailPath}?deleteError=${result.kind}#stergere`)
+
+    revalidateLetterViews(id, result.slug)
+    const tab = normalizeModerationStatus(result.moderationStatus)
+    redirect(`/admin/scrisori?tab=${encodeURIComponent(tab)}&notice=deleted`)
 }
 
 export async function markLetterFulfilled(id: string) {
