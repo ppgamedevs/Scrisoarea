@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { getVerifiedImpactCount } from "@/lib/impact"
 import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/auth"
@@ -11,6 +12,7 @@ import { MonthlySupportCard } from "@/components/monthly-support"
 import { JsonLd } from "@/components/seo/json-ld"
 import { generateFaqSchema, generateHowToSchema } from "@/lib/seo/jsonld"
 import { pageMetadata } from "@/lib/seo/metadata"
+import { LetterModeration, publicWishlistWhere } from "@/lib/letter-moderation"
 import { pendingReservationInclude } from "@/lib/letters"
 import { getLiveRaised } from "@/lib/live-donations"
 
@@ -23,12 +25,13 @@ export const metadata = pageMetadata({
 })
 
 async function getStats() {
-    const { LetterModeration } = await import("@/lib/letter-moderation")
-    const activeLetters = await prisma.scrisoare.count({
-        where: { moderationStatus: LetterModeration.APPROVED, status: 'ACTIV', institution: { disabledAt: null } }
-    })
-    const fulfilledLetters = await getVerifiedImpactCount()
-    const raised = await getLiveRaised()
+    const [activeLetters, fulfilledLetters, raised] = await Promise.all([
+        prisma.scrisoare.count({
+            where: { moderationStatus: LetterModeration.APPROVED, status: "ACTIV", institution: { disabledAt: null } },
+        }),
+        getVerifiedImpactCount(),
+        getLiveRaised(),
+    ])
     return {
         active: activeLetters,
         fulfilled: fulfilledLetters,
@@ -37,7 +40,6 @@ async function getStats() {
 }
 
 async function getFeaturedLetters() {
-    const { publicWishlistWhere } = await import("@/lib/letter-moderation")
     return prisma.scrisoare.findMany({
         where: { ...publicWishlistWhere, status: 'ACTIV' },
         take: 6,
@@ -61,13 +63,9 @@ const trust = [
     { label: "Dovadă foto la livrare", icon: Camera },
 ]
 
-export default async function HomePage() {
-    const [session, stats, letters] = await Promise.all([getSession(), getStats(), getFeaturedLetters()])
-    const metrics = [
-        { label: "Dorințe așteaptă", value: stats.active },
-        { label: "Visuri împlinite cu dovadă", value: stats.fulfilled },
-        { label: "Donați cu drag", value: formatCurrency(stats.raised).replace(/\s+/g, " ") },
-    ]
+export default function HomePage() {
+    const stats = getStats()
+    const letters = getFeaturedLetters()
 
     return (
         <main className="bg-background">
@@ -105,16 +103,9 @@ export default async function HomePage() {
                     <LetterCollage />
                 </div>
             </section>
-            <section aria-label="Impact în cifre" className="border-b border-border bg-[var(--vph-sand)]">
-                <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-2 py-4 text-center sm:px-8 sm:py-8">
-                    {metrics.map(({ label, value }) => (
-                        <div key={label} className="flex min-w-0 flex-col-reverse items-center justify-end gap-1 px-2 sm:gap-2">
-                            <dt className="max-w-[13rem] text-[0.69rem] font-medium leading-tight text-muted-foreground sm:text-sm">{label}</dt>
-                            <dd className="text-[clamp(.95rem,4vw,2.1rem)] font-bold leading-tight tracking-tight tabular-nums text-foreground">{value}</dd>
-                        </div>
-                    ))}
-                </dl>
-            </section>
+            <Suspense fallback={<HomeMetricsPending />}>
+                <HomeMetrics work={stats} />
+            </Suspense>
             <section aria-labelledby="home-letters" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
                 <div className="mb-7 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
                     <div>
@@ -126,19 +117,11 @@ export default async function HomePage() {
                         Vezi toate dorințele <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
                 </div>
-                {letters.length ? (
-                    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-                        {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
-                    </div>
-                ) : (
-                    <p className="rounded-2xl border border-border bg-card p-6 text-muted-foreground">Momentan nu sunt dorințe noi. Revino pentru următoarele scrisori verificate.</p>
-                )}
+                <Suspense fallback={<p role="status" className="rounded-2xl border border-border bg-card p-5 text-muted-foreground">Se încarcă scrisorile verificate…</p>}>
+                    <HomeFeaturedLetters work={letters} />
+                </Suspense>
             </section>
-            {session?.role !== "PARTNER" && (
-                <section aria-label="Sprijin lunar pentru asociație" className="border-y border-border bg-[var(--vph-sand)] px-5 py-12 sm:px-8 sm:py-16">
-                    <div className="mx-auto max-w-4xl"><MonthlySupportCard initialAmount={25} /></div>
-                </section>
-            )}
+            <Suspense fallback={null}><HomeMonthlySupport /></Suspense>
             <section aria-labelledby="home-faq" className="mx-auto max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
                 <div className="mb-7 sm:mb-9">
                     <p className="mb-2 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Bine de știut</p>
@@ -159,5 +142,61 @@ export default async function HomePage() {
                 </div>
             </section>
         </main>
+    )
+}
+
+
+function HomeMetricsPending() {
+    return (
+        <div role="status" aria-busy="true" className="flex min-h-[4.5rem] items-center justify-center border-b border-border bg-[var(--vph-sand)] px-4 py-4 text-sm text-muted-foreground sm:min-h-28">
+            Se încarcă cifrele de impact…
+        </div>
+    )
+}
+
+async function HomeMetrics({ work }: { work: ReturnType<typeof getStats> }) {
+    const stats = await work
+    const metrics = [
+        { label: "Dorințe așteaptă", value: stats.active },
+        { label: "Visuri împlinite cu dovadă", value: stats.fulfilled },
+        { label: "Donați cu drag", value: formatCurrency(stats.raised).replace(/\s+/g, " ") },
+    ]
+
+    return (
+        <section aria-label="Impact în cifre" className="border-b border-border bg-[var(--vph-sand)]">
+            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-2 py-4 text-center sm:px-8 sm:py-8">
+                {metrics.map(({ label, value }) => (
+                    <div key={label} className="flex min-w-0 flex-col-reverse items-center justify-end gap-1 px-2 sm:gap-2">
+                        <dt className="max-w-[13rem] text-[0.69rem] font-medium leading-tight text-muted-foreground sm:text-sm">{label}</dt>
+                        <dd className="text-[clamp(.95rem,4vw,2.1rem)] font-bold leading-tight tracking-tight tabular-nums text-foreground">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    )
+}
+
+async function HomeFeaturedLetters({ work }: { work: ReturnType<typeof getFeaturedLetters> }) {
+    const letters = await work
+    return (
+        <>
+            {letters.length ? (
+                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                    {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
+                </div>
+            ) : (
+                <p className="rounded-2xl border border-border bg-card p-6 text-muted-foreground">Momentan nu sunt dorințe noi. Revino pentru următoarele scrisori verificate.</p>
+            )}
+        </>
+    )
+}
+
+async function HomeMonthlySupport() {
+    const session = await getSession()
+    if (session?.role === "PARTNER") return null
+    return (
+        <section aria-label="Sprijin lunar pentru asociație" className="border-y border-border bg-[var(--vph-sand)] px-5 py-12 sm:px-8 sm:py-16">
+            <div className="mx-auto max-w-4xl"><MonthlySupportCard initialAmount={25} /></div>
+        </section>
     )
 }

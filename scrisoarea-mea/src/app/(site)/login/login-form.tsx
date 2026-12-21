@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
+import { ACCOUNT_MENU_CHANGED } from "@/lib/account-menu-events"
 
 export function DonorLoginCard({
     onClose,
@@ -64,6 +65,7 @@ export function DonorLoginCard({
                 return
             }
 
+            window.dispatchEvent(new Event(ACCOUNT_MENU_CHANGED))
             toast.success("Autentificare reușită")
             router.push(safeReturn(returnTo))
             router.refresh()

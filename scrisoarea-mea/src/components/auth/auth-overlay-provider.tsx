@@ -1,10 +1,10 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
-import { AdminLoginOverlay } from "@/components/auth/admin-login-overlay"
-import { DonorLoginOverlay } from "@/components/auth/donor-login-overlay"
-import { PartnerPortalOverlay } from "@/components/partner/partner-portal-overlay"
+const AdminLoginOverlay = lazy(() => import("@/components/auth/admin-login-overlay").then(m => ({ default: m.AdminLoginOverlay })))
+const DonorLoginOverlay = lazy(() => import("@/components/auth/donor-login-overlay").then(m => ({ default: m.DonorLoginOverlay })))
+const PartnerPortalOverlay = lazy(() => import("@/components/partner/partner-portal-overlay").then(m => ({ default: m.PartnerPortalOverlay })))
 
 export type AuthOverlay = "donor" | "partner" | "admin"
 
@@ -18,12 +18,13 @@ export function useAuthOverlay() {
 
 export function AuthOverlayProvider({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
-    const [overlay, setOverlay] = useState<AuthOverlay | null>(null)
-    const open = useCallback((kind: AuthOverlay) => setOverlay(kind), [])
-
-    useEffect(() => {
-        setOverlay(null)
-    }, [pathname])
+    const [state, setState] = useState<{ path: string; overlay: AuthOverlay | null }>({ path: pathname, overlay: null })
+    if (state.path !== pathname) {
+        setState({ path: pathname, overlay: null })
+    }
+    const overlay = state.path === pathname ? state.overlay : null
+    const open = useCallback((kind: AuthOverlay) => setState({ path: pathname, overlay: kind }), [pathname])
+    const close = useCallback(() => setState(previous => ({ ...previous, overlay: null })), [])
 
     useEffect(() => {
         if (!overlay) return
@@ -37,17 +38,20 @@ export function AuthOverlayProvider({ children }: { children: React.ReactNode })
     return (
         <AuthOverlayContext.Provider value={{ open }}>
             {children}
-            <PartnerPortalOverlay
-                open={overlay === "partner"}
-                onClose={() => setOverlay(null)}
-                onOpenDonor={() => setOverlay("donor")}
-            />
-            <DonorLoginOverlay
-                open={overlay === "donor"}
-                onClose={() => setOverlay(null)}
-                onOpenPartner={() => setOverlay("partner")}
-            />
-            <AdminLoginOverlay open={overlay === "admin"} onClose={() => setOverlay(null)} />
+            {overlay ? (
+                <Suspense fallback={
+                    <div className="fixed inset-0 z-[120] grid place-items-center bg-slate-950/45 p-4">
+                        <div className="rounded-2xl bg-card p-5 text-foreground shadow-lg">
+                            <p role="status">Se deschide contul…</p>
+                            <button type="button" className="mt-2 min-h-11 text-sm underline" onClick={close}>Închide</button>
+                        </div>
+                    </div>
+                }>
+                    {overlay === "partner" && <PartnerPortalOverlay open onClose={close} onOpenDonor={() => open("donor")} />}
+                    {overlay === "donor" && <DonorLoginOverlay open onClose={close} onOpenPartner={() => open("partner")} />}
+                    {overlay === "admin" && <AdminLoginOverlay open onClose={close} />}
+                </Suspense>
+            ) : null}
         </AuthOverlayContext.Provider>
     )
 }

@@ -1,6 +1,5 @@
 import Link from "next/link"
 import Image from "next/image"
-import { getSession } from "@/lib/auth"
 import { HeaderNavClient } from "@/components/layout/header-nav-client"
 import { HeaderShell } from "@/components/layout/header-shell"
 import { LegalLink } from "@/components/legal/legal-dialog"
@@ -9,9 +8,7 @@ const LOGO_SRC = "/brand/visuri-pe-hartie-logo.webp"
 const LOGO_WIDTH = 2050
 const LOGO_HEIGHT = 695
 
-export async function SiteHeader() {
-    const session = await getSession()
-
+export function SiteHeader() {
     return (
         <HeaderShell>
             <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
@@ -37,12 +34,13 @@ export async function SiteHeader() {
                         alt="Visuri pe hartie"
                         width={LOGO_WIDTH}
                         height={LOGO_HEIGHT}
-                        priority
+                        preload
+                        sizes="(max-width: 640px) 165px, 180px"
                         className="vph-brand-logo h-auto w-full max-w-[min(52vw,165px)] object-contain xl:max-w-[180px]"
                     />
                 </Link>
 
-                <HeaderNavClient role={session?.role ?? null} />
+                <HeaderNavClient />
             </div>
         </HeaderShell>
     )
@@ -59,6 +57,7 @@ export function SiteFooter() {
                             alt="Visuri pe hartie"
                             width={LOGO_WIDTH}
                             height={LOGO_HEIGHT}
+                            sizes="(min-width: 768px) 165px, 142px"
                             className="vph-brand-logo h-12 md:h-14 w-auto object-contain"
                         />
                     </Link>

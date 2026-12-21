@@ -5,6 +5,9 @@ import { formatCurrency } from "@/lib/utils"
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
+// These database-backed records must not be baked into static public HTML.
+export const dynamic = "force-dynamic"
+
 export default async function UpdatesPage() {
     const updates = await prisma.update.findMany({
         where: { isPublic: true, OR: [{ scrisoareId: null }, { scrisoare: { institution: { disabledAt: null } } }] },

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { auth } from "@/lib/auth"
 
 function withPathname(request: NextRequest, options?: { noStore?: boolean }) {
     const requestHeaders = new Headers(request.headers)
@@ -42,6 +41,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (pathname === "/transparenta/tranzactii" || pathname.startsWith("/transparenta/tranzactii/")) {
+        const { auth } = await import("@/lib/auth")
         const session = await auth.api.getSession({ headers: request.headers })
         const role = (session?.user as { role?: string } | undefined)?.role
         if (!session) {
@@ -83,6 +83,7 @@ export async function proxy(request: NextRequest) {
         return withPathname(request)
     }
 
+    const { auth } = await import("@/lib/auth")
     const session = await auth.api.getSession({ headers: request.headers })
     const role = (session?.user as { role?: string } | undefined)?.role
     const emailVerified = Boolean(session?.user?.emailVerified)

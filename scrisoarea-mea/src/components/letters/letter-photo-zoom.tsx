@@ -114,13 +114,13 @@ export function LetterPhotoZoom({ src, alt }: { src: string; alt: string }) {
                 aria-label="Mărește scrisoarea"
                 className="relative flex aspect-[4/3] max-h-[200px] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-slate-100 max-[359px]:max-h-[168px] md:aspect-[4/3] md:max-h-none"
             >
-                <span
-                    className="absolute inset-0 bg-cover bg-center blur-2xl opacity-60 scale-110"
-                    style={{ backgroundImage: `url(${src})` }}
-                />
+                {/* Use a single preview image. Do not copy revocable child media into the shared optimizer cache. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={src}
                     alt={alt}
+                    decoding="async"
+                    fetchPriority="high"
                     className="relative w-full h-full object-contain z-10 drop-shadow-xl"
                 />
             </button>
