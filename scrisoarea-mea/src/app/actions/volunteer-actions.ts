@@ -10,6 +10,7 @@ import { hashDocument, acceptanceEvidence } from "@/lib/volunteer-agreement-evid
 import sharp from "sharp"
 import { PDFDocument } from "pdf-lib"
 import prisma from "@/lib/prisma"
+import { findUserByNormalizedEmail } from "@/lib/user-email"
 import { affirmation, requireActiveVolunteer, requireVolunteerAdmin, textField, todayRomania, validDay } from "@/lib/volunteer-access"
 import { serializeWishlistItems } from "@/lib/letter-items"
 import { LetterModeration } from "@/lib/letter-moderation"
@@ -312,7 +313,8 @@ export async function linkOutreachPartner(id: string, form: FormData) {
     const institution = await prisma.institution.findUniqueOrThrow({where:{id}})
     if (!institution.verified || institution.disabledAt || !institution.contactEmail) throw new Error("Instituția nu este verificată.")
     const email = institution.contactEmail.toLowerCase()
-    const user = await prisma.user.findUnique({where:{email}})
+    const matched = await findUserByNormalizedEmail(email)
+    const user = matched ? await prisma.user.findUnique({where:{id:matched.id}}) : null
     if (!user?.emailVerified || user.role !== "DONOR" || user.institutionId) throw new Error("Este necesar un cont standard verificat, pe adresa oficială.")
     if (await prisma.volunteer.findUnique({where:{userId:user.id}})) throw new Error("Contul de voluntar nu poate fi promovat în partener.")
     const result = await prisma.user.updateMany({where:{id:user.id,role:"DONOR",institutionId:null,emailVerified:true},data:{role:"PARTNER",institutionId:id}})

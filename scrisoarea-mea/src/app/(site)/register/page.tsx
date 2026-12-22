@@ -61,7 +61,11 @@ function DonorRegisterForm() {
             })
 
             if (err) {
-                if (err.message?.toLowerCase().includes("exist") || err.status === 422) {
+                if (
+                    err.status === 422 ||
+                    err.message?.toLowerCase().includes("exist") ||
+                    err.message?.toLowerCase().includes("deja un cont")
+                ) {
                     setError("Există deja un cont cu acest email.")
                 } else if (
                     err.message?.toLowerCase().includes("resend") ||

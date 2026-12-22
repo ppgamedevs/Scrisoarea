@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { findUserByNormalizedEmail } from "@/lib/user-email"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { sendEmail } from "@/lib/email"
 import { InstitutionType } from "@prisma/client"
@@ -83,7 +84,7 @@ export async function registerPartnerInstitution(_prev: unknown, formData: FormD
         return { error: "Prea multe încercări. Încearcă din nou peste un minut." }
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email: data.email } })
+    const existingUser = await findUserByNormalizedEmail(data.email)
     if (existingUser) {
         return {
             error:

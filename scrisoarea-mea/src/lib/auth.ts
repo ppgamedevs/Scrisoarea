@@ -1,14 +1,24 @@
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
+import { APIError, createAuthMiddleware } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
+import { emailAlreadyRegistered, normalizeEmail } from "@/lib/user-email"
 import {
     sendPartnerVerificationEmail,
     sendPasswordResetEmail,
     sendVerificationEmail,
 } from "@/lib/email"
+
+const EMAIL_TAKEN_MESSAGE = "Există deja un cont cu acest email."
+
+function readBodyEmail(body: unknown) {
+    if (!body || typeof body !== "object" || !("email" in body)) return null
+    const email = (body as { email?: unknown }).email
+    return typeof email === "string" ? email : null
+}
 
 const appUrl =
     process.env.BETTER_AUTH_URL?.trim() ||
@@ -94,9 +104,17 @@ export const auth = betterAuth({
 
                     // Partner registration creates the Institution row first (contactEmail = user email).
                     // Resolve role before emailVerification.sendOnSignUp so the correct template is used.
+                    const email = normalizeEmail(user.email)
+                    if (await emailAlreadyRegistered(email)) {
+                        throw APIError.from("UNPROCESSABLE_ENTITY", {
+                            code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+                            message: EMAIL_TAKEN_MESSAGE,
+                        })
+                    }
+
                     const pendingInstitution = await prisma.institution.findFirst({
                         where: {
-                            contactEmail: user.email,
+                            contactEmail: email,
                             verified: false,
                         },
                         orderBy: { createdAt: "desc" },
@@ -106,7 +124,8 @@ export const auth = betterAuth({
                     return {
                         data: {
                             ...user,
-                            name: user.name?.trim() || nameFromParts || user.email.split("@")[0],
+                            email,
+                            name: user.name?.trim() || nameFromParts || email.split("@")[0],
                             role: pendingInstitution ? "PARTNER" : (user as { role?: string }).role || "DONOR",
                             institutionId:
                                 pendingInstitution?.id ||
@@ -117,6 +136,24 @@ export const auth = betterAuth({
                 },
             },
         },
+    },
+    hooks: {
+        before: createAuthMiddleware(async (ctx) => {
+            const email = readBodyEmail(ctx.body)
+            if (!email) return
+
+            const normalized = normalizeEmail(email)
+            if (ctx.body && typeof ctx.body === "object") {
+                ;(ctx.body as { email: string }).email = normalized
+            }
+
+            if (ctx.path === "/sign-up/email" && (await emailAlreadyRegistered(normalized))) {
+                throw APIError.from("UNPROCESSABLE_ENTITY", {
+                    code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+                    message: EMAIL_TAKEN_MESSAGE,
+                })
+            }
+        }),
     },
     plugins: [nextCookies()],
 })
