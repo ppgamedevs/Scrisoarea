@@ -5,6 +5,7 @@ import {
     LOGISTICS_STATUS_LABELS,
     LogisticsStatus,
     effectiveLogisticsStatus,
+    hasActiveProof,
 } from "@/lib/direct-fulfillment"
 import {
     DirectFulfillmentCard,
@@ -132,16 +133,7 @@ export async function DirectFulfillmentPanel({ search }: { search: Search }) {
         rows = rows.filter((r) => !r.outboundAwb?.trim())
     }
     if (search.missingVideo === "1") {
-        rows = rows.filter((r) => {
-            const hasVideo = r.proofs.some((p) => {
-                const t = (p.type || "").toUpperCase()
-                return (
-                    (t === "VIDEO" || t.startsWith("VIDEO/") || /\.(mp4|webm|mov)/i.test(p.url)) &&
-                    (p.moderationStatus === "PENDING" || p.moderationStatus === "APPROVED")
-                )
-            })
-            return !hasVideo
-        })
+        rows = rows.filter((r) => !hasActiveProof(r.proofs))
     }
 
     const courierOptions = Array.from(
@@ -178,7 +170,7 @@ export async function DirectFulfillmentPanel({ search }: { search: Search }) {
                     <h2 className="text-lg font-bold text-slate-900">Îndeplinite direct</h2>
                     <p className="text-sm text-slate-500 mt-1">
                         Dorințe confirmate de donatori (cu AWB Donator → ONG). Gestionează primirea,
-                        expedierea către instituție și dovada video. Statusul financiar și{" "}
+                        expedierea către instituție și dovada foto sau video. Statusul financiar și{" "}
                         <em>îndeplinită extern</em> sunt separate.
                     </p>
                 </div>
@@ -255,7 +247,7 @@ export async function DirectFulfillmentPanel({ search }: { search: Search }) {
                             value="1"
                             defaultChecked={search.missingVideo === "1"}
                         />
-                        Fără dovadă video
+                        Fără dovadă
                     </label>
                     <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
                         <button

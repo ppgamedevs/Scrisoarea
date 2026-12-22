@@ -19,7 +19,10 @@ import {
     logisticsLabel,
     proofStatusLabel,
 } from "@/lib/direct-fulfillment"
-import { isVideoProof } from "@/lib/proof-media"
+import { isActiveProof, isVideoProof, MAX_PROOF_IMAGES, MAX_PROOF_VIDEOS, proofMediaType } from "@/lib/proof-media"
+
+const IMAGE_LIMIT = 4.5 * 1024 * 1024
+const VIDEO_LIMIT = 100 * 1024 * 1024
 
 export type DirectClaimCardData = {
     claimId: string
@@ -60,7 +63,9 @@ export function DirectFulfillmentCard({ data }: { data: DirectClaimCardData }) {
     const proofInfo = proofStatusLabel(data.proofs)
     const inboundTrack = courierTrackingUrl(data.inboundCourier, data.inboundAwb)
     const outboundTrack = courierTrackingUrl(courier || data.outboundCourier, awb || data.outboundAwb)
-    const videos = data.proofs.filter((p) => isVideoProof(p.type, p.url))
+    const activeProofs = data.proofs.filter((proof) => isActiveProof(proof.moderationStatus))
+    const activeVideos = activeProofs.filter((proof) => isVideoProof(proof.type, proof.url))
+    const activeImages = activeProofs.filter((proof) => !isVideoProof(proof.type, proof.url))
 
     function run(action: () => Promise<{ ok: boolean; error?: string }>, successMsg: string) {
         startTransition(async () => {
@@ -74,12 +79,35 @@ export function DirectFulfillmentCard({ data }: { data: DirectClaimCardData }) {
         })
     }
 
-    async function onUploadVideo(file: File) {
+    async function onUploadProof(file: File) {
         setUploadError("")
+        const isVideo = proofMediaType(file) === "VIDEO"
+        const isImage = !isVideo && (file.type.startsWith("image/") || /\.(jpe?g|png|gif|webp|avif)$/i.test(file.name))
+        if (!isVideo && !isImage) {
+            setUploadError("Sunt acceptate doar poze sau video.")
+            return
+        }
+        if (isVideo && activeVideos.length >= MAX_PROOF_VIDEOS) {
+            setUploadError("Poți încărca un singur videoclip.")
+            return
+        }
+        if (isImage && activeImages.length >= MAX_PROOF_IMAGES) {
+            setUploadError("Poți încărca maximum 3 imagini.")
+            return
+        }
+        if (isImage && file.size > IMAGE_LIMIT) {
+            setUploadError("Imaginea este prea mare (maxim 4.5MB).")
+            return
+        }
+        if (isVideo && file.size > VIDEO_LIMIT) {
+            setUploadError("Video-ul este prea mare (maxim 100MB).")
+            return
+        }
+
         setUploading(true)
         try {
             const payload = new FormData()
-            payload.set("mediaType", "VIDEO")
+            payload.set("mediaType", isVideo ? "VIDEO" : "PHOTO")
             try {
                 const { upload } = await import("@vercel/blob/client")
                 const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_")
@@ -93,16 +121,19 @@ export function DirectFulfillmentCard({ data }: { data: DirectClaimCardData }) {
                 body.set("file", file)
                 const response = await fetch("/api/proofs/upload", { method: "POST", body })
                 const json = (await response.json().catch(() => null)) as
-                    | { url?: string; error?: string }
+                    | { url?: string; type?: string; error?: string }
                     | null
                 if (!response.ok || !json?.url) {
                     throw new Error(json?.error || "Încărcarea a eșuat.")
                 }
                 payload.set("mediaUrl", json.url)
+                if (json.type === "VIDEO" || json.type === "PHOTO") {
+                    payload.set("mediaType", json.type)
+                }
             }
             const result = await uploadAdminDirectProof(data.letterId, payload)
             if (!result.ok) throw new Error(result.error)
-            toast.success("Dovadă video încărcată. Așteaptă moderarea / publicarea.")
+            toast.success("Dovadă încărcată. Așteaptă moderarea / publicarea.")
             window.location.reload()
         } catch (e) {
             setUploadError(e instanceof Error ? e.message : "Eroare la încărcare.")
@@ -192,7 +223,7 @@ export function DirectFulfillmentCard({ data }: { data: DirectClaimCardData }) {
             </div>
 
             <p className="text-sm text-slate-600">
-                Dovadă video:{" "}
+                Dovadă:{" "}
                 <span className="font-semibold text-slate-900">{proofInfo.label}</span>
                 {data.proofApproved ? " · Scrisoare închisă cu dovadă aprobată" : null}
             </p>
@@ -320,36 +351,55 @@ export function DirectFulfillmentCard({ data }: { data: DirectClaimCardData }) {
                 </div>
             ) : null}
 
-            {/* Video proof */}
+            {/* Photo or video proof */}
             <div className="rounded-lg border p-3 sm:p-4 space-y-3">
-                <h3 className="font-semibold text-sm">Dovadă video</h3>
-                {videos.length > 0 ? (
+                <h3 className="font-semibold text-sm">Dovadă foto sau video</h3>
+                {data.proofs.length > 0 ? (
                     <div className="space-y-3">
-                        {videos.map((v) => (
-                            <ProofPreview key={v.id} url={v.url} type={v.type} />
+                        {data.proofs.map((proof) => (
+                            <ProofPreview key={proof.id} url={proof.url} type={proof.type} />
                         ))}
                     </div>
                 ) : (
-                    <p className="text-sm text-slate-500">Niciun video încărcat încă.</p>
+                    <p className="text-sm text-slate-500">Nicio dovadă încărcată încă.</p>
                 )}
                 {!data.proofApproved ? (
-                    <div className="space-y-2">
-                        <label className="inline-flex">
-                            <span className="sr-only">Încarcă dovada video</span>
-                            <Input
-                                type="file"
-                                accept="video/*,.mp4,.webm,.mov,.m4v"
-                                disabled={uploading || pending}
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0]
-                                    e.target.value = ""
-                                    if (file) void onUploadVideo(file)
-                                }}
-                            />
-                        </label>
+                    <div className="space-y-3">
+                        {activeImages.length < MAX_PROOF_IMAGES ? (
+                            <label className="block space-y-1">
+                                <span className="text-xs font-medium">Poză</span>
+                                <Input
+                                    type="file"
+                                    accept="image/*,.jpg,.jpeg,.png,.webp,.gif"
+                                    disabled={uploading || pending}
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0]
+                                        e.target.value = ""
+                                        if (file) void onUploadProof(file)
+                                    }}
+                                />
+                            </label>
+                        ) : (
+                            <p className="text-sm text-slate-500">Ai încărcat numărul maxim de imagini.</p>
+                        )}
+                        {activeVideos.length < MAX_PROOF_VIDEOS ? (
+                            <label className="block space-y-1">
+                                <span className="text-xs font-medium">Video (opțional)</span>
+                                <Input
+                                    type="file"
+                                    accept="video/*,.mp4,.webm,.mov,.m4v"
+                                    disabled={uploading || pending}
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0]
+                                        e.target.value = ""
+                                        if (file) void onUploadProof(file)
+                                    }}
+                                />
+                            </label>
+                        ) : null}
                         <p className="text-xs text-slate-500">
-                            Acțiune: <strong>Încarcă dovada video</strong>. Video-ul intră în
-                            moderare; nu se publică automat.
+                            Încarcă o poză sau un video. Maximum 3 imagini și un videoclip.
+                            Dovada intră în moderare; nu se publică automat.
                         </p>
                         {uploading ? (
                             <p className="text-sm text-slate-500">Se încarcă...</p>

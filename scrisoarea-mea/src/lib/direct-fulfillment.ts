@@ -1,3 +1,5 @@
+import { isVideoProof } from "@/lib/proof-media"
+
 /** Logistics statuses for NGO ops after a donor confirms direct fulfillment (AWB inbound). */
 export const LogisticsStatus = {
     AWAITING_GIFT: "AWAITING_GIFT",
@@ -14,7 +16,7 @@ export const LOGISTICS_STATUS_LABELS: Record<string, string> = {
     RECEIVED_BY_NGO: "Primit de ONG",
     SHIPPED_TO_INSTITUTION: "Expediat către instituție",
     DELIVERED_TO_INSTITUTION: "Livrat instituției",
-    VIDEO_PROOF_UPLOADED: "Dovadă video încărcată",
+    VIDEO_PROOF_UPLOADED: "Dovadă încărcată",
 }
 
 /** Claim statuses that mean confirmed direct fulfillment (donor shipped). */
@@ -112,17 +114,22 @@ export function courierTrackingUrl(
     return null
 }
 
+export function isActiveProofMedia(proof: { moderationStatus: string }) {
+    return proof.moderationStatus === "PENDING" || proof.moderationStatus === "APPROVED"
+}
+
+export function hasActiveProof(proofs: { moderationStatus: string }[]) {
+    return proofs.some((proof) => isActiveProofMedia(proof))
+}
+
 export function proofStatusLabel(proofs: { type: string; url: string; moderationStatus: string }[]) {
-    const videos = proofs.filter((p) => {
-        const t = (p.type || "").toUpperCase()
-        return t === "VIDEO" || t.startsWith("VIDEO/") || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(p.url)
-    })
-    if (videos.length === 0) return { label: "Fără video", kind: "missing" as const }
-    if (videos.some((v) => v.moderationStatus === "APPROVED")) {
-        return { label: "Video aprobat", kind: "approved" as const }
+    if (proofs.length === 0) return { label: "Fără dovadă", kind: "missing" as const }
+    if (proofs.some((proof) => proof.moderationStatus === "APPROVED")) {
+        return { label: "Dovadă aprobată", kind: "approved" as const }
     }
-    if (videos.some((v) => v.moderationStatus === "PENDING")) {
-        return { label: "Video în moderare", kind: "pending" as const }
+    if (proofs.some((proof) => proof.moderationStatus === "PENDING")) {
+        return { label: "Dovadă în moderare", kind: "pending" as const }
     }
-    return { label: "Video respins", kind: "rejected" as const }
+    const onlyVideos = proofs.every((proof) => isVideoProof(proof.type, proof.url))
+    return { label: onlyVideos ? "Video respins" : "Dovadă respinsă", kind: "rejected" as const }
 }

@@ -325,22 +325,20 @@ export async function uploadAdminDirectProof(scrisoareId: string, formData: Form
             },
         })
 
-        if (type === "VIDEO") {
-            const logistics = effectiveLogisticsStatus(confirmed)
-            if (
-                logistics === LogisticsStatus.DELIVERED_TO_INSTITUTION ||
-                logistics === LogisticsStatus.SHIPPED_TO_INSTITUTION ||
-                logistics === LogisticsStatus.VIDEO_PROOF_UPLOADED
-            ) {
-                await prisma.fulfillmentClaim.update({
-                    where: { id: confirmed.id },
-                    data: {
-                        logisticsStatus: LogisticsStatus.VIDEO_PROOF_UPLOADED,
-                        logisticsUpdatedAt: new Date(),
-                        logisticsUpdatedById: admin.id,
-                    },
-                })
-            }
+        const logistics = effectiveLogisticsStatus(confirmed)
+        if (
+            logistics === LogisticsStatus.DELIVERED_TO_INSTITUTION ||
+            logistics === LogisticsStatus.SHIPPED_TO_INSTITUTION ||
+            logistics === LogisticsStatus.VIDEO_PROOF_UPLOADED
+        ) {
+            await prisma.fulfillmentClaim.update({
+                where: { id: confirmed.id },
+                data: {
+                    logisticsStatus: LogisticsStatus.VIDEO_PROOF_UPLOADED,
+                    logisticsUpdatedAt: new Date(),
+                    logisticsUpdatedById: admin.id,
+                },
+            })
         }
 
         await logAction({

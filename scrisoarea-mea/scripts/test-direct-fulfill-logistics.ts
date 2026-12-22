@@ -60,7 +60,7 @@ assert(courierTrackingUrl("Fan", "") === null, "empty awb")
 
 assert(
     proofStatusLabel([]).kind === "missing",
-    "missing video"
+    "missing proof"
 )
 assert(
     proofStatusLabel([{ type: "VIDEO", url: "x.mp4", moderationStatus: "PENDING" }]).kind ===
@@ -71,6 +71,16 @@ assert(
     proofStatusLabel([{ type: "VIDEO", url: "x.mp4", moderationStatus: "APPROVED" }]).kind ===
         "approved",
     "approved video"
+)
+assert(
+    proofStatusLabel([{ type: "PHOTO", url: "x.jpg", moderationStatus: "PENDING" }]).kind ===
+        "pending",
+    "pending photo"
+)
+assert(
+    proofStatusLabel([{ type: "PHOTO", url: "x.jpg", moderationStatus: "APPROVED" }]).kind ===
+        "approved",
+    "approved photo"
 )
 
 // Inbound vs outbound field separation (conceptual): helpers never mix field names
