@@ -81,6 +81,24 @@ export const publicClosedLettersWhere: Prisma.ScrisoareWhereInput = {
     status: { in: ["INCHIS", "LIVRAT"] },
 }
 
+/** Funded, in delivery, externally fulfilled, or closed with approved proof. */
+export const publicCompleteLettersWhere: Prisma.ScrisoareWhereInput = {
+    institution: { disabledAt: null },
+    OR: [
+        {
+            moderationStatus: LetterModeration.APPROVED,
+            status: { in: ["FINANTAT", "IN_ACHIZITIE", "LIVRAT"] },
+        },
+        { moderationStatus: LetterModeration.EXTERNALLY_FULFILLED },
+        { status: "EXTERN_FULFILLED" },
+        {
+            proofApproved: true,
+            moderationStatus: LetterModeration.FULFILLED,
+            status: { in: ["INCHIS", "LIVRAT"] },
+        },
+    ],
+}
+
 /** Public detail: approved (still fundraising / funded) or fulfilled impact pages use separate queries. */
 export const publicDetailWhere: Prisma.ScrisoareWhereInput = {
     institution: { disabledAt: null },

@@ -5,7 +5,7 @@ import { LetterFilters } from "@/components/letters/letter-filters"
 import { ScrisoareCard } from "@/components/ui/scrisoare-card"
 import { JsonLd } from "@/components/seo/json-ld"
 import { Prisma } from "@prisma/client"
-import { LetterModeration, publicClosedLettersWhere, publicWishlistWhere } from "@/lib/letter-moderation"
+import { LetterModeration, publicClosedLettersWhere, publicCompleteLettersWhere, publicTargetAmount, publicWishlistWhere } from "@/lib/letter-moderation"
 import { newLettersWhere } from "@/lib/new-letter"
 import { LETTER_CATEGORIES } from "@/lib/seo/categories"
 import { generateBreadcrumbSchema, generateCollectionPageSchema, generateItemListSchema } from "@/lib/seo/jsonld"
@@ -42,7 +42,8 @@ export default async function ScrisoriPage({
     const q = typeof params.q === "string" ? params.q : undefined
     const category = typeof params.category === "string" && params.category !== "all" ? params.category : undefined
     const requestedStatus = typeof params.status === "string" ? params.status : undefined
-    const status = requestedStatus === "all" ? undefined : requestedStatus || "ACTIV"
+    const normalizedStatus = requestedStatus === "INCHIS" ? "FINANTAT" : requestedStatus
+    const status = normalizedStatus === "all" ? undefined : normalizedStatus || "ACTIV"
     const sort = typeof params.sort === "string" ? params.sort : "newest"
 
     const searchWhere: Prisma.ScrisoareWhereInput | undefined = q
@@ -59,8 +60,8 @@ export default async function ScrisoriPage({
         ...publicWishlistWhere,
     }
 
-    if (status === "INCHIS") {
-        where = { ...publicClosedLettersWhere }
+    if (status === "FINANTAT") {
+        where = { ...publicCompleteLettersWhere }
     } else if (!status) {
         where = {
             institution: { disabledAt: null },
@@ -73,6 +74,10 @@ export default async function ScrisoriPage({
         where.status = fresh.status
         where.moderationStatus = LetterModeration.APPROVED
         where.externallyFulfilledAt = null
+    } else if (status === "PARTIAL") {
+        where.status = "ACTIV"
+        where.moderationStatus = LetterModeration.APPROVED
+        where.collectedAmount = { gt: 0 }
     } else if (q && !requestedStatus) {
         where = {
             institution: { disabledAt: null },
@@ -89,10 +94,14 @@ export default async function ScrisoriPage({
     if (category) where.category = category
     if (searchWhere) where.AND = searchWhere
 
-    const letters = await prisma.scrisoare.findMany({
+    const letters = (await prisma.scrisoare.findMany({
         where,
         orderBy: { createdAt: "desc" },
         include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() },
+    })).filter((letter) => {
+        if (status !== "PARTIAL") return true
+        const collected = Number(letter.collectedAmount)
+        return collected > 0 && collected < publicTargetAmount(letter)
     })
 
     if (sort === "remaining") {

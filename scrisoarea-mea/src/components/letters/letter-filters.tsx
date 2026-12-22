@@ -20,13 +20,24 @@ const CATEGORIES = [
     { value: "ALTCEVA", label: "Altele" },
 ]
 
+const QUICK_STATUSES = [
+    { value: "NOU", label: "Nou" },
+    { value: "ACTIV", label: "Activ" },
+    { value: "FINANTAT", label: "Complet" },
+]
+
 const STATUSES = [
     { value: "all", label: "Oricare" },
     { value: "NOU", label: "Nou" },
-    { value: "ACTIV", label: "Active" },
-    { value: "FINANTAT", label: "Complete" },
-    { value: "INCHIS", label: "Închise" },
+    { value: "ACTIV", label: "Activ" },
+    { value: "PARTIAL", label: "Finanțat parțial" },
+    { value: "FINANTAT", label: "Complet" },
 ]
+
+function normalizeStatus(value: string | null) {
+    if (value === "INCHIS") return "FINANTAT"
+    return value || "ACTIV"
+}
 
 const SORTS = [
     { value: "newest", label: "Cele mai noi" },
@@ -39,7 +50,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
 
     const [q, setQ] = useState(searchParams.get("q") || "")
     const [category, setCategory] = useState(searchParams.get("category") || "all")
-    const [status, setStatus] = useState(searchParams.get("status") || "ACTIV")
+    const [status, setStatus] = useState(normalizeStatus(searchParams.get("status")))
     const [sort, setSort] = useState(searchParams.get("sort") || "newest")
     const [sheetOpen, setSheetOpen] = useState(false)
     const [draftCategory, setDraftCategory] = useState(category)
@@ -163,7 +174,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
             <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-[var(--pastel-cream)] shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 border-b bg-[var(--pastel-sage)]/30 p-4">
                     <span className="mr-2 text-xs font-bold uppercase text-slate-500">Filtre Rapide:</span>
-                    {STATUSES.filter((item) => item.value !== "all").map((item) => (
+                    {QUICK_STATUSES.map((item) => (
                         <button
                             key={item.value}
                             type="button"
@@ -204,11 +215,11 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Status: Oricare</SelectItem>
-                            <SelectItem value="NOU">Nou</SelectItem>
-                            <SelectItem value="ACTIV">Activ (Parțial)</SelectItem>
-                            <SelectItem value="FINANTAT">Finanțat (În așteptare livrare)</SelectItem>
-                            <SelectItem value="INCHIS">Închise</SelectItem>
+                            {STATUSES.map((item) => (
+                                <SelectItem key={item.value} value={item.value}>
+                                    {item.value === "all" ? "Status: Oricare" : item.label}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
