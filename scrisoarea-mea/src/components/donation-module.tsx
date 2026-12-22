@@ -113,16 +113,19 @@ export default function DonationModule({
     }
 
     return (
-        <div id="donation-form" className="scroll-mt-20 space-y-3 text-slate-800 md:space-y-6">
-            <div>
-                <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Trimite un cadou</p>
-                <div className="mb-1 text-3xl font-black text-slate-900 md:mb-2 md:text-4xl">
+        <div id="donation-form" className="scroll-mt-20 space-y-3 text-foreground md:space-y-6">
+            <div className="max-md:hidden">
+                <p className="mb-2 text-sm font-bold uppercase tracking-widest text-muted-foreground">Trimite un cadou</p>
+                <div className="mb-1 text-3xl font-black text-foreground md:mb-2 md:text-4xl">
                     {formatCurrency(remainingAmount)}
                 </div>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-muted-foreground">
                     mai sunt necesari pentru a îndeplini complet această dorință.
                 </p>
             </div>
+            <p className="text-sm text-muted-foreground md:hidden">
+                Alege o sumă. Mai sunt necesari {formatCurrency(remainingAmount)}.
+            </p>
 
             <div className="grid grid-cols-3 gap-2">
                 {presets.map((preset) => (
@@ -130,7 +133,7 @@ export default function DonationModule({
                         key={preset}
                         variant={Number(customAmount) === preset ? "default" : "outline"}
                         aria-pressed={Number(customAmount) === preset}
-                        className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
+                        className={`min-h-[44px] ${Number(customAmount) === preset ? "bg-primary text-primary-foreground hover:bg-[var(--vph-clay-hover)]" : "border-[var(--vph-control)] hover:bg-secondary hover:text-foreground"}`}
                         onClick={() => handlePreset(preset)}
                     >
                         {preset} LEI
@@ -140,7 +143,7 @@ export default function DonationModule({
                     <Button
                         variant={Number(customAmount) === payableMax ? "default" : "outline"}
                         aria-pressed={Number(customAmount) === payableMax}
-                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-blue-600 hover:bg-blue-700" : "hover:bg-blue-50 hover:text-blue-700 border-[var(--vph-control)]"}`}
+                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-primary text-primary-foreground hover:bg-[var(--vph-clay-hover)]" : "border-[var(--vph-control)] hover:bg-secondary hover:text-foreground"}`}
                         onClick={() => handlePreset(payableMax)}
                     >
                         Integral

@@ -10,7 +10,7 @@ export function LetterBackLink() {
     return (
         <Link
             href="/scrisori"
-            className="group inline-flex min-h-11 items-center gap-1 text-sm text-slate-500 transition-colors hover:text-slate-900"
+            className="group inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
             onClick={(event) => {
                 if (typeof window === "undefined") return
                 const referrer = document.referrer
