@@ -1,5 +1,11 @@
 import prisma from "@/lib/prisma"
 
+const CONFIRMED_CLAIM_STATUSES = ["SHIPPED", "COMPLETED"] as const
+
+function normalizeEmail(email?: string | null) {
+    return (email || "").trim().toLowerCase()
+}
+
 export async function getDonorDashboardData(userId: string) {
     const user = await prisma.user.findUnique({
         where: { id: userId }
@@ -7,49 +13,86 @@ export async function getDonorDashboardData(userId: string) {
 
     if (!user) return null
 
-    const donations = await prisma.donation.findMany({
-        where: {
-            status: 'SUCCEEDED',
-            OR: [
-                { donorEmail: user.email },
-                { payerUserId: userId },
-            ],
-        },
-        include: {
-            scrisoare: {
-                include: {
-                    institution: true,
-                    updates: true
-                }
-            }
-        },
-        orderBy: { createdAt: 'desc' }
-    })
+    const donorEmail = normalizeEmail(user.email)
 
-    // Calculate aggregated stats
+    const [donations, claims] = await Promise.all([
+        prisma.donation.findMany({
+            where: {
+                status: 'SUCCEEDED',
+                OR: [
+                    { donorEmail: user.email },
+                    { donorEmail },
+                    { payerUserId: userId },
+                ],
+            },
+            include: {
+                scrisoare: {
+                    include: {
+                        institution: true,
+                        updates: true
+                    }
+                }
+            },
+            orderBy: { createdAt: 'desc' }
+        }),
+        prisma.fulfillmentClaim.findMany({
+            where: {
+                status: { in: [...CONFIRMED_CLAIM_STATUSES] },
+                donorEmail: { not: null },
+            },
+            include: {
+                scrisoare: {
+                    include: {
+                        updates: true,
+                        proofs: {
+                            where: { moderationStatus: "APPROVED" },
+                            select: { id: true },
+                            take: 1,
+                        },
+                    },
+                },
+            },
+            orderBy: { updatedAt: "desc" },
+        }),
+    ])
+
+    const ownedClaims = claims.filter((claim) => normalizeEmail(claim.donorEmail) === donorEmail)
+
     const totalDonated = donations.reduce((acc, donation) => {
         return acc + Number(donation.amount)
     }, 0)
 
-    const uniqueChildrenIds = new Set(donations.map(d => d.scrisoareId))
-    const uniqueChildrenSupported = uniqueChildrenIds.size
-
-    // Group by child for "Impact Gallery"
-    // We want to show distinct children helped, with latest updates
-    const impactByChildMap = new Map()
+    const impactByChildMap = new Map<string, {
+        childName: string
+        age: number
+        imageUrl: string
+        status: string
+        moderationStatus: string
+        proofApproved: boolean
+        letterId: string
+        totalGivenToThisChild: number
+        fulfilledDirectly: boolean
+        lastDonationDate: Date
+        slug: string
+        updates: unknown
+        category: string
+    }>()
 
     donations.forEach(donation => {
         if (!donation.scrisoare) return
 
-        const existing = impactByChildMap.get(donation.scrisoareId)
+        const existing = impactByChildMap.get(donation.scrisoareId!)
         if (!existing) {
-            impactByChildMap.set(donation.scrisoareId, {
+            impactByChildMap.set(donation.scrisoareId!, {
                 childName: donation.scrisoare.childFirstName,
                 age: donation.scrisoare.childAge,
                 imageUrl: donation.scrisoare.originalImgUrl,
                 status: donation.scrisoare.status,
                 moderationStatus: donation.scrisoare.moderationStatus,
+                proofApproved: donation.scrisoare.proofApproved,
+                letterId: donation.scrisoare.id,
                 totalGivenToThisChild: Number(donation.amount),
+                fulfilledDirectly: false,
                 lastDonationDate: donation.createdAt,
                 slug: donation.scrisoare.slug,
                 updates: donation.scrisoare.updates,
@@ -63,10 +106,38 @@ export async function getDonorDashboardData(userId: string) {
         }
     })
 
+    ownedClaims.forEach((claim) => {
+        if (!claim.scrisoare) return
+        const existing = impactByChildMap.get(claim.scrisoareId)
+        const claimDate = claim.updatedAt || claim.createdAt
+        if (!existing) {
+            impactByChildMap.set(claim.scrisoareId, {
+                childName: claim.scrisoare.childFirstName,
+                age: claim.scrisoare.childAge,
+                imageUrl: claim.scrisoare.originalImgUrl,
+                status: claim.scrisoare.status,
+                moderationStatus: claim.scrisoare.moderationStatus,
+                proofApproved: claim.scrisoare.proofApproved || claim.scrisoare.proofs.length > 0,
+                letterId: claim.scrisoare.id,
+                totalGivenToThisChild: 0,
+                fulfilledDirectly: true,
+                lastDonationDate: claimDate,
+                slug: claim.scrisoare.slug,
+                updates: claim.scrisoare.updates,
+                category: claim.scrisoare.category,
+            })
+            return
+        }
+        existing.fulfilledDirectly = true
+        existing.proofApproved = existing.proofApproved || claim.scrisoare.proofApproved || claim.scrisoare.proofs.length > 0
+        if (claimDate > existing.lastDonationDate) {
+            existing.lastDonationDate = claimDate
+        }
+    })
+
     const impactGallery = Array.from(impactByChildMap.values())
         .sort((a, b) => b.lastDonationDate.getTime() - a.lastDonationDate.getTime())
 
-    // Determine "Badge" level
     let badge = "Susținător"
     if (totalDonated > 500) badge = "Erou Local"
     if (totalDonated > 2000) badge = "Înger Păzitor"
@@ -76,7 +147,7 @@ export async function getDonorDashboardData(userId: string) {
         user,
         stats: {
             totalDonated,
-            uniqueChildrenSupported,
+            uniqueChildrenSupported: impactGallery.length,
             badge,
             donationCount: donations.length
         },

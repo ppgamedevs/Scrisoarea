@@ -114,7 +114,7 @@ export default async function DonorProfilePage({
                             <h2 className="text-xl font-bold text-neutral-900">Impactul Tău</h2>
                             <p className="text-neutral-500 text-sm mt-1">Copiii cărora le-ai îndeplinit visul.</p>
                         </div>
-                        {stats.donationCount > 0 && (
+                        {impactGallery.length > 0 && (
                             <Link href="/scrisori">
                                 <Button variant="outline" size="sm" className="gap-2">
                                     Caută o nouă cauză <ArrowRight className="w-4 h-4" />
@@ -123,7 +123,7 @@ export default async function DonorProfilePage({
                         )}
                     </div>
 
-                    {stats.donationCount === 0 ? (
+                    {impactGallery.length === 0 ? (
                         <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-center md:p-12">
                             <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
                                 <Heart className="w-8 h-8" />
@@ -138,13 +138,17 @@ export default async function DonorProfilePage({
                         </div>
                     ) : (
                         <div className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-                            {impactGallery.map((child: { slug: string, imageUrl: string, childName: string, age: number, totalGivenToThisChild: number, status: string }) => (
+                            {impactGallery.map((child: { slug: string, letterId: string, imageUrl: string, childName: string, age: number, totalGivenToThisChild: number, status: string, fulfilledDirectly: boolean, proofApproved: boolean }) => {
+                                const fulfilled = child.fulfilledDirectly || child.proofApproved || child.status === "INCHIS" || child.status === "LIVRAT"
+                                return (
                                 <details key={child.slug} className="group">
                                     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
                                         <span className="min-w-0 flex-1">
                                             <span className="block font-semibold text-neutral-900">{child.childName}</span>
                                             <span className="mt-0.5 block text-sm text-neutral-600">
-                                                Ai contribuit cu <span className="font-semibold text-blue-600">{formatCurrency(child.totalGivenToThisChild)}</span>
+                                                {child.fulfilledDirectly
+                                                    ? "Ai îndeplinit dorința trimițând cadoul"
+                                                    : <>Ai contribuit cu <span className="font-semibold text-blue-600">{formatCurrency(child.totalGivenToThisChild)}</span></>}
                                             </span>
                                         </span>
                                         <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
@@ -162,7 +166,11 @@ export default async function DonorProfilePage({
                                             </span>
                                         </div>
                                         <div className="flex flex-col items-start gap-3">
-                                            {child.status === "FINANTAT" ? (
+                                            {fulfilled ? (
+                                                <span className="inline-flex items-center gap-1 rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
+                                                    <Gift className="size-3.5" /> Dorință îndeplinită
+                                                </span>
+                                            ) : child.status === "FINANTAT" ? (
                                                 <span className="inline-flex items-center gap-1 rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
                                                     <Gift className="size-3.5" /> Complet Finanțat
                                                 </span>
@@ -174,10 +182,16 @@ export default async function DonorProfilePage({
                                             <Link href={`/scrisori/${child.slug}`} className="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
                                                 Vezi scrisoarea
                                             </Link>
+                                            {child.proofApproved ? (
+                                                <Link href={`/impact/${child.letterId}`} className="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                                                    Vezi dovada
+                                                </Link>
+                                            ) : null}
                                         </div>
                                     </div>
                                 </details>
-                            ))}
+                                )
+                            })}
                         </div>
                     )}
                 </section>
