@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { User, LogOut, LayoutDashboard } from "lucide-react"
+import { User, LogOut, LayoutDashboard, Menu, X } from "lucide-react"
 import { logout, logoutAdmin } from "@/app/actions/auth-actions"
 import { ACCOUNT_MENU_CHANGED } from "@/lib/account-menu-events"
 import { useAuthOverlay } from "@/components/auth/auth-overlay-provider"
@@ -37,15 +37,31 @@ export function HeaderNavClient() {
   const pathname = usePathname()
   const { open: openOverlay } = useAuthOverlay()
   const [role, setRole] = useState<Role | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const previousPath = useRef(pathname)
   useEffect(() => {
     const previous = previousPath.current
     previousPath.current = pathname
+    setMenuOpen(false)
     // Auth pages may redirect without remounting this shared header.
     if (previous !== pathname && /^(?:\/login|\/register|\/verify-email|\/profil)(?:\/|$)/.test(previous)) {
       window.dispatchEvent(new Event(ACCOUNT_MENU_CHANGED))
     }
   }, [pathname])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     let flight: AbortController | undefined
@@ -98,22 +114,24 @@ export function HeaderNavClient() {
     }
   }
 
+  const navLinks = NAV_LINKS.map(({ href, label }) => {
+    const current = isCurrentPage(pathname, href)
+    return (
+      <Link key={href} href={href} aria-current={current ? "page" : undefined}
+        className={cn("inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg px-1 text-center leading-tight transition-colors hover:bg-secondary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary sm:px-2 lg:whitespace-nowrap",
+          current && "bg-secondary font-semibold text-primary")}>
+        {label}
+      </Link>
+    )
+  })
+
   return (
     <>
-      <nav aria-label="Navigare principală" className="col-span-2 row-start-2 grid w-full grid-cols-3 items-center gap-x-1 border-t border-border text-xs font-medium text-muted-foreground sm:text-sm md:col-span-1 md:col-start-2 md:row-start-1 md:w-auto md:border-t-0 lg:flex lg:justify-center lg:gap-x-2">
-        {NAV_LINKS.map(({ href, label }) => {
-          const current = isCurrentPage(pathname, href)
-          return (
-            <Link key={href} href={href} aria-current={current ? "page" : undefined}
-              className={cn("inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg px-1 text-center leading-tight transition-colors hover:bg-secondary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary sm:px-2 lg:whitespace-nowrap",
-                current && "bg-secondary font-semibold text-primary")}>
-              {label}
-            </Link>
-          )
-        })}
+      <nav aria-label="Navigare principală" className="hidden md:col-span-1 md:col-start-2 md:row-start-1 md:grid md:w-auto md:grid-cols-3 md:items-center md:gap-x-1 md:text-sm md:font-medium md:text-muted-foreground lg:flex lg:justify-center lg:gap-x-2">
+        {navLinks}
       </nav>
 
-      <div className="col-start-2 row-start-1 flex items-center justify-self-end md:col-start-3">
+      <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end md:col-start-3">
         {role ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -146,7 +164,42 @@ export function HeaderNavClient() {
             Cont
           </Button>
         )}
+        <Button
+          type="button"
+          variant="outline"
+          className="size-11 shrink-0 rounded-full border-[var(--vph-control)] bg-card p-0 md:hidden"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-site-menu"
+          aria-label={menuOpen ? "Închide meniul" : "Deschide meniul"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </Button>
       </div>
+
+      {menuOpen ? (
+        <div className="fixed inset-0 z-[70] md:hidden">
+          <button type="button" aria-label="Închide meniul" className="absolute inset-0 bg-[var(--vph-ink)]/40" onClick={() => setMenuOpen(false)} />
+          <nav id="mobile-site-menu" aria-label="Meniu mobil" className="absolute inset-x-0 top-[var(--mobile-header-h)] border-b border-border bg-card px-4 py-3 shadow-lg">
+            <div className="grid gap-1">
+              {NAV_LINKS.map(({ href, label }) => {
+                const current = isCurrentPage(pathname, href)
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={current ? "page" : undefined}
+                    className={cn("flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-secondary", current && "bg-secondary text-primary")}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {label}
+                  </Link>
+                )
+              })}
+            </div>
+          </nav>
+        </div>
+      ) : null}
     </>
   )
 }

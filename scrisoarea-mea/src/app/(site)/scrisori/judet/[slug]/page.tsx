@@ -64,7 +64,7 @@ export default async function CountyLettersPage({ params }: { params: Promise<{ 
     const path = `/scrisori/judet/${slug}`
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-20">
+        <main className="min-h-screen bg-background pb-10 md:pb-20">
             <JsonLd
                 data={[
                     generateCollectionPageSchema(
@@ -87,15 +87,15 @@ export default async function CountyLettersPage({ params }: { params: Promise<{ 
                     ),
                 ]}
             />
-            <div className="bg-[var(--pastel-cream)] border-b py-5 px-4 mb-4 md:py-12 md:mb-8">
+            <div className="mb-3 border-b border-border bg-[var(--vph-paper)] px-4 py-3 md:mb-8 md:py-12">
                 <div className="container mx-auto max-w-5xl">
-                    <p className="text-sm text-slate-500 mb-1.5 md:mb-2">
-                        <Link href="/scrisori" className="hover:underline">Toate scrisorile</Link>
+                    <p className="mb-1 text-sm text-muted-foreground md:mb-2">
+                        <Link href="/scrisori" className="inline-flex min-h-11 items-center hover:underline md:min-h-0">Toate scrisorile</Link>
                         {" / "}
                         {county}
                     </p>
-                    <h1 className="text-2xl font-bold text-slate-900 mb-1.5 md:text-3xl md:mb-3">Scrisori verificate din județul {county}</h1>
-                    <p className="text-slate-600 max-w-3xl text-sm md:text-base">
+                    <h1 className="mb-1 text-xl font-bold text-foreground md:mb-3 md:text-3xl">Scrisori verificate din județul {county}</h1>
+                    <p className="max-w-3xl text-sm text-muted-foreground max-md:line-clamp-2 md:text-base">
                         Aceste scrisori sunt publicate de instituții partenere din {county}. Livrarea se face la sediul partenerului, nu la adresa copilului.
                     </p>
                 </div>

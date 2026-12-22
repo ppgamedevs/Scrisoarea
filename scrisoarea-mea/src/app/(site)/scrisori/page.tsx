@@ -88,7 +88,7 @@ export default async function ScrisoriPage({
     }
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-10 md:pb-20">
+        <main className="min-h-screen bg-background pb-10 md:pb-20">
             <Suspense fallback={null}>
                 <ListingScrollRestore />
             </Suspense>
@@ -113,10 +113,10 @@ export default async function ScrisoriPage({
                     ),
                 ]}
             />
-            <div className="border-b bg-[var(--pastel-cream)] px-4 py-3 md:mb-8 md:py-12">
+            <div className="border-b border-border bg-[var(--vph-paper)] px-4 py-3 md:mb-8 md:py-12">
                 <div className="container mx-auto">
-                    <h1 className="text-xl font-bold text-slate-900 md:mb-2 md:text-3xl">Toate scrisorile verificate</h1>
-                    <p className="mt-1 max-w-2xl text-sm text-slate-500 max-md:line-clamp-2 md:text-base">
+                    <h1 className="text-xl font-bold text-foreground md:mb-2 md:text-3xl">Toate scrisorile verificate</h1>
+                    <p className="mt-1 max-w-2xl text-sm text-muted-foreground max-md:hidden md:text-base">
                         Alege o poveste și ajută la îndeplinirea unei dorințe. Fiecare scrisoare este verificată înainte de publicare.
                     </p>
                     <div className="mt-3 hidden flex-wrap gap-2 md:mt-6 md:flex">

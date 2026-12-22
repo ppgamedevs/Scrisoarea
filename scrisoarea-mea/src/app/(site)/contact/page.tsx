@@ -4,8 +4,8 @@ import { ContactForm } from "@/components/forms/contact-form"
 
 export default function ContactPage() {
     return (
-        <main className="min-h-screen bg-slate-50 px-4 py-6 md:py-20">
-            <div className="container mx-auto max-w-xl min-w-0 rounded-xl border bg-white p-4 shadow-sm sm:p-8">
+        <main className="min-h-screen bg-background px-4 py-6 md:py-20">
+            <div className="container mx-auto max-w-xl min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-8">
                 <div className="mb-4 space-y-1 text-center md:mb-8 md:space-y-2">
                     <h1 className="text-2xl font-bold md:text-3xl">Contact</h1>
                     <p className="text-slate-500">Suntem aici pentru întrebări, parteneriate sau feedback.</p>

@@ -143,12 +143,13 @@ export default function FulfillmentModule({
     // 2. Initial View (No Claims)
     if (view === 'INITIAL') {
         return (
-            <div className="bg-white border text-slate-800 border-slate-200 shadow-sm md:shadow-xl md:shadow-slate-200/50 rounded-2xl p-4 md:p-8 space-y-4 md:space-y-6">
+            <div className="rounded-2xl border border-border bg-card p-4 text-foreground shadow-sm md:space-y-6 md:p-8 md:shadow-xl">
                 <div className="text-center">
-                    <h3 className="text-lg md:text-xl font-bold mb-2 flex items-center justify-center gap-2">
+                    <p className="mb-1 text-[.68rem] font-bold uppercase tracking-[.16em] text-primary md:hidden">Altă variantă</p>
+                    <h3 className="mb-2 flex items-center justify-center gap-2 text-lg font-bold md:text-xl">
                         <span>🎁</span> Pregătești tu pachetul?
                     </h3>
-                    <p className="text-sm text-slate-500 mb-4 md:mb-6 leading-relaxed">
+                    <p className="mb-4 text-sm leading-relaxed text-muted-foreground md:mb-6">
                         Poți cumpăra și expedia personal cadoul. Îți vom oferi adresa centrului partener și instrucțiuni pas cu pas. Este o experiență magică!
                     </p>
                     <Button onClick={() => setView(isLoggedIn ? 'EMAIL_FORM' : 'LOGIN_REQUIRED')} className="w-full text-base md:text-lg min-h-11 md:h-14 rounded-xl border border-input bg-card text-foreground shadow-sm transition-colors hover:bg-secondary">

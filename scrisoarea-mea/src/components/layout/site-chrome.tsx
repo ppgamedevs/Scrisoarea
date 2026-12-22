@@ -23,11 +23,11 @@ export function SiteHeader() {
                     </filter>
                 </defs>
             </svg>
-            <div className="mx-auto grid min-h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 sm:px-8 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-12">
+            <div className="mx-auto grid min-h-14 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 sm:px-8 md:min-h-16 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-12">
                 <Link
                     href="/"
                     aria-label="Visuri pe hartie – Acasă"
-                    className="col-start-1 row-start-1 flex min-h-16 min-w-0 items-center justify-self-start"
+                    className="col-start-1 row-start-1 flex min-h-14 min-w-0 items-center justify-self-start md:min-h-16"
                 >
                     <Image
                         src={LOGO_SRC}

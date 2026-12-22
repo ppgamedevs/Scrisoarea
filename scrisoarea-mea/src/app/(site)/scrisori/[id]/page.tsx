@@ -247,19 +247,19 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
             : "Disponibilă"
 
     return (
-        <main className="min-h-screen bg-[var(--pastel-sage)]/30 pb-[calc(var(--sticky-cta-offset,5.5rem)+1rem)] font-sans lg:pb-20">
+        <main className="min-h-screen bg-background pb-[calc(var(--sticky-cta-offset,5.5rem)+1rem)] font-sans lg:pb-20">
             <JsonLd data={[jsonLd, breadcrumbs]} />
-            {/* Header Status Bar */}
             <div className="container mx-auto max-w-6xl px-4 py-3 md:py-8">
                 <div className="mb-2 md:mb-6">
                     <LetterBackLink />
                 </div>
 
-                <div className="mb-3 border-b border-slate-200 pb-3 md:mb-10 md:pb-8">
+                <header className="mb-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:mb-10 lg:rounded-none lg:border-0 lg:border-b lg:bg-transparent lg:pb-8 lg:shadow-none">
+                    <div className="p-4 lg:p-0">
                     <div className="mb-2 flex flex-wrap gap-1.5 md:mb-4 md:gap-2">
-                        <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-200">{letter.category}</Badge>
+                        <Badge variant="secondary" className="bg-secondary text-secondary-foreground hover:bg-secondary">{categoryLabel(letter.category)}</Badge>
                         {isNewLetter(letter) && (
-                            <Badge className="border-none bg-teal-700 text-white hover:bg-teal-700">Nou</Badge>
+                            <Badge className="border-none bg-[var(--vph-pine)] text-white hover:bg-[var(--vph-pine)]">Nou</Badge>
                         )}
                         {externallyFulfilled && (
                             <Badge className="bg-amber-100 text-amber-900 border-none">
@@ -276,17 +276,17 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                         {activeRule && <Badge className="bg-purple-100 text-purple-800 border-none">⚡ Matching 1:1 Activ</Badge>}
                     </div>
 
-                    <h1 className="mb-2 text-2xl font-bold tracking-tight text-slate-900 md:mb-4 md:text-5xl">
-                        Dorința lui {letter.childFirstName}, <span className="font-light text-slate-400">{letter.childAge} ani</span>
+                    <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground md:mb-4 md:text-5xl">
+                        Dorința lui {letter.childFirstName}, <span className="font-light text-muted-foreground">{letter.childAge} ani</span>
                     </h1>
                     {ownsShipment && activeClaim?.awbProvider && activeClaim.awbNumber ? (
-                        <p className="mb-4 text-sm text-slate-600">
-                            Curier: <span className="font-semibold text-slate-900">{activeClaim.awbProvider}</span>
+                        <p className="mb-4 text-sm text-muted-foreground">
+                            Curier: <span className="font-semibold text-foreground">{activeClaim.awbProvider}</span>
                             {" · "}
-                            AWB: <span className="font-semibold text-slate-900">{activeClaim.awbNumber}</span>
+                            AWB: <span className="font-semibold text-foreground">{activeClaim.awbNumber}</span>
                         </p>
                     ) : null}
-                    <p data-seo-summary className="max-w-2xl text-sm leading-relaxed text-slate-600 max-md:sr-only md:text-base">
+                    <p data-seo-summary className="max-w-2xl text-sm leading-relaxed text-muted-foreground max-md:sr-only md:text-base">
                         {isIndividualCasesProfile(letter.institution.profileKind) ? (
                             publiclyVisible
                                 ? publicLetterPartnerExplanation(letter.institution, true)
@@ -300,27 +300,36 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                         )}
                     </p>
 
-                    <div className="mt-2 flex items-center gap-2 text-sm text-slate-500 md:mt-2 md:text-lg">
+                    <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground md:mt-2 md:text-lg">
                         <span>adusă de</span>
-                        <Link href={`/partener/${letter.institution.slug}`} className="font-medium text-blue-600 hover:underline decoration-blue-200 underline-offset-4">
+                        <Link href={`/partener/${letter.institution.slug}`} className="font-medium text-primary hover:underline decoration-[var(--vph-line)] underline-offset-4">
                             {institutionPublicDisplayName(letter.institution)}
                         </Link>
                         {letter.institution.verified && (
-                            <span className="inline-flex items-center justify-center w-5 h-5 bg-blue-100 text-blue-600 rounded-full text-[10px]" title="Verificat">✓</span>
+                            <span className="inline-flex items-center justify-center w-5 h-5 bg-secondary text-primary rounded-full text-[10px]" title="Verificat">✓</span>
                         )}
                     </div>
-                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 lg:hidden">
-                        <div>
-                            <p className="text-base font-black text-slate-900">{formatCurrency(remaining)}</p>
-                            <p className="text-xs text-slate-500">mai sunt necesari din {formatCurrency(target)}</p>
-                        </div>
-                        <span className="text-sm font-bold text-blue-600">{percentage}%</span>
                     </div>
-                </div>
+                    <div className="border-t border-border bg-[var(--vph-sand)] px-4 py-3 lg:hidden">
+                        <div className="mb-2 flex items-end justify-between gap-3">
+                            <div>
+                                <p className="text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Progresul donației</p>
+                                <p className="text-lg font-black text-foreground">{formatCurrency(remaining)} rămași</p>
+                                <p className="text-xs text-muted-foreground">{formatCurrency(totalOccupied)} strânși din {formatCurrency(target)}</p>
+                            </div>
+                            <span className="text-sm font-bold text-primary">{percentage}%</span>
+                        </div>
+                        <Progress value={percentage} className="h-2 bg-background" indicatorClassName={percentage >= 100 ? "bg-emerald-500" : "bg-primary"} />
+                    </div>
+                </header>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-12">
-                    <div className="space-y-4 lg:col-span-7 lg:space-y-10">
-                        <section className="bg-slate-900 rounded-2xl shadow-xl overflow-hidden relative group border border-slate-800">
+                    <div className="space-y-4 lg:col-span-7 lg:space-y-8">
+                        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                            <div className="border-b border-border bg-[var(--vph-sand)] px-4 py-2.5 md:px-5">
+                                <h2 className="text-sm font-bold text-foreground md:text-base">Scrisoarea</h2>
+                            </div>
+                            <div className="bg-slate-900">
                             {isVideo ? (
                                 <div className="aspect-video relative w-full bg-black">
                                     <video
@@ -336,95 +345,91 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                     alt={`Scrisoarea lui ${letter.childFirstName}`}
                                 />
                             )}
-                        </section>
-
-                        <section className="prose prose-slate max-w-none">
-                            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900 md:mb-4 md:text-2xl">
-                                <span className="text-2xl md:text-3xl">📖</span> Povestea lui {letter.childFirstName}
-                            </h3>
-                            <div className="relative rounded-2xl border border-slate-100 bg-[var(--pastel-blue)]/30 p-4 shadow-sm md:p-8">
-                                <p className="relative z-10 text-sm italic leading-relaxed text-slate-700 md:text-base md:leading-loose">
-                                    {letter.childStory || "Povestea nu a fost încă transcrisă, dar nevoia este reală și verificată."}
-                                </p>
                             </div>
                         </section>
 
-                        <section>
-                            <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900 md:mb-6 md:text-xl">
-                                <span className="text-xl md:text-2xl">🎁</span> Ce își dorește
-                            </h3>
-                            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                                <ul className="divide-y">
-                                    {wishlistItems.length > 0 ? (
-                                        wishlistItems.map((item, idx) => {
-                                            const publicPrice = publicItemPrice(item)
-                                            return (
-                                                <li
-                                                    key={idx}
-                                                    className="flex justify-between gap-4 p-3 text-sm md:p-4"
-                                                >
-                                                    <span className="font-medium text-slate-900">
-                                                        {item.name}
-                                                        {item.size ? ` (${item.size})` : ""}
+                        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                            <div className="border-b border-border bg-[var(--vph-sand)] px-4 py-2.5 md:px-5">
+                                <h2 className="text-sm font-bold text-foreground md:text-base">Povestea lui {letter.childFirstName}</h2>
+                            </div>
+                            <p className="px-4 py-4 text-sm italic leading-relaxed text-muted-foreground md:px-6 md:py-6 md:text-base md:leading-loose">
+                                {letter.childStory || "Povestea nu a fost încă transcrisă, dar nevoia este reală și verificată."}
+                            </p>
+                        </section>
+
+                        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                            <div className="border-b border-border bg-[var(--vph-sand)] px-4 py-2.5 md:px-5">
+                                <h2 className="text-sm font-bold text-foreground md:text-base">Ce își dorește</h2>
+                            </div>
+                            <ul className="divide-y divide-border">
+                                {wishlistItems.length > 0 ? (
+                                    wishlistItems.map((item, idx) => {
+                                        const publicPrice = publicItemPrice(item)
+                                        return (
+                                            <li
+                                                key={idx}
+                                                className="flex justify-between gap-4 px-4 py-3 text-sm md:px-5 md:py-4"
+                                            >
+                                                <span className="font-medium text-foreground">
+                                                    {item.name}
+                                                    {item.size ? ` (${item.size})` : ""}
+                                                </span>
+                                                {publicPrice != null ? (
+                                                    <span className="font-mono text-muted-foreground">
+                                                        {formatCurrency(publicPrice)}
                                                     </span>
-                                                    {publicPrice != null ? (
-                                                        <span className="font-mono text-slate-600">
-                                                            {formatCurrency(publicPrice)}
-                                                        </span>
-                                                    ) : null}
-                                                </li>
-                                            )
-                                        })
-                                    ) : (
-                                        <li className="p-4 text-slate-700">{letter.wishList}</li>
-                                    )}
-                                </ul>
-                                <div className="flex flex-col items-center justify-between gap-2 border-t bg-slate-50 p-3 md:flex-row md:gap-6 md:p-8">
-                                    <div className="flex-1">
-                                        <p className="text-sm text-slate-500">
-                                            Suma necesară este stabilită de administrator după verificare.
-                                        </p>
+                                                ) : null}
+                                            </li>
+                                        )
+                                    })
+                                ) : (
+                                    <li className="px-4 py-4 text-foreground">{letter.wishList}</li>
+                                )}
+                            </ul>
+                            <div className="flex items-center justify-between gap-3 border-t border-border bg-[var(--vph-paper)] px-4 py-3 md:px-5 md:py-4">
+                                <p className="text-xs leading-relaxed text-muted-foreground md:text-sm">
+                                    Suma necesară este stabilită de administrator după verificare.
+                                </p>
+                                <div className="shrink-0 text-right">
+                                    <div className="text-[.68rem] font-bold uppercase tracking-[.16em] text-muted-foreground">
+                                        Necesar
                                     </div>
-                                    <div className="shrink-0 rounded-xl border border-slate-100 bg-white px-4 py-3 text-right md:px-6 md:py-4">
-                                        <div className="text-xs uppercase tracking-wider text-slate-500 font-bold mb-1">
-                                            Necesar
-                                        </div>
-                                        <div className="text-2xl font-black text-slate-900">
-                                            {formatCurrency(target)}
-                                        </div>
+                                    <div className="text-lg font-black text-foreground md:text-2xl">
+                                        {formatCurrency(target)}
                                     </div>
                                 </div>
                             </div>
                         </section>
 
-                        <details className="rounded-2xl border border-slate-200 bg-[var(--pastel-mint)]/50 p-4 text-sm text-slate-800 md:p-6">
-                            <summary className="cursor-pointer font-semibold">Impact garantat și confidențialitate</summary>
-                            <p className="mt-2 leading-relaxed">
+                        <details className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-sm md:p-6">
+                            <summary className="min-h-11 cursor-pointer font-semibold">Impact garantat și confidențialitate</summary>
+                            <p className="mt-2 leading-relaxed text-muted-foreground">
                                 Noi nu facilităm contactul direct pentru a proteja copiii. Dar îți promitem transparență totală: vei vedea dovada foto/video a bucuriei create, încărcată de partenerul nostru acreditat.
                             </p>
                         </details>
                     </div>
 
-                    {/* Right Column (Action) */}
-                    <div className="lg:col-span-5 relative">
-                        <div className="sticky top-24 space-y-6">
-                            <div className="rounded-2xl border border-slate-200 bg-[var(--pastel-cream)] p-3 shadow-sm md:p-8 md:shadow-xl md:shadow-slate-200/50">
-                                <div className="flex justify-between items-end mb-4">
+                    <div className="relative lg:col-span-5">
+                        <div className="space-y-4 lg:sticky lg:top-24 lg:space-y-6">
+                            <div className="space-y-4 lg:space-y-6 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-[var(--pastel-cream)] lg:p-8 lg:shadow-xl lg:shadow-slate-200/50">
+                                <section className="hidden lg:block">
+                                <div className="mb-4 flex items-end justify-between">
                                     <div>
                                         <span className="text-3xl font-black text-slate-900 md:text-4xl">{formatCurrency(totalOccupied)}</span>
-                                        <span className="text-sm font-medium text-slate-500 block mt-1">strânși din {formatCurrency(target)}</span>
+                                        <span className="mt-1 block text-sm font-medium text-slate-500">strânși din {formatCurrency(target)}</span>
                                     </div>
                                     {percentage >= 100 ? (
-                                        <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600">
-                                            <Sparkles className="w-6 h-6" />
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                                            <Sparkles className="h-6 w-6" />
                                         </div>
                                     ) : (
                                         <div className="text-right">
-                                            <span className="text-2xl font-bold text-blue-600">{percentage}%</span>
+                                            <span className="text-2xl font-bold text-primary">{percentage}%</span>
                                         </div>
                                     )}
                                 </div>
-                                <Progress value={percentage} className="mb-4 h-2.5 bg-slate-100 md:mb-6 md:h-3" indicatorClassName={percentage >= 100 ? "bg-emerald-500" : "bg-blue-600"} />
+                                <Progress value={percentage} className="mb-4 h-2.5 bg-slate-100 md:mb-6 md:h-3" indicatorClassName={percentage >= 100 ? "bg-emerald-500" : "bg-primary"} />
+                                </section>
 
                                 {externallyFulfilled ? (
                                     <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl mb-6 text-sm text-amber-950 space-y-2">
@@ -490,7 +495,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                 )}
 
                                 {((!isDonationDisabled && !isFullyFunded) || ownsReservation || ownsShipment) && (
-                                    <div className="mb-6 pb-6 border-b border-slate-100">
+                                    <div className="lg:mb-6 lg:border-b lg:border-slate-100 lg:pb-6">
                                         <FulfillmentModule
                                             scrisoareId={letter.id}
                                             activeClaim={
@@ -574,6 +579,11 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                         ) : null}
                                                     </div>
                                                 ) : (
+                                                    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none">
+                                                        <div className="border-b border-border bg-[var(--vph-sand)] px-4 py-2.5 lg:hidden">
+                                                            <h2 className="text-sm font-bold text-foreground">Donează</h2>
+                                                        </div>
+                                                        <div className="p-4 lg:p-0">
                                                     <DonationModule
                                                         scrisoareId={letter.id}
                                                         remainingAmount={remaining}
@@ -581,13 +591,15 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                         userEmail={session?.email}
                                                         userRole={session?.role}
                                                     />
+                                                        </div>
+                                                    </section>
                                                 )}
                                             </>
                                         )}
                                     </>
                                 )}
 
-                                <p className="text-center text-xs text-slate-400 max-w-xs mx-auto mt-6">
+                                <p className="mx-auto mt-2 max-w-xs text-center text-xs text-muted-foreground lg:mt-6 lg:text-slate-400">
                                     Donațiile sunt procesate securizat prin Stripe. Poți dona și anonim.
                                 </p>
                             </div>

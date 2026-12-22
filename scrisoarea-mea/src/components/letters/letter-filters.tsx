@@ -108,19 +108,19 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                     }}
                     className="h-11"
                 />
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] items-center gap-2">
                     <Button
                         type="button"
                         variant="outline"
-                        className="min-h-11 flex-1"
+                        className="min-h-11 min-w-0 px-2"
                         onClick={() => {
                             setDraftCategory(category)
                             setDraftStatus(status)
                             setSheetOpen(true)
                         }}
                     >
-                        <SlidersHorizontal className="size-4" />
-                        Filtre{activeFiltersCount ? ` (${activeFiltersCount})` : ""}
+                        <SlidersHorizontal className="size-4 shrink-0" />
+                        <span className="truncate">Filtre{activeFiltersCount ? ` (${activeFiltersCount})` : ""}</span>
                     </Button>
                     <select
                         aria-label="Sortează"
@@ -130,13 +130,13 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                             setSort(value)
                             applyFilters({ sort: value })
                         }}
-                        className="min-h-11 w-[8.75rem] rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-800"
+                        className="min-h-11 min-w-0 w-full rounded-md border border-border bg-card px-2 text-sm text-foreground"
                     >
                         {SORTS.map((item) => (
                             <option key={item.value} value={item.value}>{item.label}</option>
                         ))}
                     </select>
-                    <Button type="button" variant="ghost" className="min-h-11 px-3" onClick={reset}>
+                    <Button type="button" variant="ghost" className="min-h-11 px-2.5" onClick={reset}>
                         Reset
                     </Button>
                 </div>
@@ -147,7 +147,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                                 key={chip.key}
                                 type="button"
                                 onClick={() => removeChip(chip.key)}
-                                className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700"
+                                className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground"
                             >
                                 {chip.label}
                                 <X className="size-3" />
@@ -156,7 +156,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                     </div>
                 )}
                 {typeof resultCount === "number" && (
-                    <p className="text-xs text-slate-500">{resultCount} {resultCount === 1 ? "scrisoare" : "scrisori"}</p>
+                    <p className="text-xs text-muted-foreground">{resultCount} {resultCount === 1 ? "scrisoare" : "scrisori"}</p>
                 )}
             </div>
 
@@ -171,7 +171,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                                 setStatus(item.value)
                                 applyFilters({ status: item.value })
                             }}
-                            className={`min-h-11 rounded-full border px-3 text-sm ${status === item.value ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700"}`}
+                            className={`min-h-11 rounded-full border px-3 text-sm ${status === item.value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"}`}
                         >
                             {item.label}
                         </button>
@@ -217,9 +217,12 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
             <Dialog.Root open={sheetOpen} onOpenChange={setSheetOpen}>
                 <Dialog.Portal>
                     <Dialog.Overlay className="fixed inset-0 z-[80] bg-slate-950/45 md:hidden" />
-                    <Dialog.Content className="fixed inset-x-0 bottom-0 z-[81] max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-white px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:hidden">
+                    <Dialog.Content className="fixed inset-x-0 bottom-0 z-[81] max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-card px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:hidden">
                         <div className="mb-3 flex items-center justify-between">
-                            <Dialog.Title className="text-lg font-bold text-slate-900">Filtre</Dialog.Title>
+                            <div>
+                                <Dialog.Title className="text-lg font-bold text-foreground">Filtre</Dialog.Title>
+                                <Dialog.Description className="sr-only">Alege categoria și statusul scrisorilor, apoi aplică filtrele.</Dialog.Description>
+                            </div>
                             <Dialog.Close asChild>
                                 <Button type="button" variant="ghost" size="icon" aria-label="Închide filtrele" className="size-11">
                                     <X className="size-5" />
@@ -227,23 +230,23 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                             </Dialog.Close>
                         </div>
                         <div className="space-y-3">
-                            <label className="block text-sm font-medium text-slate-700" htmlFor="mobile-filter-category">Categorie</label>
+                            <label className="block text-sm font-medium text-foreground" htmlFor="mobile-filter-category">Categorie</label>
                             <select
                                 id="mobile-filter-category"
                                 value={draftCategory}
                                 onChange={(event) => setDraftCategory(event.target.value)}
-                                className="min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-base text-slate-800"
+                                className="min-h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground"
                             >
                                 {CATEGORIES.map((item) => (
                                     <option key={item.value} value={item.value}>{item.label}</option>
                                 ))}
                             </select>
-                            <label className="block text-sm font-medium text-slate-700" htmlFor="mobile-filter-status">Status</label>
+                            <label className="block text-sm font-medium text-foreground" htmlFor="mobile-filter-status">Status</label>
                             <select
                                 id="mobile-filter-status"
                                 value={draftStatus}
                                 onChange={(event) => setDraftStatus(event.target.value)}
-                                className="min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-base text-slate-800"
+                                className="min-h-11 w-full rounded-md border border-border bg-card px-3 text-base text-foreground"
                             >
                                 {STATUSES.map((item) => (
                                     <option key={item.value} value={item.value}>{item.label}</option>
@@ -252,7 +255,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                         </div>
                         <Button
                             type="button"
-                            className="mt-4 min-h-11 w-full bg-blue-600 text-white hover:bg-blue-700"
+                            className="mt-4 min-h-11 w-full bg-primary text-primary-foreground hover:bg-[var(--vph-clay-hover)]"
                             onClick={() => {
                                 setCategory(draftCategory)
                                 setStatus(draftStatus)

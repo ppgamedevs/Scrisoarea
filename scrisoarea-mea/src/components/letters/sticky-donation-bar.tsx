@@ -66,13 +66,13 @@ export function StickyDonationBar({
     }
 
     return (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pt-2 shadow-[0_-8px_24px_rgba(46,36,28,0.08)] backdrop-blur-md pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
             <div className="mx-auto flex max-w-6xl items-center gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-sm font-bold text-foreground">
                         {eligible ? formatCurrency(remainingAmount) : statusLabel}
                     </p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-muted-foreground">
                         {eligible ? "mai sunt necesari" : "donațiile nu sunt disponibile"}
                     </p>
                 </div>
@@ -80,12 +80,12 @@ export function StickyDonationBar({
                     <Button
                         type="button"
                         onClick={goToForm}
-                        className="min-h-11 shrink-0 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700"
+                        className="min-h-11 shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[var(--vph-clay-hover)]"
                     >
                         {ctaLabel}
                     </Button>
                 ) : (
-                    <span className="shrink-0 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">
+                    <span className="shrink-0 rounded-full bg-secondary px-3 py-2 text-xs font-semibold text-secondary-foreground">
                         {statusLabel}
                     </span>
                 )}
