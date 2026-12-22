@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma"
+import { publicTargetAmount } from "@/lib/letter-moderation"
 
 const CONFIRMED_CLAIM_STATUSES = ["SHIPPED", "COMPLETED"] as const
 
@@ -70,6 +71,7 @@ export async function getDonorDashboardData(userId: string) {
         moderationStatus: string
         proofApproved: boolean
         letterId: string
+        letterValue: number
         totalGivenToThisChild: number
         fulfilledDirectly: boolean
         lastDonationDate: Date
@@ -91,6 +93,7 @@ export async function getDonorDashboardData(userId: string) {
                 moderationStatus: donation.scrisoare.moderationStatus,
                 proofApproved: donation.scrisoare.proofApproved,
                 letterId: donation.scrisoare.id,
+                letterValue: publicTargetAmount(donation.scrisoare),
                 totalGivenToThisChild: Number(donation.amount),
                 fulfilledDirectly: false,
                 lastDonationDate: donation.createdAt,
@@ -119,6 +122,7 @@ export async function getDonorDashboardData(userId: string) {
                 moderationStatus: claim.scrisoare.moderationStatus,
                 proofApproved: claim.scrisoare.proofApproved || claim.scrisoare.proofs.length > 0,
                 letterId: claim.scrisoare.id,
+                letterValue: publicTargetAmount(claim.scrisoare),
                 totalGivenToThisChild: 0,
                 fulfilledDirectly: true,
                 lastDonationDate: claimDate,
@@ -137,6 +141,9 @@ export async function getDonorDashboardData(userId: string) {
 
     const impactGallery = Array.from(impactByChildMap.values())
         .sort((a, b) => b.lastDonationDate.getTime() - a.lastDonationDate.getTime())
+    const donationGallery = impactGallery.filter((child) => child.totalGivenToThisChild > 0)
+    const fulfilledGallery = impactGallery.filter((child) => child.fulfilledDirectly)
+    const fulfilledWishValue = fulfilledGallery.reduce((acc, child) => acc + child.letterValue, 0)
 
     let badge = "Susținător"
     if (totalDonated > 500) badge = "Erou Local"
@@ -147,11 +154,15 @@ export async function getDonorDashboardData(userId: string) {
         user,
         stats: {
             totalDonated,
-            uniqueChildrenSupported: impactGallery.length,
+            uniqueChildrenSupported: donationGallery.length,
             badge,
-            donationCount: donations.length
+            donationCount: donations.length,
+            fulfilledWishCount: fulfilledGallery.length,
+            fulfilledWishValue,
         },
         impactGallery,
+        donationGallery,
+        fulfilledGallery,
         recentDonations: donations.slice(0, 10).map(d => ({
             id: d.id,
             amount: Number(d.amount),

@@ -27,7 +27,7 @@ export default async function DonorProfilePage({
     const [data, volunteer] = await Promise.all([getDonorDashboardData(session.id),prisma.volunteer.findUnique({where:{email:session.email.toLowerCase()},select:{status:true,userId:true}})])
     if (!data) return <div>Incarcare...</div>
 
-    const { stats, recentDonations, impactGallery } = data
+    const { stats, recentDonations, donationGallery, fulfilledGallery } = data
     const firstName = session.email.split('@')[0] // Fallback if name is missing
 
     return (
@@ -107,48 +107,30 @@ export default async function DonorProfilePage({
                     </section>
                 )}
 
-                {/* Impact Gallery */}
                 <section>
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
                         <div>
-                            <h2 className="text-xl font-bold text-neutral-900">Impactul Tău</h2>
-                            <p className="text-neutral-500 text-sm mt-1">Copiii cărora le-ai îndeplinit visul.</p>
+                            <h2 className="text-xl font-bold text-neutral-900">Donații pe site</h2>
+                            <p className="text-neutral-500 text-sm mt-1">Sumele donate cu bani pentru scrisori.</p>
                         </div>
-                        {impactGallery.length > 0 && (
-                            <Link href="/scrisori">
-                                <Button variant="outline" size="sm" className="gap-2">
-                                    Caută o nouă cauză <ArrowRight className="w-4 h-4" />
-                                </Button>
-                            </Link>
-                        )}
                     </div>
 
-                    {impactGallery.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-center md:p-12">
-                            <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
-                                <Heart className="w-8 h-8" />
-                            </div>
-                            <h3 className="text-lg font-bold text-neutral-900">Încă nu ai făcut nicio donație</h3>
-                            <p className="text-neutral-500 max-w-md mx-auto mt-2 mb-6">
-                                Sute de copii așteaptă un gest mic din partea ta. Fiecare donație contează, indiferent de sumă.
+                    {donationGallery.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-center md:p-8">
+                            <h3 className="text-lg font-bold text-neutral-900">Încă nu ai donat bani pe site</h3>
+                            <p className="text-neutral-500 max-w-md mx-auto mt-2">
+                                Donațiile financiare apar aici, separat de dorințele îndeplinite prin cadou.
                             </p>
-                            <Link href="/scrisori">
-                                <Button className="bg-blue-600 hover:bg-blue-700 px-8">Descoperă Scrisori</Button>
-                            </Link>
                         </div>
                     ) : (
                         <div className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-                            {impactGallery.map((child: { slug: string, letterId: string, imageUrl: string, childName: string, age: number, totalGivenToThisChild: number, status: string, fulfilledDirectly: boolean, proofApproved: boolean }) => {
-                                const fulfilled = child.fulfilledDirectly || child.proofApproved || child.status === "INCHIS" || child.status === "LIVRAT"
-                                return (
-                                <details key={child.slug} className="group">
+                            {donationGallery.map((child) => (
+                                <details key={`donation-${child.slug}`} className="group">
                                     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
                                         <span className="min-w-0 flex-1">
                                             <span className="block font-semibold text-neutral-900">{child.childName}</span>
                                             <span className="mt-0.5 block text-sm text-neutral-600">
-                                                {child.fulfilledDirectly
-                                                    ? "Ai îndeplinit dorința trimițând cadoul"
-                                                    : <>Ai contribuit cu <span className="font-semibold text-blue-600">{formatCurrency(child.totalGivenToThisChild)}</span></>}
+                                                Ai donat <span className="font-semibold text-blue-600">{formatCurrency(child.totalGivenToThisChild)}</span>
                                             </span>
                                         </span>
                                         <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
@@ -166,11 +148,7 @@ export default async function DonorProfilePage({
                                             </span>
                                         </div>
                                         <div className="flex flex-col items-start gap-3">
-                                            {fulfilled ? (
-                                                <span className="inline-flex items-center gap-1 rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
-                                                    <Gift className="size-3.5" /> Dorință îndeplinită
-                                                </span>
-                                            ) : child.status === "FINANTAT" ? (
+                                            {child.status === "FINANTAT" || child.status === "INCHIS" || child.status === "LIVRAT" ? (
                                                 <span className="inline-flex items-center gap-1 rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
                                                     <Gift className="size-3.5" /> Complet Finanțat
                                                 </span>
@@ -182,6 +160,107 @@ export default async function DonorProfilePage({
                                             <Link href={`/scrisori/${child.slug}`} className="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
                                                 Vezi scrisoarea
                                             </Link>
+                                        </div>
+                                    </div>
+                                </details>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
+                        <Card className="shadow-lg border-none">
+                            <CardContent className="flex items-center justify-between p-4 md:p-6">
+                                <div>
+                                    <p className="text-sm text-neutral-500 font-medium">Total donat pe site</p>
+                                    <h3 className="text-2xl font-bold mt-1 text-neutral-900">{formatCurrency(stats.totalDonated)}</h3>
+                                </div>
+                                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <Receipt className="w-6 h-6" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="shadow-lg border-none">
+                            <CardContent className="flex items-center justify-between p-4 md:p-6">
+                                <div>
+                                    <p className="text-sm text-neutral-500 font-medium">Copii susținuți prin donație</p>
+                                    <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.uniqueChildrenSupported}</h3>
+                                </div>
+                                <div className="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                                    <Heart className="w-6 h-6" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="shadow-lg border-none">
+                            <CardContent className="flex items-center justify-between p-4 md:p-6">
+                                <div>
+                                    <p className="text-sm text-neutral-500 font-medium">Donații financiare</p>
+                                    <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.donationCount}</h3>
+                                </div>
+                                <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                    <Calendar className="w-6 h-6" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </section>
+
+                <section>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
+                        <div>
+                            <h2 className="text-xl font-bold text-neutral-900">Dorințe îndeplinite</h2>
+                            <p className="text-neutral-500 text-sm mt-1">Scrisori pentru care ai trimis cadoul.</p>
+                        </div>
+                        {fulfilledGallery.length > 0 && (
+                            <Link href="/scrisori">
+                                <Button variant="outline" size="sm" className="gap-2">
+                                    Caută o nouă cauză <ArrowRight className="w-4 h-4" />
+                                </Button>
+                            </Link>
+                        )}
+                    </div>
+
+                    {fulfilledGallery.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-center md:p-8">
+                            <h3 className="text-lg font-bold text-neutral-900">Încă nu ai îndeplinit nicio dorință</h3>
+                            <p className="text-neutral-500 max-w-md mx-auto mt-2 mb-6">
+                                Când trimiți cadoul unei scrisori, îndeplinirea apare aici, separat de donațiile cu bani.
+                            </p>
+                            <Link href="/scrisori">
+                                <Button className="bg-blue-600 hover:bg-blue-700 px-8">Descoperă Scrisori</Button>
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+                            {fulfilledGallery.map((child) => (
+                                <details key={`wish-${child.slug}`} className="group">
+                                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block font-semibold text-neutral-900">{child.childName}</span>
+                                            <span className="mt-0.5 block text-sm text-neutral-600">
+                                                Ai îndeplinit dorința · valoarea scrisorii <span className="font-semibold text-blue-600">{formatCurrency(child.letterValue)}</span>
+                                            </span>
+                                        </span>
+                                        <ChevronDown className="size-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                                    </summary>
+                                    <div className="grid gap-4 border-t border-neutral-100 px-4 py-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                                        <div className="relative aspect-video overflow-hidden rounded-lg bg-neutral-100 sm:aspect-[4/3]">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={child.imageUrl}
+                                                alt={child.childName}
+                                                className="h-full w-full object-cover"
+                                            />
+                                            <span className="absolute top-2 right-2 rounded bg-white/90 px-2 py-1 text-xs font-bold shadow-sm backdrop-blur">
+                                                {child.age} ani
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-col items-start gap-3">
+                                            <span className="inline-flex items-center gap-1 rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
+                                                <Gift className="size-3.5" /> Dorință îndeplinită
+                                            </span>
+                                            <Link href={`/scrisori/${child.slug}`} className="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                                                Vezi scrisoarea
+                                            </Link>
                                             {child.proofApproved ? (
                                                 <Link href={`/impact/${child.letterId}`} className="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline">
                                                     Vezi dovada
@@ -190,50 +269,35 @@ export default async function DonorProfilePage({
                                         </div>
                                     </div>
                                 </details>
-                                )
-                            })}
+                            ))}
                         </div>
                     )}
+
+                    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6">
+                        <Card className="shadow-lg border-none">
+                            <CardContent className="flex items-center justify-between p-4 md:p-6">
+                                <div>
+                                    <p className="text-sm text-neutral-500 font-medium">Dorințe îndeplinite</p>
+                                    <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.fulfilledWishCount}</h3>
+                                </div>
+                                <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-700">
+                                    <Gift className="w-6 h-6" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card className="shadow-lg border-none">
+                            <CardContent className="flex items-center justify-between p-4 md:p-6">
+                                <div>
+                                    <p className="text-sm text-neutral-500 font-medium">Valoare dorințe îndeplinite</p>
+                                    <h3 className="text-2xl font-bold mt-1 text-neutral-900">{formatCurrency(stats.fulfilledWishValue)}</h3>
+                                </div>
+                                <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center text-teal-700">
+                                    <Trophy className="w-6 h-6" />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </section>
-
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
-                    <Card className="shadow-lg border-none">
-                        <CardContent className="flex items-center justify-between p-4 md:p-6">
-                            <div>
-                                <p className="text-sm text-neutral-500 font-medium">Total Donat</p>
-                                <h3 className="text-2xl font-bold mt-1 text-neutral-900">{formatCurrency(stats.totalDonated)}</h3>
-                            </div>
-                            <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                                <Receipt className="w-6 h-6" />
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="shadow-lg border-none">
-                        <CardContent className="flex items-center justify-between p-4 md:p-6">
-                            <div>
-                                <p className="text-sm text-neutral-500 font-medium">Copii Susținuți</p>
-                                <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.uniqueChildrenSupported}</h3>
-                            </div>
-                            <div className="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
-                                <Heart className="w-6 h-6" />
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="shadow-lg border-none">
-                        <CardContent className="flex items-center justify-between p-4 md:p-6">
-                            <div>
-                                <p className="text-sm text-neutral-500 font-medium">Donații Totale</p>
-                                <h3 className="text-2xl font-bold mt-1 text-neutral-900">{stats.donationCount}</h3>
-                            </div>
-                            <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-                                <Calendar className="w-6 h-6" />
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
             </div>
         </main>
     )
