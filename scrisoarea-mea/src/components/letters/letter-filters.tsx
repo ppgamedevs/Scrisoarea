@@ -25,7 +25,7 @@ const STATUSES = [
     { value: "NOU", label: "Nou" },
     { value: "ACTIV", label: "Active" },
     { value: "FINANTAT", label: "Complete" },
-    { value: "INCHIS", label: "Livrate" },
+    { value: "INCHIS", label: "Închise" },
 ]
 
 const SORTS = [
@@ -163,7 +163,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
             <div className="hidden md:block overflow-hidden rounded-xl border border-slate-100 bg-[var(--pastel-cream)] shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 border-b bg-[var(--pastel-sage)]/30 p-4">
                     <span className="mr-2 text-xs font-bold uppercase text-slate-500">Filtre Rapide:</span>
-                    {STATUSES.filter((item) => item.value !== "all" && item.value !== "INCHIS").map((item) => (
+                    {STATUSES.filter((item) => item.value !== "all").map((item) => (
                         <button
                             key={item.value}
                             type="button"
@@ -208,7 +208,7 @@ export function LetterFilters({ resultCount }: { resultCount?: number }) {
                             <SelectItem value="NOU">Nou</SelectItem>
                             <SelectItem value="ACTIV">Activ (Parțial)</SelectItem>
                             <SelectItem value="FINANTAT">Finanțat (În așteptare livrare)</SelectItem>
-                            <SelectItem value="INCHIS">Închis (Livrat)</SelectItem>
+                            <SelectItem value="INCHIS">Închise</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>

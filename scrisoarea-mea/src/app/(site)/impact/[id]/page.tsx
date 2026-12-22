@@ -34,9 +34,18 @@ export default async function ImpactDetailPage({ params }: { params: Promise<{ i
                 <header className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 sm:p-9">
                     <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">{category}</p>
                     <h1 className="break-words text-3xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-                        {impactWish(entry.items, entry.wishList, category)}
+                        Dorința lui {entry.childFirstName}, {entry.childAge} ani
                     </h1>
+                    <p className="text-base leading-7 text-slate-600">
+                        {impactWish(entry.items, entry.wishList, category)}
+                    </p>
                     <ImpactCredit {...entry} />
+                    <Link
+                        href={`/scrisori/${entry.slug || entry.id}`}
+                        className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-900 underline-offset-4 hover:underline"
+                    >
+                        Vezi scrisoarea lui {entry.childFirstName}
+                    </Link>
                 </header>
                 <section aria-label="Dovezi de livrare" className="mt-6 grid gap-5">
                     {entry.proofs.map(proof => <ImpactProof key={proof.id} proof={proof} detailed />)}

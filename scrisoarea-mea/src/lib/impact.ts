@@ -18,6 +18,11 @@ export const publicImpactWhere = {
 
 const select = {
     id: true,
+    slug: true,
+    childFirstName: true,
+    childAge: true,
+    originalImgUrl: true,
+    mediaType: true,
     items: true,
     wishList: true,
     category: true,
@@ -77,6 +82,11 @@ export async function getImpactEntries(id?: string) {
         const credit = byId.get(letter.id)
         return [{
             id: letter.id,
+            slug: letter.slug,
+            childFirstName: letter.childFirstName,
+            childAge: letter.childAge,
+            originalImgUrl: letter.originalImgUrl,
+            mediaType: letter.mediaType,
             items: letter.items,
             wishList: letter.wishList,
             category: letter.category,

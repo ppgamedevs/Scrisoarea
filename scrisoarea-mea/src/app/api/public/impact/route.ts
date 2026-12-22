@@ -8,6 +8,8 @@ export async function GET() {
     const entries = await getImpactEntries()
     const data = entries.slice(0, 20).map(entry => ({
         wish: impactWish(entry.items, entry.wishList, entry.category),
+        child_first_name: entry.childFirstName,
+        letter_url: `/scrisori/${entry.slug || entry.id}`,
         category: entry.category,
         attribution: impactCredit(entry.publicName, entry.namedConsent, entry.community),
         delivered_at: entry.deliveredAt?.toISOString() ?? null,

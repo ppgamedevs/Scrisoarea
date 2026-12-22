@@ -5,7 +5,7 @@ import { LetterFilters } from "@/components/letters/letter-filters"
 import { ScrisoareCard } from "@/components/ui/scrisoare-card"
 import { JsonLd } from "@/components/seo/json-ld"
 import { Prisma } from "@prisma/client"
-import { LetterModeration, publicWishlistWhere } from "@/lib/letter-moderation"
+import { LetterModeration, publicClosedLettersWhere, publicWishlistWhere } from "@/lib/letter-moderation"
 import { newLettersWhere } from "@/lib/new-letter"
 import { LETTER_CATEGORIES } from "@/lib/seo/categories"
 import { generateBreadcrumbSchema, generateCollectionPageSchema, generateItemListSchema } from "@/lib/seo/jsonld"
@@ -45,33 +45,49 @@ export default async function ScrisoriPage({
     const status = requestedStatus === "all" ? undefined : requestedStatus || "ACTIV"
     const sort = typeof params.sort === "string" ? params.sort : "newest"
 
-    const where: Prisma.ScrisoareWhereInput = {
-        ...publicWishlistWhere,
-    }
-
-    if (status === "NOU") {
-        // Nou is a 14-day tag, not the stored status. Complete and closed letters are excluded.
-        const fresh = newLettersWhere()
-        where.createdAt = fresh.createdAt
-        where.status = fresh.status
-        where.moderationStatus = LetterModeration.APPROVED
-        where.externallyFulfilledAt = null
-    } else if (status) {
-        where.status = status
-        where.moderationStatus = LetterModeration.APPROVED
-    }
-
-    if (category) where.category = category
-
-    if (q) {
-        where.AND = {
+    const searchWhere: Prisma.ScrisoareWhereInput | undefined = q
+        ? {
             OR: [
                 { childFirstName: { contains: q } },
                 { wishList: { contains: q } },
                 { items: { contains: q } },
             ],
         }
+        : undefined
+
+    let where: Prisma.ScrisoareWhereInput = {
+        ...publicWishlistWhere,
     }
+
+    if (status === "INCHIS") {
+        where = { ...publicClosedLettersWhere }
+    } else if (!status) {
+        where = {
+            institution: { disabledAt: null },
+            OR: [publicWishlistWhere, publicClosedLettersWhere],
+        }
+    } else if (status === "NOU") {
+        // Nou is a 14-day tag, not the stored status. Complete and closed letters are excluded.
+        const fresh = newLettersWhere()
+        where.createdAt = fresh.createdAt
+        where.status = fresh.status
+        where.moderationStatus = LetterModeration.APPROVED
+        where.externallyFulfilledAt = null
+    } else if (q && !requestedStatus) {
+        where = {
+            institution: { disabledAt: null },
+            OR: [
+                { ...publicWishlistWhere, status: "ACTIV", moderationStatus: LetterModeration.APPROVED },
+                publicClosedLettersWhere,
+            ],
+        }
+    } else if (status) {
+        where.status = status
+        where.moderationStatus = LetterModeration.APPROVED
+    }
+
+    if (category) where.category = category
+    if (searchWhere) where.AND = searchWhere
 
     const letters = await prisma.scrisoare.findMany({
         where,

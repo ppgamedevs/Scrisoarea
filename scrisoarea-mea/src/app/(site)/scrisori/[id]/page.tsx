@@ -38,6 +38,8 @@ import { Button } from "@/components/ui/button"
 import { isNewLetter } from "@/lib/new-letter"
 import { StickyDonationBar } from "@/components/letters/sticky-donation-bar"
 import { LetterBackLink } from "@/components/letters/letter-back-link"
+import { ImpactProof } from "@/components/impact/impact-proof"
+import { publicProofUrl } from "@/lib/impact-display"
 
 export const revalidate = 3600
 
@@ -201,11 +203,19 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
         activeClaim.expiresAt > new Date() &&
         activeClaim.donorEmail?.toLowerCase() === session.email.trim().toLowerCase()
     )
+    const letterClosed =
+        letter.proofApproved ||
+        letter.status === "INCHIS" ||
+        moderation === LetterModeration.FULFILLED
     const inDelivery = Boolean(
+        !letterClosed &&
         activeClaim &&
         (activeClaim.status === "SHIPPED" || activeClaim.status === "COMPLETED") &&
         activeClaim.awbNumber?.trim() &&
         activeClaim.awbProvider?.trim()
+    )
+    const approvedProofs = letter.proofs.filter(
+        (proof) => proof.moderationStatus === "APPROVED" && publicProofUrl(proof.url)
     )
     const ownsShipment = Boolean(
         inDelivery &&
@@ -268,7 +278,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                         )}
                         {!externallyFulfilled && letter.status === 'FINANTAT' && <Badge className="bg-emerald-100 text-emerald-800 border-none flex gap-1 items-center"><Sparkles className="w-3 h-3" /> Finanțat</Badge>}
                         {!externallyFulfilled && letter.status === 'INCHIS' && <Badge className="bg-emerald-100 text-emerald-800 border-none">Livrat cu succes</Badge>}
-                        {activeClaim?.status === "PENDING" && activeClaim.expiresAt > new Date() ? (
+                        {!letterClosed && activeClaim?.status === "PENDING" && activeClaim.expiresAt > new Date() ? (
                             <ReservedHoursTag expiresAt={activeClaim.expiresAt.toISOString()} />
                         ) : inDelivery ? (
                             <InDeliveryTag />
@@ -400,6 +410,25 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                 </div>
                             </div>
                         </section>
+
+                        {approvedProofs.length > 0 ? (
+                            <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                                <div className="border-b border-border bg-[var(--vph-sand)] px-4 py-2.5 md:px-5">
+                                    <h2 className="text-sm font-bold text-foreground md:text-base">Dovada livrării</h2>
+                                </div>
+                                <div className="space-y-4 p-4 md:p-5">
+                                    {approvedProofs.map((proof) => (
+                                        <ImpactProof key={proof.id} proof={proof} detailed />
+                                    ))}
+                                    <Link
+                                        href={`/impact/${letter.id}`}
+                                        className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-800 underline-offset-4 hover:underline"
+                                    >
+                                        Vezi dovada pe pagina de impact
+                                    </Link>
+                                </div>
+                            </section>
+                        ) : null}
 
                         <details className="rounded-2xl border border-border bg-card p-4 text-sm text-foreground shadow-sm md:p-6">
                             <summary className="min-h-11 cursor-pointer font-semibold">Impact garantat și confidențialitate</summary>
@@ -552,7 +581,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                     </div>
                                 ) : (
                                     <>
-                                        {activeClaim ? (
+                                        {activeClaim && !letterClosed ? (
                                             ownsReservation ? null : (
                                             <div className="text-center text-sm text-amber-700 bg-amber-50 p-4 rounded-xl border border-amber-100">
                                                 <p className="font-medium">O familie minunată pregătește acest pachet.</p>

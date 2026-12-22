@@ -73,6 +73,14 @@ export const publicWishlistWhere: Prisma.ScrisoareWhereInput = {
     ],
 }
 
+/** Closed letters stay public after delivery proof is approved. */
+export const publicClosedLettersWhere: Prisma.ScrisoareWhereInput = {
+    institution: { disabledAt: null },
+    proofApproved: true,
+    moderationStatus: LetterModeration.FULFILLED,
+    status: { in: ["INCHIS", "LIVRAT"] },
+}
+
 /** Public detail: approved (still fundraising / funded) or fulfilled impact pages use separate queries. */
 export const publicDetailWhere: Prisma.ScrisoareWhereInput = {
     institution: { disabledAt: null },

@@ -18,16 +18,20 @@ async function syncLetterAfterReview(scrisoareId: string) {
     const approved = proofs.some((proof) => proof.moderationStatus === "APPROVED")
     if (pending || !approved) return
 
-    await prisma.scrisoare.update({
+    const letter = await prisma.scrisoare.update({
         where: { id: scrisoareId },
         data: {
             proofApproved: true,
             status: "INCHIS",
             moderationStatus: "fulfilled",
         },
+        select: { slug: true },
     })
     revalidatePath("/impact")
     revalidatePath(`/impact/${scrisoareId}`)
+    revalidatePath("/scrisori")
+    revalidatePath(`/scrisori/${scrisoareId}`)
+    if (letter.slug) revalidatePath(`/scrisori/${letter.slug}`)
 }
 
 function storedProofUrl(value: string) {
@@ -127,6 +131,8 @@ export async function approveProof(proofId: string) {
 
     revalidatePath("/admin/proofs")
     revalidatePath(`/partner/scrisori/${proof.scrisoareId}/proof`)
+    revalidatePath("/impact")
+    revalidatePath(`/impact/${proof.scrisoareId}`)
 }
 
 export async function rejectProof(proofId: string, reason: string) {

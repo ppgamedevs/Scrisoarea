@@ -47,19 +47,29 @@ export default async function ImpactPage() {
                             const category = categoryLabel(entry.category)
                             const wish = impactWish(entry.items, entry.wishList, category)
                             const cover = entry.proofs.find(proof => !isVideoProof(proof.type, proof.url)) || entry.proofs[0]
+                            const letterHref = `/scrisori/${entry.slug || entry.id}`
                             return (
                                 <article key={entry.id} className="flex min-w-0 flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                                     <div className="space-y-2 break-words">
                                         <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">{category}</p>
-                                        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-slate-950">{wish}</h2>
+                                        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-slate-950">
+                                            Dorința lui {entry.childFirstName}, {entry.childAge} ani
+                                        </h2>
+                                        <p className="text-sm leading-6 text-slate-600">{wish}</p>
                                     </div>
                                     <ImpactCredit {...entry} />
                                     <div className="mt-auto">
                                         <ImpactProof proof={cover} />
-                                        <Link href={`/impact/${entry.id}`} aria-label={`Vezi dovada: ${wish}`}
-                                            className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-teal-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700">
-                                            Vezi dovada <ArrowUpRight size={16} aria-hidden="true" />
-                                        </Link>
+                                        <div className="mt-4 flex flex-col gap-2">
+                                            <Link href={letterHref} aria-label={`Vezi scrisoarea lui ${entry.childFirstName}`}
+                                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-teal-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700">
+                                                Vezi scrisoarea lui {entry.childFirstName} <ArrowUpRight size={16} aria-hidden="true" />
+                                            </Link>
+                                            <Link href={`/impact/${entry.id}`} aria-label={`Vezi dovada: ${wish}`}
+                                                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-teal-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700">
+                                                Vezi dovada <ArrowUpRight size={16} aria-hidden="true" />
+                                            </Link>
+                                        </div>
                                     </div>
                                 </article>
                             )
