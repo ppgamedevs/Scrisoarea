@@ -72,30 +72,50 @@ export async function createFulfillmentClaim(scrisoareId: string) {
 
 // 2. Upload AWB (Confirm shipping)
 export async function submitAwb(claimId: string, awbNumber: string, awbProvider: string) {
-    const awb = awbNumber.trim()
-    const provider = awbProvider.trim()
-    if (!awb || !provider) throw new Error("Completează curierul și numărul AWB.")
+    try {
+        const awb = awbNumber.trim()
+        const provider = awbProvider.trim()
+        if (!awb || !provider) return { error: "Completează curierul și numărul AWB." }
 
-    const session = await getSession()
-    if (!session) throw new Error("Trebuie să fii autentificat.")
+        const session = await getSession()
+        if (!session?.email) return { error: "Trebuie să fii autentificat." }
 
-    const claim = await prisma.fulfillmentClaim.findUnique({ where: { id: claimId } })
-    if (!claim || claim.donorEmail?.toLowerCase() !== session.email.trim().toLowerCase()) {
-        throw new Error("Această rezervare nu îți aparține.")
+        const claim = await prisma.fulfillmentClaim.findUnique({
+            where: { id: claimId },
+            include: { scrisoare: { select: { id: true, slug: true } } },
+        })
+        const sessionEmail = session.email.trim().toLowerCase()
+        const claimEmail = claim?.donorEmail?.trim().toLowerCase()
+        if (!claim || !claimEmail || claimEmail !== sessionEmail) {
+            return { error: "Această rezervare nu îți aparține." }
+        }
+        if (claim.status !== "PENDING") {
+            return { error: "Această rezervare nu mai poate fi confirmată." }
+        }
+        if (claim.expiresAt <= new Date()) {
+            return { error: "Rezervarea a expirat. Reîncarcă pagina." }
+        }
+
+        await prisma.fulfillmentClaim.update({
+            where: { id: claimId },
+            data: {
+                awbNumber: awb,
+                awbProvider: provider,
+                status: "SHIPPED",
+                // NGO logistics starts after inbound ship; do not touch outbound fields
+                logisticsStatus: "AWAITING_GIFT",
+                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            },
+        })
+
+        const letterPath = `/scrisori/${claim.scrisoare.slug || claim.scrisoare.id}`
+        revalidatePath(letterPath)
+        revalidatePath(`/scrisori/${claim.scrisoare.id}`)
+        revalidatePath("/scrisori")
+        revalidatePath("/admin/scrisori")
+        return { success: true as const }
+    } catch (error) {
+        console.error("submitAwb failed", error)
+        return { error: "AWB-ul nu a putut fi confirmat. Încearcă din nou." }
     }
-
-    await prisma.fulfillmentClaim.update({
-        where: { id: claimId },
-        data: {
-            awbNumber: awb,
-            awbProvider: provider,
-            status: "SHIPPED",
-            // NGO logistics starts after inbound ship; do not touch outbound fields
-            logisticsStatus: "AWAITING_GIFT",
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        },
-    })
-
-    revalidatePath("/scrisori")
-    revalidatePath("/admin/scrisori?tab=direct")
 }

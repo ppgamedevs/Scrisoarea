@@ -70,6 +70,7 @@ export default function FulfillmentModule({
 
     const [awb, setAwb] = useState('')
     const [provider, setProvider] = useState('')
+    const [awbError, setAwbError] = useState('')
     const [claimId, setClaimId] = useState<string | null>(ownsReservation ? activeClaim?.id || null : null)
     const [expiresAt, setExpiresAt] = useState<string | null>(ownsReservation ? activeClaim?.expiresAt || null : null)
 
@@ -92,11 +93,17 @@ export default function FulfillmentModule({
     const handleSubmitAwb = async () => {
         if (!claimId) return
         setLoading(true)
+        setAwbError('')
         try {
-            await submitAwb(claimId, awb, provider)
+            const result = await submitAwb(claimId, awb, provider)
+            if (result?.error) {
+                setAwbError(result.error)
+                return
+            }
             setView('CONFIRMATION')
-        } catch (e: unknown) {
-            alert(e instanceof Error ? "Eroare: " + e.message : "AWB-ul nu a putut fi trimis.")
+            router.refresh()
+        } catch {
+            setAwbError("AWB-ul nu a putut fi confirmat. Încearcă din nou.")
         } finally {
             setLoading(false)
         }
@@ -257,6 +264,7 @@ export default function FulfillmentModule({
                        Prompt said: "AWB form submits awbNumber or file". I'll use text for speed and reliability in Action.
                    */}
 
+                    {awbError ? <p className="text-sm text-red-600">{awbError}</p> : null}
                     <Button onClick={handleSubmitAwb} className="w-full" disabled={!awb || !provider || loading}>
                         {loading ? 'Confirmare...' : 'Confirmă expedierea'}
                     </Button>
