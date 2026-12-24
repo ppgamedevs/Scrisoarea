@@ -1,3 +1,4 @@
+import { CASE_INTAKE_DESCRIPTION, CASE_VERIFICATION_DESCRIPTION, CASE_DELIVERY_PROOF_DESCRIPTION } from "../public-case-verification"
 import { FAQ_ITEMS } from "@/lib/constants"
 import { categoryLabel } from "./categories"
 import {
@@ -128,14 +129,14 @@ export function generateHowToSchema() {
             {
                 "@type": "HowToStep",
                 position: 1,
-                name: "Instituția încarcă scrisoarea",
-                text: "Un ONG, o școală sau un centru de zi verificat încarcă scrisoarea și lista de obiecte.",
+                name: "Primim scrisoarea",
+                text: CASE_INTAKE_DESCRIPTION,
             },
             {
                 "@type": "HowToStep",
                 position: 2,
                 name: "Echipa verifică cazul",
-                text: "Nu publicăm scrisori până nu validăm juridic partenerul și autenticitatea nevoii.",
+                text: CASE_VERIFICATION_DESCRIPTION,
             },
             {
                 "@type": "HowToStep",
@@ -147,7 +148,7 @@ export function generateHowToSchema() {
                 "@type": "HowToStep",
                 position: 4,
                 name: "Primești dovada",
-                text: "Partenerul încarcă foto sau video de la predare. Dovada este moderată înainte de publicare.",
+                text: CASE_DELIVERY_PROOF_DESCRIPTION,
             },
         ],
     }

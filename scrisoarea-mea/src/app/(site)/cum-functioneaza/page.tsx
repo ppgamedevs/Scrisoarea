@@ -1,11 +1,12 @@
 import { JsonLd } from "@/components/seo/json-ld"
 import { generateHowToSchema } from "@/lib/seo/jsonld"
 import { pageMetadata } from "@/lib/seo/metadata"
+import { CASE_INTAKE_DESCRIPTION, CASE_VERIFICATION_DESCRIPTION, CASE_DELIVERY_PROOF_DESCRIPTION } from "@/lib/public-case-verification"
 
 export const metadata = pageMetadata({
     title: "Cum funcționează donațiile verificate",
     description:
-        "Cinci pași: instituția încarcă scrisoarea, o verificăm, donezi, apoi vezi dovada predării. Fără comision din cadou. visuripehartie.ro",
+        "Cinci pași: primim scrisoarea de la instituție sau familie, verificăm cazul, donezi, apoi vezi dovada predării. Fără comision din cadou. visuripehartie.ro",
     path: "/cum-functioneaza",
     keywords: ["cum donez", "transparență ONG", "dovadă livrare"],
 })
@@ -26,16 +27,16 @@ export default function CumFunctioneazaPage() {
                     <div className="flex items-start gap-3 md:gap-6">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-600 md:h-12 md:w-12 md:text-xl">1</div>
                         <div className="space-y-1 md:space-y-2">
-                            <h3 className="text-base font-bold md:text-xl">Instituția încarcă scrisoarea</h3>
-                            <p className="text-sm text-neutral-600 md:text-base">Partenerii noștri (asociații, centre de zi, școli speciale) identifică nevoile copiilor și încarcă scrisorile în platformă, împreună cu lista de obiecte necesare.</p>
+                            <h3 className="text-base font-bold md:text-xl">Primim scrisoarea</h3>
+                            <p className="text-sm text-neutral-600 md:text-base">{CASE_INTAKE_DESCRIPTION}</p>
                         </div>
                     </div>
 
                     <div className="flex items-start gap-3 md:gap-6">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-600 md:h-12 md:w-12 md:text-xl">2</div>
                         <div className="space-y-1 md:space-y-2">
-                            <h3 className="text-base font-bold md:text-xl">Verificăm partenerul</h3>
-                            <p className="text-sm text-neutral-600 md:text-base">Nu acceptăm publicarea scrisorilor până nu validăm juridic instituția parteneră și nu verificăm autenticitatea cazurilor printr-un proces de moderare intern.</p>
+                            <h3 className="text-base font-bold md:text-xl">Verificăm cazul</h3>
+                            <p className="text-sm text-neutral-600 md:text-base">{CASE_VERIFICATION_DESCRIPTION}</p>
                         </div>
                     </div>
 
@@ -50,8 +51,8 @@ export default function CumFunctioneazaPage() {
                     <div className="flex items-start gap-3 md:gap-6">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-600 md:h-12 md:w-12 md:text-xl">4</div>
                         <div className="space-y-1 md:space-y-2">
-                            <h3 className="text-base font-bold md:text-xl">Instituția confirmă livrarea</h3>
-                            <p className="text-sm text-neutral-600 md:text-base">Odată bunurile recepționate, instituția parteneră are obligația de a filma sau fotografia momentul predării cadoului.</p>
+                            <h3 className="text-base font-bold md:text-xl">Confirmăm livrarea</h3>
+                            <p className="text-sm text-neutral-600 md:text-base">{CASE_DELIVERY_PROOF_DESCRIPTION}</p>
                         </div>
                     </div>
 

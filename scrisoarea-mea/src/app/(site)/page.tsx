@@ -15,6 +15,7 @@ import { pageMetadata } from "@/lib/seo/metadata"
 import { LetterModeration, publicWishlistWhere } from "@/lib/letter-moderation"
 import { pendingReservationInclude } from "@/lib/letters"
 import { getLiveRaised } from "@/lib/live-donations"
+import { CASE_DELIVERY_PROOF_DESCRIPTION, CASE_VERIFICATION_ANSWER } from "@/lib/public-case-verification"
 
 export const metadata = pageMetadata({
     title: "Donează pentru copii din România — scrisori verificate",
@@ -49,7 +50,8 @@ async function getFeaturedLetters() {
 }
 
 const HOME_FAQ = [
-    { q: "Ajunge cadoul la copil?", a: "Instituția parteneră confirmă livrarea cu o fotografie sau un video care protejează identitatea copilului. După verificare, dovada apare în pagina Impact." },
+    { q: "Ajunge cadoul la copil?", a: CASE_DELIVERY_PROOF_DESCRIPTION },
+    { q: "Cum sunt verificate cazurile?", a: CASE_VERIFICATION_ANSWER },
     { q: "Sunt datele copiilor în siguranță?", a: "Publicăm doar informațiile necesare despre dorință. Nu publicăm numele complet sau adresa copilului." },
     { q: "Pot cumpăra eu cadoul?", a: "Da, atunci când scrisoarea are opțiunea de rezervare. După ce o rezervi, primești instrucțiunile de livrare, fără a intra în contact direct cu copilul." },
     { q: "Ce este un Matching?", a: "În anumite campanii, un sponsor poate dubla contribuția ta, în limita bugetului anunțat. De exemplu, la 50 de lei donați, sponsorul poate adăuga încă 50 de lei." },
@@ -126,6 +128,15 @@ export default function HomePage() {
                 <Suspense fallback={<p role="status" className="rounded-2xl border border-border bg-card p-5 text-muted-foreground">Se încarcă scrisorile verificate…</p>}>
                     <HomeFeaturedLetters work={letters} />
                 </Suspense>
+                <aside aria-labelledby="home-partner-invitation" className="mt-5 flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+                    <div className="min-w-0">
+                        <h3 id="home-partner-invitation" className="text-base font-semibold text-foreground sm:text-lg">Reprezinți o casă de copii sau o organizație?</h3>
+                        <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">Ajută-ne să aducem în atenția donatorilor dorințele copiilor pe care îi sprijini. Îți oferim suport pentru publicarea scrisorilor.</p>
+                    </div>
+                    <Link href="/partner/register" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:shrink-0">
+                        Înregistrează instituția <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                    </Link>
+                </aside>
             </section>
             <div className="order-4">
             <Suspense fallback={null}><HomeMonthlySupport /></Suspense>
