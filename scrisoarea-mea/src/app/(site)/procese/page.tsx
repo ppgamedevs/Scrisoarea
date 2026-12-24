@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo/metadata"
+import { CASE_INTAKE_DESCRIPTION, CASE_VERIFICATION_DESCRIPTION } from "@/lib/public-case-verification"
 
 export const metadata = pageMetadata({
     title: "Procese: de la scrisoare la livrare",
@@ -15,7 +16,7 @@ export default function ProcesePage() {
                 <h1 className="text-3xl font-bold mb-8">Procese Operaționale</h1>
 
                 <section className="mb-8">
-                    <h2 className="text-xl font-bold mb-4">1. Înregistrare Partener (Onboarding)</h2>
+                    <h2 className="text-xl font-bold mb-4">1. Înregistrarea instituției partenere</h2>
                     <ul className="list-disc pl-5">
                         <li>Instituția aplică prin formularul dedicat.</li>
                         <li>Echipa Visuri pe hartie verifică CUI-ul și statutul juridic în ANAF.</li>
@@ -27,7 +28,8 @@ export default function ProcesePage() {
                 <section className="mb-8">
                     <h2 className="text-xl font-bold mb-4">2. Moderarea Scrisorii</h2>
                     <ul className="list-disc pl-5">
-                        <li>Asistentul social încarcă povestea și necesarul.</li>
+                        <li>{CASE_INTAKE_DESCRIPTION}</li>
+                        <li>{CASE_VERIFICATION_DESCRIPTION}</li>
                         <li>Status inițial: <code>PENDING_MODERATION</code>.</li>
                         <li>Moderator Visuri pe hartie verifică textul și costurile estimate.</li>
                         <li>Dacă e aprobată, scrisoarea devine <code>ACTIV</code> și apare pe site.</li>
@@ -46,9 +48,9 @@ export default function ProcesePage() {
                 <section className="mb-8">
                     <h2 className="text-xl font-bold mb-4">4. Livrare și Confirmare</h2>
                     <ul className="list-disc pl-5">
-                        <li>Partenerul primește produsele.</li>
+                        <li>Produsele ajung prin instituția parteneră sau prin echipa Visuri pe hârtie, în funcție de caz.</li>
                         <li>Produsele sunt predate copilului.</li>
-                        <li>Partenerul face o poză cu predarea (fără față dacă necesar).</li>
+                        <li>Confirmăm predarea printr-o dovadă foto sau video care protejează identitatea copilului.</li>
                         <li>Poza se încarcă în platformă (Status: <code>INCHIS</code>).</li>
                     </ul>
                 </section>

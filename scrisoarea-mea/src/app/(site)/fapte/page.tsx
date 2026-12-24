@@ -4,6 +4,7 @@ import { formatCurrency } from "@/lib/utils"
 
 import { pageMetadata } from "@/lib/seo/metadata"
 import { getLiveRaised } from "@/lib/live-donations"
+import { CASE_VERIFICATION_ANSWER } from "@/lib/public-case-verification"
 
 export const dynamic = "force-dynamic"
 
@@ -87,7 +88,7 @@ export default async function FactsPage() {
                     <dl className="space-y-4">
                         <div>
                             <dt className="font-bold text-slate-900">Scrisoare</dt>
-                            <dd className="text-slate-600">O cerere de ajutor verificată, reprezentând dorința unui singur copil, validată de o instituție parteneră.</dd>
+                            <dd className="text-slate-600">O cerere de ajutor reprezentând dorința unui singur copil, transmisă de o instituție parteneră sau direct de o familie și verificată înainte de publicare.</dd>
                         </div>
                         <div>
                             <dt className="font-bold text-slate-900">Dovadă (Proof)</dt>
@@ -111,7 +112,7 @@ export default async function FactsPage() {
                     <div className="space-y-6">
                         <div>
                             <h3 className="font-bold text-base">Întrebare: Cum sunt verificați copiii?</h3>
-                            <p className="text-sm">Răspuns: Copiii fac parte din evidența instituțiilor partenere (DGASPC, ONG-uri acreditate, Școli din medii defavorizate). Nu acceptăm cazuri individuale neafiliate.</p>
+                            <p className="text-sm">Răspuns: {CASE_VERIFICATION_ANSWER}</p>
                         </div>
                         <div>
                             <h3 className="font-bold text-base">Întrebare: Este platforma sigură?</h3>

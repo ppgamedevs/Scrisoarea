@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/seo/json-ld"
 import { FAQ_ITEMS } from "@/lib/constants"
+import { CASE_VERIFICATION_ANSWER } from "@/lib/public-case-verification"
 import { generateFaqSchema } from "@/lib/seo/jsonld"
 import { pageMetadata } from "@/lib/seo/metadata"
 
@@ -24,7 +25,7 @@ const FAQ_INDEX = [
     {
         category: "Despre Siguranță",
         questions: [
-            { q: "Cum garantați că e un caz real?", a: "Lucrăm doar cu instituții juridice (ONG-uri, Școli) pe care le audităm contractual. Nu acceptăm cazuri 'de pe stradă' neverificate." },
+            { q: "Cum garantați că e un caz real?", a: CASE_VERIFICATION_ANSWER },
             { q: "Unde ajung banii?", a: "Într-un cont dedicat al Asociației pentru visuri și oportunități, de unde se fac plățile direct către furnizorii de produse (magazine)." }
         ]
     },

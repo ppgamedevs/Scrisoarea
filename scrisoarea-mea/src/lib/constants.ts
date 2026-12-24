@@ -1,3 +1,5 @@
+import { CASE_VERIFICATION_ANSWER } from "./public-case-verification"
+
 export const FAQ_ITEMS = [
     {
         q: "Ce este Visuri pe hârtie?",
@@ -33,7 +35,7 @@ export const FAQ_ITEMS = [
     },
     {
         q: "Cine verifică autenticitatea cazurilor?",
-        a: "Colaborăm doar cu entități juridice verificate (ONG-uri, școli). Fiecare caz este documentat intern de un asistent social înainte de publicare."
+        a: CASE_VERIFICATION_ANSWER
     },
     {
         q: "Pot redirecționa 3,5% din impozit către Visuri pe hârtie?",
