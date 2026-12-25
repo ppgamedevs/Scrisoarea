@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { impactCredit, impactDate, impactWish, publicProofUrl } from "../src/lib/impact-display"
+import { hasVerifiedPublicImpactProof, impactCredit, impactDate, impactWish, publicProofUrl } from "../src/lib/impact-display"
 
 test("credit never exposes an unapproved name", () => {
     assert.equal(impactCredit("Nume Fictiv", false, false), "Îndeplinită de un binefăcător anonim")
@@ -21,4 +21,18 @@ test("placeholders and unsafe proof references are not accepted", () => {
 })
 test("date reflects Romania time", () => {
     assert.match(impactDate(new Date("2026-10-04T22:30:00Z")), /^5 octombrie 2026$/)
+})
+
+
+test("funded and unverified wishes are never shown as fulfilled", () => {
+    const proof = { moderationStatus: "APPROVED", url: "https://example.test/gift.jpg" }
+    const funded = { moderationStatus: "approved", status: "FINANTAT", proofApproved: false, proofs: [] }
+    assert.equal(hasVerifiedPublicImpactProof(funded), false)
+    assert.equal(hasVerifiedPublicImpactProof({ ...funded, proofApproved: true, proofs: [proof] }), false)
+    const closed = { ...funded, moderationStatus: "fulfilled", status: "INCHIS", proofApproved: true }
+    assert.equal(hasVerifiedPublicImpactProof(closed), false)
+    assert.equal(hasVerifiedPublicImpactProof({ ...closed, proofs: [{ ...proof, url: "https://placehold.co/fake" }] }), false)
+    assert.equal(hasVerifiedPublicImpactProof({ ...closed, proofs: [{ ...proof, moderationStatus: "PENDING" }] }), false)
+    assert.equal(hasVerifiedPublicImpactProof({ ...closed, proofs: [proof] }), true)
+    assert.equal(hasVerifiedPublicImpactProof({ ...closed, moderationStatus: "archived", proofs: [proof] }), false)
 })

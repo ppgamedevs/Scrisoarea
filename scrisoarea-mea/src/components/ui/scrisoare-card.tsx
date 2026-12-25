@@ -7,10 +7,12 @@ import { PlayCircle } from "lucide-react"
 import type { Scrisoare } from "@prisma/client"
 import { giftAction, giftCategory } from "@/lib/landing-letter-labels"
 import { isNewLetter } from "@/lib/new-letter"
+import { hasVerifiedPublicImpactProof } from "@/lib/impact-display"
 
 interface ScrisoareCardProps {
     letter: Scrisoare & {
         campaign?: object | null
+        proofs?: { moderationStatus: string; url: string }[]
         fulfillmentClaims?: { status?: string; expiresAt?: string | Date }[]
     }
 }
@@ -32,20 +34,22 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
             letter.status === "LIVRAT" ||
             letter.status === "INCHIS" ||
             percent >= 100)
+    const verifiedProof = hasVerifiedPublicImpactProof(letter)
+    const awaitingProof = !verifiedProof && (isFunded || isExternallyFulfilled || letter.moderationStatus === "fulfilled")
     const isVideo = letter.mediaType === 'VIDEO'
     const claims = Array.isArray(letter.fulfillmentClaims) ? letter.fulfillmentClaims : []
-    const inDelivery = claims.some((claim: { status?: string }) => claim.status === "SHIPPED" || claim.status === "COMPLETED")
+    const inDelivery = !verifiedProof && claims.some((claim: { status?: string }) => claim.status === "SHIPPED" || claim.status === "COMPLETED")
     // Both callers load only live pending reservations via pendingReservationInclude().
     const pendingClaim = claims.find((claim: { status?: string; expiresAt?: string | Date }) => {
         if (claim.status && claim.status !== "PENDING") return false
         if (!claim.expiresAt) return false
         return Number.isFinite(new Date(claim.expiresAt).getTime())
     })
-    const reservedUntil = !inDelivery && pendingClaim?.expiresAt ? new Date(pendingClaim.expiresAt).toISOString() : null
-    const showNewTag = isNewLetter(letter)
+    const reservedUntil = !verifiedProof && !awaitingProof && !inDelivery && pendingClaim?.expiresAt ? new Date(pendingClaim.expiresAt).toISOString() : null
+    const showNewTag = !awaitingProof && !verifiedProof && isNewLetter(letter)
     const href = `/scrisori/${letter.slug || letter.id}`
     const remaining = Math.max(0, target - collected)
-    const action = isFunded || isExternallyFulfilled || reservedUntil || inDelivery
+    const action = awaitingProof || verifiedProof || reservedUntil || inDelivery
         ? "Vezi povestea"
         : giftAction(letter.childFirstName)
 
@@ -88,39 +92,31 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
                         ⚡ Dublăm bucuria
                     </div>
                 )}
-                {isExternallyFulfilled && (
-                    <div className="absolute inset-0 bg-amber-500/25 flex items-center justify-center z-10 backdrop-blur-[1px]">
-                        <span className="bg-amber-700 text-white px-3 py-1 rounded-full font-bold text-sm shadow-sm">
-                            Îndeplinită extern
-                        </span>
-                    </div>
-                )}
-                {isFunded && (
-                    <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center z-10 backdrop-blur-[1px]">
-                        <span className="bg-emerald-600 text-white px-3 py-1 rounded-full font-bold text-sm shadow-sm flex items-center gap-1">
-                            ✨ Dorință împlinită
-                        </span>
-                    </div>
-                )}
+                {/* Status appears in the text area so the letter stays readable on mobile. */}
             </div>
             <div className="flex min-w-0 flex-1 flex-col p-3 md:p-5">
                 <div className="mb-1 md:mb-3">
                     <Badge variant="secondary" className="mb-1 max-w-full whitespace-normal border-transparent bg-secondary text-xs font-medium text-secondary-foreground hover:bg-secondary md:mb-2">
                         {giftCategory(letter)}
                     </Badge>
+                    {verifiedProof ? (
+                        <p className="mb-1 text-xs font-semibold text-emerald-800">Dorință împlinită cu dovadă</p>
+                    ) : awaitingProof ? (
+                        <p className="mb-1 text-xs font-semibold leading-snug text-amber-900">{isExternallyFulfilled ? "Îndeplinită extern" : "Finanțată"} · În așteptarea dovezii</p>
+                    ) : null}
                     <h3 className="text-base font-bold tracking-tight text-foreground md:text-xl">{letter.childFirstName}, {letter.childAge} ani</h3>
                 </div>
                 {letter.childStory ? <p className="mb-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground md:mb-5">{letter.childStory}</p> : null}
                 <div className="mt-auto">
-                    <p className="text-sm font-semibold text-foreground md:hidden">{formatCurrency(remaining)} rămași</p>
-                    <div className="mt-1 hidden grid-cols-[auto_minmax(1.75rem,1fr)_auto] items-center gap-2 text-xs font-medium tabular-nums text-muted-foreground md:mt-0 md:grid">
+                    {!verifiedProof && !isExternallyFulfilled ? <p className="text-sm font-semibold text-foreground md:hidden">{awaitingProof ? `${formatCurrency(collected)} strânși` : `${formatCurrency(remaining)} rămași`}</p> : null}
+                    {!verifiedProof && !isExternallyFulfilled ? <div className="mt-1 hidden grid-cols-[auto_minmax(1.75rem,1fr)_auto] items-center gap-2 text-xs font-medium tabular-nums text-muted-foreground md:mt-0 md:grid">
                         <span className="font-semibold text-foreground">{formatCurrency(collected)}</span>
                         <div role="progressbar" aria-label="Progresul donațiilor" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}
                             className="h-1.5 min-w-0 overflow-hidden rounded-full bg-secondary">
                             <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </div>
                         <span className="text-right">necesar {formatCurrency(target)}</span>
-                    </div>
+                    </div> : null}
                     {isExternallyFulfilled && collected > 0 ? (
                         <p className="mt-2 text-xs leading-snug text-amber-800">{formatCurrency(collected)} strânși înainte de îndeplinirea externă au fost transferați în Fondul pentru alte dorințe.</p>
                     ) : null}

@@ -39,7 +39,7 @@ import { isNewLetter } from "@/lib/new-letter"
 import { StickyDonationBar } from "@/components/letters/sticky-donation-bar"
 import { LetterBackLink } from "@/components/letters/letter-back-link"
 import { ImpactProof } from "@/components/impact/impact-proof"
-import { publicProofUrl } from "@/lib/impact-display"
+import { hasVerifiedPublicImpactProof, publicProofUrl } from "@/lib/impact-display"
 
 export const revalidate = 3600
 
@@ -217,6 +217,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
     const approvedProofs = letter.proofs.filter(
         (proof) => proof.moderationStatus === "APPROVED" && publicProofUrl(proof.url)
     )
+    const verifiedProof = hasVerifiedPublicImpactProof(letter)
     const ownsShipment = Boolean(
         inDelivery &&
         session?.email &&
@@ -276,8 +277,8 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                 Dorință îndeplinită extern
                             </Badge>
                         )}
-                        {!externallyFulfilled && letter.status === 'FINANTAT' && <Badge className="bg-emerald-100 text-emerald-800 border-none flex gap-1 items-center"><Sparkles className="w-3 h-3" /> Finanțat</Badge>}
-                        {!externallyFulfilled && letter.status === 'INCHIS' && <Badge className="bg-emerald-100 text-emerald-800 border-none">Livrat cu succes</Badge>}
+                        {verifiedProof ? <Badge className="bg-emerald-100 text-emerald-800 border-none flex gap-1 items-center"><Sparkles className="w-3 h-3" /> Împlinită cu dovadă</Badge>
+                            : (isFullyFunded || externallyFulfilled || ["IN_ACHIZITIE", "LIVRAT", "INCHIS"].includes(letter.status)) ? <Badge className="bg-amber-100 text-amber-900 border-none">{externallyFulfilled ? "În așteptarea dovezii" : "Finanțată · În așteptarea dovezii"}</Badge> : null}
                         {!letterClosed && activeClaim?.status === "PENDING" && activeClaim.expiresAt > new Date() ? (
                             <ReservedHoursTag expiresAt={activeClaim.expiresAt.toISOString()} />
                         ) : inDelivery ? (
@@ -596,7 +597,11 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                         <p>
                                                             {externallyFulfilled
                                                                 ? "Donațiile sunt închise — dorința a fost îndeplinită extern."
-                                                                : "Această dorință a fost îndeplinită sau închisă."}
+                                                                : verifiedProof
+                                                                  ? "Dorința a fost îndeplinită cu dovadă verificată."
+                                                                  : isFullyFunded || ["IN_ACHIZITIE", "LIVRAT", "INCHIS"].includes(letter.status)
+                                                                    ? "Dorința este finanțată. Așteptăm dovada livrării, pe care o vom publica după verificare."
+                                                                    : "Donațiile pentru această dorință sunt închise."}
                                                         </p>
                                                         {externallyFulfilled ? (
                                                             <Link

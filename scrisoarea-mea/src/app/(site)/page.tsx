@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { getVerifiedImpactCount } from "@/lib/impact"
+import { hasVerifiedPublicImpactProof } from "@/lib/impact-display"
 import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/auth"
 import Link from "next/link"
@@ -42,11 +43,27 @@ async function getStats() {
 
 async function getFeaturedLetters() {
     return prisma.scrisoare.findMany({
-        where: { ...publicWishlistWhere, status: 'ACTIV' },
+        where: { ...publicWishlistWhere, status: 'ACTIV', moderationStatus: LetterModeration.APPROVED, externallyFulfilledAt: null },
         take: 6,
         orderBy: { createdAt: 'desc' },
         include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() }
     })
+}
+
+async function getAwaitingProofLetters() {
+    const letters = await prisma.scrisoare.findMany({
+        where: {
+            institution: { disabledAt: null },
+            moderationStatus: { in: [LetterModeration.APPROVED, LetterModeration.FULFILLED, LetterModeration.EXTERNALLY_FULFILLED] },
+            OR: [
+                { status: { in: ["FINANTAT", "IN_ACHIZITIE", "LIVRAT", "INCHIS", "EXTERN_FULFILLED"] } },
+                { moderationStatus: { in: [LetterModeration.FULFILLED, LetterModeration.EXTERNALLY_FULFILLED] } },
+            ],
+        },
+        orderBy: { updatedAt: "desc" },
+        include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude(), proofs: { where: { moderationStatus: "APPROVED" }, select: { moderationStatus: true, url: true } } },
+    })
+    return letters.filter(letter => !hasVerifiedPublicImpactProof(letter))
 }
 
 const HOME_FAQ = [
@@ -68,6 +85,7 @@ const trust = [
 export default function HomePage() {
     const stats = getStats()
     const letters = getFeaturedLetters()
+    const awaitingProof = getAwaitingProofLetters()
 
     return (
         <main className="flex flex-col bg-background">
@@ -128,6 +146,12 @@ export default function HomePage() {
                 <Suspense fallback={<p role="status" className="rounded-2xl border border-border bg-card p-5 text-muted-foreground">Se încarcă scrisorile verificate…</p>}>
                     <HomeFeaturedLetters work={letters} />
                 </Suspense>
+                <Suspense fallback={null}><HomeAwaitingProof work={awaitingProof} /></Suspense>
+                <div className="mt-4 flex justify-center sm:mt-8">
+                    <Link href="/impact" className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border border-primary px-5 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-base">
+                        Vezi dorințele împlinite <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                    </Link>
+                </div>
                 <aside aria-labelledby="home-partner-invitation" className="mt-5 flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
                     <div className="min-w-0">
                         <h3 id="home-partner-invitation" className="text-base font-semibold text-foreground sm:text-lg">Reprezinți o casă de copii sau o organizație?</h3>
@@ -207,6 +231,20 @@ async function HomeFeaturedLetters({ work }: { work: ReturnType<typeof getFeatur
                 <p className="rounded-2xl border border-border bg-card p-6 text-muted-foreground">Momentan nu sunt dorințe noi. Revino pentru următoarele scrisori verificate.</p>
             )}
         </>
+    )
+}
+
+async function HomeAwaitingProof({ work }: { work: ReturnType<typeof getAwaitingProofLetters> }) {
+    const letters = await work
+    if (!letters.length) return null
+    return (
+        <section aria-labelledby="home-awaiting-proof" className="mt-6 border-t border-border pt-5 sm:mt-12 sm:pt-8">
+            <h2 id="home-awaiting-proof" className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">În așteptarea dovezii</h2>
+            <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground sm:mb-5 sm:mt-2">Donațiile sunt închise pentru aceste dorințe. Le păstrăm aici până când dovada livrării este verificată și publicată la Impact.</p>
+            <div className="grid gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6">
+                {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
+            </div>
+        </section>
     )
 }
 
