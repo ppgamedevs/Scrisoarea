@@ -48,7 +48,7 @@ export function SurplusSettlementPanel({ letterId, view }: { letterId: string; v
     return (
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="font-semibold text-slate-900">Decont și surplus după livrare</h2>
-            <p className="text-sm text-slate-600">Dovada este aprobată. Introdu costul documentat al cadoului. Doar surplusul plăților live cu acord explicit poate deveni disponibil în fond. Sumele fără acord rămân rezervate; eventualele plăți întârziate pot fi decontate ulterior.</p>
+            <p className="text-sm text-slate-600">Dovada este aprobată. Introdu costul documentat suportat din contribuții pentru cadou (0 lei dacă a fost acoperit integral extern). Doar surplusul plăților live cu acord explicit poate deveni disponibil în fond. Sumele fără acord rămân rezervate; eventualele plăți întârziate pot fi decontate ulterior.</p>
             <div className="grid gap-2 text-sm sm:grid-cols-3">
                 <p>Plăți live înregistrate: <strong>{formatCurrency(view.confirmedCashBani / 100)}</strong></p>
                 <p>Cu acord de surplus: <strong>{formatCurrency(view.consentedCashBani / 100)}</strong></p>

@@ -23,7 +23,7 @@ import {
     normalizeModerationStatus,
     publicTargetAmount,
 } from "@/lib/letter-moderation"
-import { getFundAllocatedToLetter, getSurplusTransferredFromLetter } from "@/lib/fund"
+import { getFundAllocatedToLetter, getSurplusTransferredFromLetter, getLegacyExternalTransferredFromLetter } from "@/lib/fund"
 import { acceptsMoneyDonation } from "@/lib/surplus-policy"
 import { parseWishlistItems, publicItemPrice } from "@/lib/letter-items"
 import {
@@ -168,7 +168,11 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
     }
 
     const externallyFulfilled = isExternallyFulfilled(letter)
-    const [fundAllocated, surplusTransferred] = await Promise.all([getFundAllocatedToLetter(letter.id), getSurplusTransferredFromLetter(letter.id)])
+    const [fundAllocated, surplusTransferred, legacyExternalTransferred] = await Promise.all([
+        getFundAllocatedToLetter(letter.id), getSurplusTransferredFromLetter(letter.id),
+        externallyFulfilled ? getLegacyExternalTransferredFromLetter(letter.id) : Promise.resolve(0),
+    ])
+    const externalTransferred = surplusTransferred + legacyExternalTransferred
 
     const jsonLd = generateLetterSchema({
         ...letter,
@@ -462,10 +466,9 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                         </p>
                                         {paid > 0 ? (
                                             <p className="leading-relaxed">
-                                                Înainte ca dorința să fie îndeplinită, comunitatea contribuise cu{" "}
-                                                {formatCurrency(paid)}. Această sumă a fost transferată în Fondul
-                                                pentru alte dorințe, unde va fi folosită pentru alte nevoi
-                                                verificate.
+                                                Pentru această dorință au fost înregistrate contribuții de {formatCurrency(paid)}.
+                                                {externalTransferred > 0 ? <> Registrul indică {formatCurrency(externalTransferred)} transferați în Fondul pentru alte dorințe.</> : <> Nu există încă un transfer înregistrat în fond.</>}
+                                                {" "}Doar sumele neutilizate, verificate și eligibile conform acordului donatorului pot ajuta alte dorințe.
                                             </p>
                                         ) : null}
                                         <Link

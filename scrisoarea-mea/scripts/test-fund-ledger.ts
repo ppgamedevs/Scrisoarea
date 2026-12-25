@@ -11,7 +11,11 @@ import {
     markExternallyFulfilledInTx,
 } from "../src/lib/fund"
 
-const url = process.env.TURSO_DATABASE_URL || "file:./prisma/dev.db"
+const url = process.env.TURSO_DATABASE_URL
+// These scenarios write synthetic ledger records. Require an explicit disposable local database.
+if (!url?.startsWith("file:") || process.env.FUND_TEST_LOCAL_DB !== "1" || process.env.TURSO_AUTH_TOKEN) {
+    throw new Error("Use a disposable local file DB with FUND_TEST_LOCAL_DB=1; never run against Turso or production.")
+}
 const prisma = new PrismaClient({
     adapter: new PrismaLibSQL({
         url,
@@ -32,6 +36,7 @@ async function cleanup(ids: string[]) {
             ],
         },
     })
+    await prisma.actionLog.deleteMany({ where: { targetId: { in: ids } } })
     await prisma.donation.deleteMany({ where: { scrisoareId: { in: ids } } })
     await prisma.scrisoare.deleteMany({ where: { id: { in: ids } } })
 }
@@ -88,7 +93,7 @@ async function main() {
         (await prisma.user.findFirst())
     if (!admin) throw new Error("No user in DB to act as admin for tests.")
 
-    await ensureGeneralFund()
+    const fund = await ensureGeneralFund()
     const before = await getFundBalances()
     const inst = await ensureInstitution()
 
@@ -137,7 +142,7 @@ async function main() {
         )
         console.log("✓ Scenario 1: 0 RON external fulfillment")
 
-        // Scenario 2: 180 donated → transfer 180
+        // Scenario 2: 180 restricted/unverified RON → no automatic transfer
         const s2 = await prisma.$transaction((tx) =>
             markExternallyFulfilledInTx(tx, {
                 letterId: letterB,
@@ -145,10 +150,10 @@ async function main() {
                 note: "Scenario 2",
             })
         )
-        assert(s2.transferred === 180, `S2 transferred=${s2.transferred}`)
+        assert(s2.transferred === 0, `S2 transferred=${s2.transferred}`)
         const after2 = await getFundBalances()
         assert(
-            Math.abs(after2.available - (before.available + 180)) < 0.01,
+            Math.abs(after2.available - before.available) < 0.01,
             `S2 available=${after2.available}`
         )
         const donationStill = await prisma.scrisoare.findUnique({ where: { id: letterB } })
@@ -156,7 +161,7 @@ async function main() {
             Number(donationStill?.collectedAmount) === 180,
             "S2 original collectedAmount preserved"
         )
-        console.log("✓ Scenario 2: 180 RON transferred to fund")
+        console.log("✓ Scenario 2: 180 RON held for verified settlement")
 
         // Scenario 5: mark twice → no duplicate
         const s5 = await prisma.$transaction((tx) =>
@@ -178,9 +183,16 @@ async function main() {
                 type: "external_fulfillment_transfer",
             },
         })
-        assert(txCount === 1, `S5 tx count=${txCount}`)
+        assert(txCount === 0, `S5 tx count=${txCount}`)
         console.log("✓ Scenario 5: idempotent external fulfillment")
 
+        // Synthetic fixture for allocation only; no external transfer is made above.
+        await prisma.fundTransaction.create({ data: {
+            fundId: fund.id, direction: "IN", type: "surplus_after_verified_delivery", amount: 180,
+            sourceLetterId: letterB, note: "Disposable fixture only",
+            idempotencyKey: `test-fund-fixture:${letterB}`,
+        } })
+        const fundedFixture = await getFundBalances()
         // Scenario 3: allocate 100 from fund to letter C
         const s3 = await prisma.$transaction((tx) =>
             allocateFundToLetterInTx(tx, {
@@ -193,7 +205,7 @@ async function main() {
         assert(s3.amount === 100, "S3 amount")
         const after3 = await getFundBalances()
         assert(
-            Math.abs(after3.available - (after2.available - 100)) < 0.01,
+            Math.abs(after3.available - (fundedFixture.available - 100)) < 0.01,
             `S3 available=${after3.available}`
         )
         const dest = await prisma.scrisoare.findUnique({ where: { id: letterC } })
