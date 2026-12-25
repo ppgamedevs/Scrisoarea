@@ -16,3 +16,13 @@ export function formatCurrency(amount: number | string) {
 }
 
 // function calculateAgeBucket removed. Use actual age.
+
+// Financial reports should not round recorded donations to whole lei.
+export function formatReportedDonationAmount(amount: number) {
+  return new Intl.NumberFormat("ro-RO", {
+    style: "currency",
+    currency: "RON",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}

@@ -1,46 +1,12 @@
-import prisma from "@/lib/prisma"
 import { requireAdmin } from "@/lib/auth"
-import { formatCurrency } from "@/lib/utils"
-import { liveSucceededDonationWhere, monthlyPaymentDates } from "@/lib/live-donations"
+import { formatReportedDonationAmount } from "@/lib/utils"
+import { listAdminOneTimeTransactions } from "@/lib/live-donations"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 
 export default async function TransactionsLedgerPage() {
     await requireAdmin()
-    const [donations, subscriptions] = await Promise.all([
-        prisma.donation.findMany({
-            take: 100,
-            orderBy: { createdAt: "desc" },
-            where: liveSucceededDonationWhere,
-            select: {
-                id: true,
-                createdAt: true,
-                amount: true,
-                scrisoare: { select: { id: true, childFirstName: true, publicCode: true } },
-            },
-        }),
-        prisma.monthlySubscription.findMany({
-            where: {
-                stripeSessionId: { startsWith: "cs_live_" },
-                status: { in: ["ACTIVE", "PAST_DUE", "CANCELED"] },
-            },
-            select: { id: true, amount: true, status: true, createdAt: true, updatedAt: true },
-        }),
-    ])
-    const now = new Date()
-    const monthly = subscriptions.flatMap((subscription) => {
-        const until = subscription.status === "CANCELED" ? subscription.updatedAt : now
-        return monthlyPaymentDates(subscription.createdAt, until).map((date, index) => ({
-            id: `${subscription.id}-${index}`,
-            createdAt: date,
-            amount: Number(subscription.amount),
-            scrisoare: null,
-            monthly: true,
-        }))
-    })
-    const transactions = [...donations.map((donation) => ({ ...donation, monthly: false })), ...monthly]
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, 100)
+    const transactions = await listAdminOneTimeTransactions()
 
     return (
         <main className="min-h-screen bg-slate-50 py-6 text-slate-900 md:py-20">
@@ -48,7 +14,7 @@ export default async function TransactionsLedgerPage() {
                 <div className="mb-4 flex flex-col gap-2 md:mb-10 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Registru Tranzacții</h1>
-                        <p className="text-slate-500">Doar plățile reale confirmate în Stripe. Plățile de test nu apar aici.</p>
+                        <p className="text-slate-500">Ultimele 100 de donații unice confirmate, în sume brute. Plățile lunare nu sunt estimate.</p>
                     </div>
                     <Link href="/transparenta" className="text-sm font-medium hover:underline">Inapoi la statistici</Link>
                 </div>
@@ -71,20 +37,18 @@ export default async function TransactionsLedgerPage() {
                                         {tx.id.substring(0, 8)}...
                                     </td>
                                     <td className="p-4">
-                                        {tx.createdAt.toLocaleDateString('ro-RO')} {tx.createdAt.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })}
+                                        {tx.recordedAt?.toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) ?? '—'}
                                     </td>
                                     <td className="p-4 text-right font-medium">
-                                        {formatCurrency(Number(tx.amount))}
+                                        {formatReportedDonationAmount(tx.amount)}
                                     </td>
                                     <td className="p-4">
-                                        {tx.monthly ? (
-                                            <span>Donație lunară</span>
-                                        ) : tx.scrisoare ? (
-                                            <Link href={`/scrisori/${tx.scrisoare.publicCode || tx.scrisoare.id}`} className="text-blue-600 hover:underline">
-                                                {tx.scrisoare.childFirstName} ({tx.scrisoare.publicCode})
+                                        {tx.letterId ? (
+                                            <Link href={`/admin/scrisori/${tx.letterId}`} className="text-blue-600 hover:underline">
+                                                {tx.letterName} ({tx.letterCode})
                                             </Link>
                                         ) : (
-                                            <span className="text-slate-400">Arhivată</span>
+                                            <span className="text-slate-400">Fără scrisoare asociată</span>
                                         )}
                                     </td>
                                     <td className="p-4">

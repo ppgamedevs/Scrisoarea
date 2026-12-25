@@ -1,6 +1,6 @@
 import { getVerifiedImpactCount } from "@/lib/impact"
 import prisma from "@/lib/prisma"
-import { formatCurrency } from "@/lib/utils"
+import { formatReportedDonationAmount } from "@/lib/utils"
 
 import { pageMetadata } from "@/lib/seo/metadata"
 import { getLiveRaised } from "@/lib/live-donations"
@@ -29,7 +29,7 @@ async function getFacts() {
     return {
         activeLetters,
         fulfilledLetters,
-        raised: raisedTotals.total,
+        raised: raisedTotals.gifts.grossRon,
     }
 }
 
@@ -41,7 +41,7 @@ export default async function FactsPage() {
             <div className="container mx-auto max-w-3xl prose prose-slate">
                 <h1 className="mb-1 text-2xl font-bold text-slate-900 md:mb-2 md:text-4xl">Fapte și Cifre</h1>
                 <p className="lead mb-5 text-sm text-slate-500 md:mb-12 md:text-xl">
-                    Sursa oficială de date pentru platforma Visuri pe hartie. Cifrele despre scrisori și donații se actualizează în timp real.
+                    Sursa oficială de date pentru platforma Visuri pe hartie. Totalul pentru cadouri include plățile confirmate pentru scrisori, înainte de comisioane și ajustări. Sprijinul lunar este raportat separat, fără estimări.
                 </p>
 
                 <hr className="my-4 md:my-8" />
@@ -72,8 +72,8 @@ export default async function FactsPage() {
                             <div className="text-3xl font-bold text-emerald-600">{facts.fulfilledLetters}</div>
                         </div>
                         <div>
-                            <div className="text-sm text-slate-500 uppercase font-bold">Total Direcționat</div>
-                            <div className="text-3xl font-bold text-blue-600">{formatCurrency(facts.raised)}</div>
+                            <div className="text-sm text-slate-500 uppercase font-bold">Donații pentru cadouri (brut)</div>
+                            <div className="text-3xl font-bold text-blue-600">{formatReportedDonationAmount(facts.raised)}</div>
                         </div>
                         <div>
                             <div className="text-sm text-slate-500 uppercase font-bold">Timp orientativ de aprobare</div>
