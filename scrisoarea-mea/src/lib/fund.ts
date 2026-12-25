@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client"
 import prisma from "@/lib/prisma"
 import { publicTargetAmount } from "@/lib/letter-moderation"
+import { SURPLUS_TRANSFER_TYPE } from "@/lib/surplus-policy"
 
 export const GENERAL_FUND_SLUG = "fondul-pentru-alte-dorinte"
 export const GENERAL_FUND_NAME = "Fondul pentru alte dorințe"
@@ -9,6 +10,7 @@ export const FundTxType = {
     EXTERNAL_FULFILLMENT_TRANSFER: "external_fulfillment_transfer",
     FUND_ALLOCATION_TO_LETTER: "fund_allocation_to_letter",
     LATE_DONATION_TRANSFER: "late_donation_transfer",
+    VERIFIED_DELIVERY_SURPLUS: SURPLUS_TRANSFER_TYPE,
 } as const
 
 export type FundTxTypeValue = (typeof FundTxType)[keyof typeof FundTxType]
@@ -22,6 +24,7 @@ export const FUND_TX_LABELS: Record<string, string> = {
     external_fulfillment_transfer: "Transfer din dorință îndeplinită extern",
     fund_allocation_to_letter: "Alocat unei alte dorințe",
     late_donation_transfer: "Donație finalizată după îndeplinirea externă",
+    [SURPLUS_TRANSFER_TYPE]: "Surplus după livrare verificată",
 }
 
 export async function ensureGeneralFund() {
@@ -92,6 +95,14 @@ export async function getFundAllocatedToLetter(letterId: string) {
     return Number(agg._sum.amount || 0)
 }
 
+export async function getSurplusTransferredFromLetter(letterId: string) {
+    const agg = await prisma.fundTransaction.aggregate({
+        where: { sourceLetterId: letterId, type: SURPLUS_TRANSFER_TYPE, direction: FundDirection.IN },
+        _sum: { amount: true },
+    })
+    return Number(agg._sum.amount || 0)
+}
+
 export async function getSettledDonatedAmount(letterId: string) {
     const letter = await prisma.scrisoare.findUnique({
         where: { id: letterId },
@@ -119,6 +130,9 @@ export async function markExternallyFulfilledInTx(
 
     const target = publicTargetAmount(letter)
     const collected = Number(letter.collectedAmount)
+    const reallocated = await tx.donation.findMany({ where: { scrisoareId: letter.id, status: "SUCCEEDED" }, select: { id: true } })
+    const restricted = await tx.actionLog.count({ where: { actionType: "DONATION_REALLOCATED_WITH_CONSENT", targetId: { in: reallocated.map(d => d.id) } } })
+    if (restricted > 0) throw new Error("Această dorință are donații realocate cu destinație expresă. Înregistrarea unui transfer extern necesită verificarea acordului donatorilor.")
     const alreadyMarked =
         letter.moderationStatus === "externally_fulfilled" ||
         letter.status === "EXTERN_FULFILLED" ||

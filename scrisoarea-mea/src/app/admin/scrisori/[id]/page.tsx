@@ -10,6 +10,8 @@ import { parseWishlistItems, sumSubmittedEstimates } from "@/lib/letter-items"
 import { LetterModeration, normalizeModerationStatus, publicTargetAmount } from "@/lib/letter-moderation"
 import AdminLetterModerationForm from "./moderation-form"
 import { ExternalFulfillmentPanel } from "@/components/admin/external-fulfillment-panel"
+import { getSurplusSettlementView } from "@/lib/surplus-settlement"
+import { SurplusSettlementPanel } from "@/components/admin/surplus-settlement-panel"
 
 export default async function AdminScrisoareDetail({
     params,
@@ -26,9 +28,10 @@ export default async function AdminScrisoareDetail({
 
     if (!letter) notFound()
 
-    const [credits, removable] = await Promise.all([
+    const [credits, removable, surplusView] = await Promise.all([
         getImpactAttributions([id]),
         getRemovableAdminLetterIds([id]).catch(() => null),
+        getSurplusSettlementView(id).catch(() => null),
     ])
     const canDelete = removable?.has(id) === true
     const moderation = normalizeModerationStatus(letter.moderationStatus)
@@ -65,6 +68,7 @@ export default async function AdminScrisoareDetail({
                     isFullyFunded: collected >= target && collected > 0,
                 }}
             />
+            {surplusView && <SurplusSettlementPanel letterId={id} view={surplusView} />}
             {credits !== null && (
                 <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
                     <h2 className="font-semibold text-slate-900">Ce apare public pe pagina Impact</h2>

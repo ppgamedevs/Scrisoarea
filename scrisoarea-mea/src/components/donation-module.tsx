@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { formatCurrency } from "@/lib/utils"
 import { startStripeDonation } from "@/app/actions/donate"
 import { amountExceedsMaxMessage, MAX_APPROVED_TARGET_RON } from "@/lib/letter-moderation"
+import { SURPLUS_POLICY_TEXT, SURPLUS_POLICY_VERSION } from "@/lib/surplus-policy"
 
 export default function DonationModule({
     scrisoareId,
@@ -25,12 +26,14 @@ export default function DonationModule({
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const [isAnonymous, setIsAnonymous] = useState(false)
+    const [surplusConsent, setSurplusConsent] = useState(false)
     const [firstName, setFirstName] = useState("")
     const [lastName, setLastName] = useState("")
     const [email, setEmail] = useState(userEmail || "")
 
-    const payableMax = Math.min(remainingAmount, MAX_APPROVED_TARGET_RON)
-    const presets = [50, 100, 200].filter((preset) => preset <= payableMax)
+    const payableMax = MAX_APPROVED_TARGET_RON
+    const presets = [50, 100, 200]
+    const integralAmount = remainingAmount >= 5 && remainingAmount <= payableMax ? remainingAmount : null
 
     const handleDonate = async () => {
         setLoading(true)
@@ -43,7 +46,7 @@ export default function DonationModule({
                 setLoading(false)
                 return
             }
-            if (amount > remainingAmount) throw new Error("Suma depășește necesarul.")
+            if (!surplusConsent) throw new Error("Confirmă acordul pentru utilizarea surplusului.")
             if (!isAnonymous && (!firstName.trim() || !lastName.trim() || !email.trim())) {
                 throw new Error("Completează prenumele, numele și emailul, sau bifează donația anonimă.")
             }
@@ -52,6 +55,7 @@ export default function DonationModule({
             formData.append("amount", amount.toString())
             formData.append("scrisoareId", scrisoareId)
             formData.append("isAnonymous", isAnonymous ? "1" : "0")
+            formData.append("surplusConsent", SURPLUS_POLICY_VERSION)
             formData.append("firstName", firstName)
             formData.append("lastName", lastName)
             formData.append("email", email)
@@ -89,7 +93,6 @@ export default function DonationModule({
             toast.warning(amountExceedsMaxMessage(), { id: "amount-limit" })
             val = MAX_APPROVED_TARGET_RON
         }
-        if (val > remainingAmount) val = remainingAmount
         setCustomAmount(val.toString())
     }
 
@@ -97,34 +100,20 @@ export default function DonationModule({
         return null
     }
 
-    if (isFullyFunded) {
-        return (
-            <div className="bg-emerald-50 border border-emerald-100 p-8 rounded-2xl text-center space-y-3">
-                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-emerald-600 text-white font-bold text-sm tracking-wide">
-                    Finanțat
-                </div>
-                <h3 className="text-xl font-bold text-emerald-800">Ținta a fost atinsă</h3>
-                <p className="text-emerald-700 text-sm">
-                    Donațiile pentru această scrisoare sunt închise. Cadoul va fi achiziționat și
-                    livrat; statusul „îndeplinit” apare după confirmarea livrării.
-                </p>
-            </div>
-        )
-    }
 
     return (
         <div id="donation-form" className="scroll-mt-20 space-y-3 text-foreground md:space-y-6">
             <div className="max-md:hidden">
                 <p className="mb-2 text-sm font-bold uppercase tracking-widest text-muted-foreground">Trimite un cadou</p>
                 <div className="mb-1 text-3xl font-black text-foreground md:mb-2 md:text-4xl">
-                    {formatCurrency(remainingAmount)}
+                    {isFullyFunded ? "Ținta a fost atinsă" : formatCurrency(remainingAmount)}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                    mai sunt necesari pentru a îndeplini complet această dorință.
+                    {isFullyFunded ? "Poți contribui în continuare până la confirmarea livrării. Cadoul are prioritate, iar surplusul neutilizat ajută alte dorințe." : "mai sunt necesari pentru a îndeplini complet această dorință."}
                 </p>
             </div>
             <p className="text-sm text-muted-foreground md:hidden">
-                Alege o sumă. Mai sunt necesari {formatCurrency(remainingAmount)}.
+                {isFullyFunded ? "Ținta este atinsă. Poți contribui în continuare; surplusul neutilizat ajută alte dorințe." : `Alege o sumă. Mai sunt necesari ${formatCurrency(remainingAmount)}.`}
             </p>
 
             <div className="grid grid-cols-3 gap-2">
@@ -139,12 +128,12 @@ export default function DonationModule({
                         {preset} LEI
                     </Button>
                 ))}
-                {payableMax > 0 && !presets.includes(payableMax) && (
+                {integralAmount !== null && !presets.includes(integralAmount) && (
                     <Button
-                        variant={Number(customAmount) === payableMax ? "default" : "outline"}
-                        aria-pressed={Number(customAmount) === payableMax}
-                        className={`min-h-[44px] ${Number(customAmount) === payableMax ? "bg-primary text-primary-foreground hover:bg-[var(--vph-clay-hover)]" : "border-[var(--vph-control)] hover:bg-secondary hover:text-foreground"}`}
-                        onClick={() => handlePreset(payableMax)}
+                        variant={Number(customAmount) === integralAmount ? "default" : "outline"}
+                        aria-pressed={Number(customAmount) === integralAmount}
+                        className={`min-h-[44px] ${Number(customAmount) === integralAmount ? "bg-primary text-primary-foreground hover:bg-[var(--vph-clay-hover)]" : "border-[var(--vph-control)] hover:bg-secondary hover:text-foreground"}`}
+                        onClick={() => handlePreset(integralAmount)}
                     >
                         Integral
                     </Button>
@@ -225,6 +214,14 @@ export default function DonationModule({
                 )}
             </div>
 
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-3 md:p-4">
+                <input type="checkbox" checked={surplusConsent} onChange={(e) => setSurplusConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-primary" required />
+                <span className="text-sm leading-relaxed text-foreground">
+                    <span className="block font-semibold">Sunt de acord cu utilizarea surplusului</span>
+                    {SURPLUS_POLICY_TEXT}{" "}
+                    <a href="/transparenta#fondul-pentru-alte-dorinte" className="font-semibold text-primary underline underline-offset-2">Vezi fondul.</a>
+                </span>
+            </label>
             {error && (
                 <div className="text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-100 flex gap-2 items-center">
                     <span>⚠</span> {error}
@@ -234,19 +231,11 @@ export default function DonationModule({
             <Button
                 className="h-12 w-full rounded-xl bg-primary text-base text-primary-foreground shadow-md shadow-blue-200/70 transition-colors hover:bg-[var(--vph-clay-hover)] md:h-14 md:text-lg"
                 onClick={handleDonate}
-                disabled={loading || !customAmount || Number(customAmount) < 5 || remainingAmount <= 0}
+                disabled={loading || !customAmount || Number(customAmount) < 5 || !surplusConsent}
             >
                 {loading ? "Se procesează..." : "Donează"}
             </Button>
 
-            <p className="text-xs text-slate-500 leading-relaxed text-left bg-slate-50 border border-slate-100 rounded-xl p-3">
-                Donația ta este destinată acestei dorințe. Dacă dorința este între timp îndeplinită
-                direct sau nu mai poate fi realizată, suma poate fi transferată în{" "}
-                <a href="/transparenta#fondul-pentru-alte-dorinte" className="text-teal-700 font-medium underline underline-offset-2">
-                    Fondul pentru alte dorințe
-                </a>{" "}
-                și folosită pentru o altă nevoie verificată.
-            </p>
 
             <p className="text-xs text-slate-400 text-center flex items-center justify-center gap-1">
                 <span className="text-green-500">🔒</span> Plată securizată prin Stripe.

@@ -16,7 +16,7 @@ export async function TransparencyFund() {
         <section id="fondul-pentru-alte-dorinte" aria-labelledby="transparency-fund-title" className="mt-8 scroll-mt-32 rounded-2xl border border-border bg-card p-4 sm:mt-12 sm:p-8">
             <h2 id="transparency-fund-title" className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{GENERAL_FUND_NAME}</h2>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Când o dorință este îndeplinită extern după ce a primit donații, banii se transferă în acest fond și sunt folosiți exclusiv pentru alte nevoi verificate.
+                Cadoul solicitat are întotdeauna prioritate. După achiziție și dovada verificată a livrării, surplusul justificat este transferat în acest fond numai cu acordul donatorului. Fondul poate primi și donații neutilizate pentru dorințe îndeplinite extern, conform acordului donatorilor. Toate sumele sunt folosite exclusiv pentru alte nevoi verificate.
             </p>
             <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <StatCard label="Fond disponibil" value={formatCurrency(balances.available)} emphasize />

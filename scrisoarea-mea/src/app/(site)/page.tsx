@@ -240,7 +240,7 @@ async function HomeAwaitingProof({ work }: { work: ReturnType<typeof getAwaiting
     return (
         <section aria-labelledby="home-awaiting-proof" className="mt-6 border-t border-border pt-5 sm:mt-12 sm:pt-8">
             <h2 id="home-awaiting-proof" className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">În așteptarea dovezii</h2>
-            <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground sm:mb-5 sm:mt-2">Donațiile sunt închise pentru aceste dorințe. Le păstrăm aici până când dovada livrării este verificată și publicată la Impact.</p>
+            <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground sm:mb-5 sm:mt-2">Le păstrăm aici până când dovada livrării este verificată și publicată la Impact. Pentru dorințele care acceptă încă donații, poți contribui și după atingerea țintei; surplusul neutilizat ajută alte dorințe, cu acordul donatorului.</p>
             <div className="grid gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6">
                 {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
             </div>

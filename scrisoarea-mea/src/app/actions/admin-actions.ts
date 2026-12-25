@@ -1,5 +1,7 @@
 "use server"
 
+import { publicProofUrl } from "@/lib/impact-display"
+
 import { revalidatePath } from "next/cache"
 import prisma from "@/lib/prisma"
 import { redirect } from "next/navigation"
@@ -205,6 +207,10 @@ export async function deleteScrisoare(id: string, formData: FormData) {
 
 export async function markLetterFulfilled(id: string) {
     await requireAdmin()
+    const letter = await prisma.scrisoare.findUnique({ where: { id }, include: { institution: { select: { disabledAt: true } }, proofs: { where: { moderationStatus: "APPROVED" }, select: { url: true } } } })
+    if (!letter || letter.institution.disabledAt || ["archived", "rejected", "pending_review", "draft"].includes(letter.moderationStatus) || !letter.proofs.some(proof => publicProofUrl(proof.url))) {
+        throw new Error("Închiderea necesită o dovadă de livrare validă și aprobată.")
+    }
 
     await prisma.scrisoare.update({
         where: { id },
@@ -216,5 +222,9 @@ export async function markLetterFulfilled(id: string) {
     })
 
     revalidatePath("/admin/scrisori")
+    revalidatePath("/")
+    revalidatePath("/scrisori")
+    revalidatePath(`/scrisori/${letter.slug}`)
+    revalidatePath("/fapte")
     revalidatePath("/impact")
 }

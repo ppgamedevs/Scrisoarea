@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma"
 import { isVideoProof, MAX_PROOF_IMAGES, MAX_PROOF_VIDEOS, proofMediaType } from "@/lib/proof-media"
 import { saveFile } from "@/lib/storage"
 import { revalidatePath } from "next/cache"
+import { publicProofUrl } from "@/lib/impact-display"
 import { redirect } from "next/navigation"
 
 const IMAGE_LIMIT = 4.5 * 1024 * 1024
@@ -12,10 +13,10 @@ const IMAGE_LIMIT = 4.5 * 1024 * 1024
 async function syncLetterAfterReview(scrisoareId: string) {
     const proofs = await prisma.proofMedia.findMany({
         where: { scrisoareId },
-        select: { moderationStatus: true },
+        select: { moderationStatus: true, url: true },
     })
     const pending = proofs.some((proof) => proof.moderationStatus === "PENDING")
-    const approved = proofs.some((proof) => proof.moderationStatus === "APPROVED")
+    const approved = proofs.some((proof) => proof.moderationStatus === "APPROVED" && publicProofUrl(proof.url))
     if (pending || !approved) return
 
     const letter = await prisma.scrisoare.update({
@@ -27,6 +28,8 @@ async function syncLetterAfterReview(scrisoareId: string) {
         },
         select: { slug: true },
     })
+    revalidatePath("/")
+    revalidatePath("/fapte")
     revalidatePath("/impact")
     revalidatePath(`/impact/${scrisoareId}`)
     revalidatePath("/scrisori")
@@ -123,6 +126,8 @@ export async function approveProof(proofId: string) {
     const session = await getSession()
     if (session?.role !== 'ADMIN') throw new Error("Unauthorized")
 
+    const candidate = await prisma.proofMedia.findUnique({ where: { id: proofId }, select: { url: true } })
+    if (!candidate || !publicProofUrl(candidate.url)) throw new Error("Dovada nu are o adresă media validă.")
     const proof = await prisma.proofMedia.update({
         where: { id: proofId },
         data: { moderationStatus: "APPROVED" },
