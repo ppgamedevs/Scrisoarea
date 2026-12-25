@@ -128,6 +128,11 @@ export default function HomePage() {
                 <Suspense fallback={<p role="status" className="rounded-2xl border border-border bg-card p-5 text-muted-foreground">Se încarcă scrisorile verificate…</p>}>
                     <HomeFeaturedLetters work={letters} />
                 </Suspense>
+                <div className="mt-4 flex justify-center sm:mt-8">
+                    <Link href="/impact" className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border border-primary px-5 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-base">
+                        Vezi dorințele împlinite <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                    </Link>
+                </div>
                 <aside aria-labelledby="home-partner-invitation" className="mt-5 flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
                     <div className="min-w-0">
                         <h3 id="home-partner-invitation" className="text-base font-semibold text-foreground sm:text-lg">Reprezinți o casă de copii sau o organizație?</h3>
