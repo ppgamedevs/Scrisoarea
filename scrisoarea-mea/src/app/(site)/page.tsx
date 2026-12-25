@@ -72,6 +72,7 @@ const HOME_FAQ = [
     { q: "Sunt datele copiilor în siguranță?", a: "Publicăm doar informațiile necesare despre dorință. Nu publicăm numele complet sau adresa copilului." },
     { q: "Pot cumpăra eu cadoul?", a: "Da, atunci când scrisoarea are opțiunea de rezervare. După ce o rezervi, primești instrucțiunile de livrare, fără a intra în contact direct cu copilul." },
     { q: "Ce este un Matching?", a: "În anumite campanii, un sponsor poate dubla contribuția ta, în limita bugetului anunțat. De exemplu, la 50 de lei donați, sponsorul poate adăuga încă 50 de lei." },
+    { q: "Ce se întâmplă cu surplusul?", a: "Cadoul solicitat are prioritate. După achiziție și dovada verificată a livrării, surplusul neutilizat ajută alte dorințe prin fond, numai cu acordul donatorului." },
     { q: "Pot ajuta lunar?", a: "Da. Contribuția lunară finanțează funcționarea asociației, nu cadoul unei scrisori. Este opțională și o poți opri oricând." },
     { q: "Ce fac dacă am o întrebare?", a: "Ne poți scrie prin formularul de contact.", href: "/contact" },
 ]
@@ -101,7 +102,7 @@ export default function HomePage() {
                             Fii motivul <span className="vph-handwritten-accent block">zâmbetului lor.</span>
                         </h1>
                         <p className="mt-2 max-w-[31rem] text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-                            Alege o scrisoare verificată și ajută un copil să primească darul pe care și l-a dorit. 100% din donația pentru scrisoare merge către cadou.
+                            Alege o scrisoare verificată și ajută un copil să primească darul pe care și l-a dorit. 100% din donațiile pentru scrisori merg către cadourile copiilor.
                         </p>
                         <ul aria-label="Cum verificăm donațiile" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground sm:mt-5 sm:gap-x-4 sm:text-sm">
                             {trust.map(({ label, icon: Icon }) => (

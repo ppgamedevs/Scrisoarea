@@ -44,7 +44,7 @@ export default function CumFunctioneazaPage() {
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-600 md:h-12 md:w-12 md:text-xl">3</div>
                         <div className="space-y-1 md:space-y-2">
                             <h3 className="text-base font-bold md:text-xl">Comunitatea contribuie</h3>
-                            <p className="text-sm text-neutral-600 md:text-base">Donatorii pot alege să finanțeze parțial, total, sau să trimită pachetul direct (pentru anumite cazuri). Sumele sunt 100% direcționate către achiziția bunurilor.</p>
+                            <p className="text-sm text-neutral-600 md:text-base">Donatorii pot alege să finanțeze parțial, total, sau să trimită pachetul direct (pentru anumite cazuri). Donațiile pentru scrisori sunt folosite exclusiv pentru cadourile copiilor. Cadoul solicitat are prioritate; surplusul neutilizat după livrare este redirecționat către alte dorințe doar cu acordul donatorului.</p>
                         </div>
                     </div>
 

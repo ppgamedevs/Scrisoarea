@@ -119,8 +119,8 @@ export default async function FactsPage() {
                             <p className="text-sm">Răspuns: Da. Datele sunt criptate. Plățile sunt procesate securizat prin Stripe. Poți dona și anonim. Identitatea copiilor este protejată prin pseudonime și imagini blurate/din spate unde este necesar.</p>
                         </div>
                         <div>
-                            <h3 className="font-bold text-base">Întrebare: Ce se întâmplă cu banii dacă un caz nu e finanțat?</h3>
-                            <p className="text-sm">Răspuns: Fondurile rămân în contul asociației și sunt redirecționate către cel mai vechi caz activ similar (același județ sau categorie).</p>
+                            <h3 className="font-bold text-base">Întrebare: Ce se întâmplă cu surplusul unei dorințe?</h3>
+                            <p className="text-sm">Răspuns: Cadoul copilului are prioritate. După achiziție și verificarea dovezii, surplusul real neutilizat merge în Fondul pentru alte dorințe numai pentru contribuțiile al căror donator a acceptat explicit această regulă. Sumele fără acord rămân rezervate scopului inițial.</p>
                         </div>
                     </div>
                 </section>
