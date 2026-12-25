@@ -72,6 +72,7 @@ const HOME_FAQ = [
     { q: "Sunt datele copiilor în siguranță?", a: "Publicăm doar informațiile necesare despre dorință. Nu publicăm numele complet sau adresa copilului." },
     { q: "Pot cumpăra eu cadoul?", a: "Da, atunci când scrisoarea are opțiunea de rezervare. După ce o rezervi, primești instrucțiunile de livrare, fără a intra în contact direct cu copilul." },
     { q: "Ce este un Matching?", a: "În anumite campanii, un sponsor poate dubla contribuția ta, în limita bugetului anunțat. De exemplu, la 50 de lei donați, sponsorul poate adăuga încă 50 de lei." },
+    { q: "Ce se întâmplă cu surplusul?", a: "Cadoul solicitat are prioritate. După achiziție și dovada verificată a livrării, surplusul neutilizat ajută alte dorințe prin fond, numai cu acordul donatorului." },
     { q: "Pot ajuta lunar?", a: "Da. Contribuția lunară finanțează funcționarea asociației, nu cadoul unei scrisori. Este opțională și o poți opri oricând." },
     { q: "Ce fac dacă am o întrebare?", a: "Ne poți scrie prin formularul de contact.", href: "/contact" },
 ]
@@ -101,7 +102,7 @@ export default function HomePage() {
                             Fii motivul <span className="vph-handwritten-accent block">zâmbetului lor.</span>
                         </h1>
                         <p className="mt-2 max-w-[31rem] text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-                            Alege o scrisoare verificată și ajută un copil să primească darul pe care și l-a dorit. 100% din donația pentru scrisoare merge către cadou.
+                            Alege o scrisoare verificată și ajută un copil să primească darul pe care și l-a dorit. 100% din donațiile pentru scrisori merg către cadourile copiilor.
                         </p>
                         <ul aria-label="Cum verificăm donațiile" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground sm:mt-5 sm:gap-x-4 sm:text-sm">
                             {trust.map(({ label, icon: Icon }) => (
@@ -240,7 +241,7 @@ async function HomeAwaitingProof({ work }: { work: ReturnType<typeof getAwaiting
     return (
         <section aria-labelledby="home-awaiting-proof" className="mt-6 border-t border-border pt-5 sm:mt-12 sm:pt-8">
             <h2 id="home-awaiting-proof" className="text-xl font-bold tracking-tight text-foreground sm:text-3xl">În așteptarea dovezii</h2>
-            <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground sm:mb-5 sm:mt-2">Donațiile sunt închise pentru aceste dorințe. Le păstrăm aici până când dovada livrării este verificată și publicată la Impact.</p>
+            <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground sm:mb-5 sm:mt-2">Le păstrăm aici până când dovada livrării este verificată și publicată la Impact. Pentru dorințele care acceptă încă donații, poți contribui și după atingerea țintei; surplusul neutilizat ajută alte dorințe, cu acordul donatorului.</p>
             <div className="grid gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-3 lg:gap-6">
                 {letters.map(letter => <ScrisoareCard key={letter.id} letter={letter} />)}
             </div>

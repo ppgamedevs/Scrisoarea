@@ -8,6 +8,7 @@ import type { Scrisoare } from "@prisma/client"
 import { giftAction, giftCategory } from "@/lib/landing-letter-labels"
 import { isNewLetter } from "@/lib/new-letter"
 import { hasVerifiedPublicImpactProof } from "@/lib/impact-display"
+import { acceptsMoneyDonation } from "@/lib/surplus-policy"
 
 interface ScrisoareCardProps {
     letter: Scrisoare & {
@@ -49,9 +50,11 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
     const showNewTag = !awaitingProof && !verifiedProof && isNewLetter(letter)
     const href = `/scrisori/${letter.slug || letter.id}`
     const remaining = Math.max(0, target - collected)
-    const action = awaitingProof || verifiedProof || reservedUntil || inDelivery
-        ? "Vezi povestea"
-        : giftAction(letter.childFirstName)
+    const action = awaitingProof && acceptsMoneyDonation(letter)
+        ? "Donează în continuare"
+        : awaitingProof || verifiedProof || reservedUntil || inDelivery
+          ? "Vezi povestea"
+          : giftAction(letter.childFirstName)
 
     return (
         <LetterCardFrame className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md motion-reduce:transition-none">

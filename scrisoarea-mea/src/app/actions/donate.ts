@@ -3,10 +3,11 @@
 import prisma from "@/lib/prisma"
 import { getSession } from "@/lib/auth"
 import { canDonate } from "@/lib/permissions"
-import { amountExceedsMaxMessage, isApprovedPublic, MAX_APPROVED_TARGET_RON, publicTargetAmount } from "@/lib/letter-moderation"
+import { amountExceedsMaxMessage, MAX_APPROVED_TARGET_RON } from "@/lib/letter-moderation"
+import { acceptsMoneyDonation, SURPLUS_CONSENT_ACTION, SURPLUS_POLICY_VERSION, SURPLUS_POLICY_TEXT } from "@/lib/surplus-policy"
 import { SITE_URL } from "@/lib/seo/site"
 import { getStripe, isStripeConfigured } from "@/lib/stripe"
-import { checkoutHoldSince, failPendingDonation } from "@/lib/donations"
+import { failPendingDonation } from "@/lib/donations"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -33,6 +34,7 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
     const lastName = cleanName(String(formData.get("lastName") || ""))
 
     if (!scrisoareId) return fail("Scrisoare lipsă.")
+    if (formData.get("surplusConsent") !== SURPLUS_POLICY_VERSION) return fail("Confirmă acordul pentru utilizarea surplusului înainte de plată.")
     if (!Number.isFinite(rawAmount)) return fail("Suma invalidă.")
     const amount = Math.round(rawAmount * 100) / 100
     if (amount < 5) return fail("Minim 5 RON.")
@@ -52,48 +54,24 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
         where: { id: scrisoareId },
         include: {
             institution: { select: { disabledAt: true } },
-            reservations: { where: { status: "PENDING", expiresAt: { gt: new Date() } } },
         },
     })
     if (!letter) return fail("Scrisoare inexistentă.")
-    if (letter.institution.disabledAt || !isApprovedPublic(letter.moderationStatus)) {
+    if (!acceptsMoneyDonation(letter)) {
         return fail("Această scrisoare nu acceptă donații.")
     }
     if (!canDonate(session, letter)) {
         return fail("Nu poți dona pentru această scrisoare.")
     }
-    if (
-        ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXTERN_FULFILLED"].includes(letter.status) ||
-        letter.moderationStatus === "externally_fulfilled"
-    ) {
-        return fail("Această scrisoare este deja finanțată, închisă sau îndeplinită extern.")
-    }
-
-    const reserved = letter.reservations.reduce((acc, reservation) => acc + Number(reservation.amount), 0)
-    const held = await prisma.donation.aggregate({
-        where: {
-            scrisoareId,
-            status: "PENDING",
-            createdAt: { gt: checkoutHoldSince() },
-        },
-        _sum: { amount: true },
-    })
-    const target = publicTargetAmount(letter)
-    const remaining = Math.max(
-        0,
-        target - Number(letter.collectedAmount) - reserved - Number(held._sum.amount || 0)
-    )
-    if (remaining <= 0) return fail("Ținta a fost atinsă. Donațiile sunt închise.")
-    if (amount > remaining) return fail(`Suma maximă rămasă este ${remaining} RON.`)
+    // The target is an estimate, not a payment cap. Every new payment requires versioned surplus consent.
 
     const donation = await prisma.$transaction(async tx => {
         const currentLetter = await tx.scrisoare.findFirst({
             where: { id: scrisoareId, institution: { disabledAt: null } },
-            select: { moderationStatus: true, status: true },
+            select: { moderationStatus: true, status: true, proofApproved: true, externallyFulfilledAt: true },
         })
-        if (!currentLetter || !isApprovedPublic(currentLetter.moderationStatus) ||
-            ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXTERN_FULFILLED"].includes(currentLetter.status)) return null
-        return tx.donation.create({
+        if (!currentLetter || !acceptsMoneyDonation(currentLetter)) return null
+        const created = await tx.donation.create({
             data: {
                 amount,
                 currency: "RON",
@@ -106,6 +84,12 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
                 payerRole: session?.role,
             },
         })
+        await tx.actionLog.create({ data: {
+            actorType: "DONOR", actorId: session?.id || created.id,
+            actionType: SURPLUS_CONSENT_ACTION, targetType: "Donation", targetId: created.id,
+            metadata: JSON.stringify({ version: SURPLUS_POLICY_VERSION, text: SURPLUS_POLICY_TEXT, letterId: scrisoareId, amountBani: Math.round(amount * 100), currency: "RON" }),
+        } })
+        return created
     }).catch(() => null)
     if (!donation) return fail("Donația nu poate fi inițiată pentru această scrisoare.")
 
@@ -140,19 +124,21 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
                     donationId: donation.id,
                     scrisoareId,
                     anonymous: isAnonymous ? "1" : "0",
+                    surplusPolicy: SURPLUS_POLICY_VERSION,
                 },
                 payment_intent_data: {
                     description: `Donație Visuri pe hârtie pentru ${letter.childFirstName}`,
                     metadata: {
                         donationId: donation.id,
                         anonymous: isAnonymous ? "1" : "0",
+                        surplusPolicy: SURPLUS_POLICY_VERSION,
                     },
                 },
                 custom_text: {
                     submit: {
                         message: isAnonymous
-                            ? "Donație anonimă. Numele tău nu este publicat pe Visuri pe hârtie."
-                            : "Donație pentru o scrisoare verificată. Visuri pe hârtie.",
+                            ? "Donație anonimă. Numele nu este publicat. Cadoul are prioritate; surplusul neutilizat ajută alte dorințe verificate, conform acordului tău."
+                            : "Cadoul copilului are prioritate. Surplusul neutilizat ajută alte dorințe verificate, conform acordului tău.",
                     },
                 },
                 success_url: `${SITE_URL}/donatie/confirmare?session_id={CHECKOUT_SESSION_ID}`,

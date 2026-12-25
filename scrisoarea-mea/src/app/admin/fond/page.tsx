@@ -36,7 +36,7 @@ export default async function AdminFondPage({
             <div>
                 <h1 className="text-2xl font-bold text-slate-900">Fondul pentru alte dorințe</h1>
                 <p className="text-slate-500 mt-1">
-                    Ledger transparent pentru banii redirecționați din dorințe îndeplinite extern.
+                    Registru pentru surplusuri decontate după dovadă și donații redirecționate conform acordului.
                 </p>
                 <Link href="/fond" className="text-sm text-teal-700 hover:underline mt-2 inline-block">
                     Vezi pagina publică →
@@ -61,6 +61,7 @@ export default async function AdminFondPage({
                             { href: "/admin/fond?type=external_fulfillment_transfer", label: "Transferuri" },
                             { href: "/admin/fond?type=fund_allocation_to_letter", label: "Alocări" },
                             { href: "/admin/fond?type=late_donation_transfer", label: "Donații târzii" },
+                            { href: "/admin/fond?type=surplus_after_verified_delivery", label: "Surplus după livrare" },
                         ].map((f) => (
                             <Link
                                 key={f.href}
