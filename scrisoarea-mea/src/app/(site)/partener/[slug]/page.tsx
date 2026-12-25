@@ -43,7 +43,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
                     status: { in: ['ACTIV', 'FINANTAT', 'IN_ACHIZITIE', 'LIVRAT'] },
                 },
                 orderBy: { createdAt: 'desc' },
-                include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() }
+                include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude(), proofs: { where: { moderationStatus: "APPROVED" }, select: { moderationStatus: true, url: true } } }
             }
         }
     })

@@ -9,6 +9,20 @@ export function publicProofUrl(value: string) {
     } catch { return false }
 }
 
+/** A card may say fulfilled only when the Impact gallery could show an approved, usable proof. */
+export function hasVerifiedPublicImpactProof(letter: {
+    proofApproved: boolean
+    moderationStatus: string
+    status: string
+    proofs?: { moderationStatus: string; url: string }[]
+}) {
+    const visible = !["archived", "rejected", "draft", "pending_review"].includes(letter.moderationStatus)
+    const closed = ["fulfilled", "externally_fulfilled"].includes(letter.moderationStatus) ||
+        ["INCHIS", "LIVRAT", "EXTERN_FULFILLED"].includes(letter.status)
+    return visible && closed && letter.proofApproved &&
+        Boolean(letter.proofs?.some(proof => proof.moderationStatus === "APPROVED" && publicProofUrl(proof.url)))
+}
+
 export function impactWish(items: string | null, wishList: string, category: string) {
     const names = [...new Set(parseWishlistItems(items).map(item => item.name))]
     const short = names.slice(0, 3).join(", ")

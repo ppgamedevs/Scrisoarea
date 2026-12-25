@@ -58,7 +58,7 @@ export default async function CountyLettersPage({ params }: { params: Promise<{ 
             institution: { county, disabledAt: null },
         },
         orderBy: { createdAt: "desc" },
-        include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() },
+        include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude(), proofs: { where: { moderationStatus: "APPROVED" }, select: { moderationStatus: true, url: true } } },
     })
 
     const path = `/scrisori/judet/${slug}`
