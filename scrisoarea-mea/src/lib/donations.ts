@@ -5,7 +5,7 @@ import { sendEmail } from "@/lib/email"
 import { absoluteUrl } from "@/lib/seo/site"
 import { applyMatchingToDonation } from "@/lib/matching"
 import { isExternallyFulfilled, publicTargetAmount } from "@/lib/letter-moderation"
-import { transferLateDonationToFundInTx } from "@/lib/fund"
+import { recordLateExternalPaymentInTx } from "@/lib/fund"
 import { getStripe } from "@/lib/stripe"
 
 const HOLD_MS = 30 * 60 * 1000
@@ -51,26 +51,25 @@ export async function fulfillPaidDonation(input: FulfillInput) {
         })
         if (updated.count !== 1) return false
 
-        if (donation.scrisoare) {
-            const target = publicTargetAmount(donation.scrisoare)
-            const next = Number(donation.scrisoare.collectedAmount) + donorAmount
-            const externallyDone = isExternallyFulfilled(donation.scrisoare)
+        if (donation.scrisoareId) {
+            // Read the current letter inside the transaction, not the pre-checkout snapshot.
+            const letter = await tx.scrisoare.findUnique({ where: { id: donation.scrisoareId } })
+            if (!letter) throw new Error("Scrisoare inexistentă pentru donația achitată.")
+            const target = publicTargetAmount(letter)
+            const next = Number(letter.collectedAmount) + donorAmount
+            const externallyDone = isExternallyFulfilled(letter)
             await tx.scrisoare.update({
-                where: { id: donation.scrisoare.id },
+                where: { id: letter.id },
                 data: {
                     collectedAmount: { increment: donorAmount },
-                    ...(!externallyDone &&
-                    donation.scrisoare.status === "ACTIV" &&
-                    next >= target
+                    ...(!externallyDone && letter.status === "ACTIV" && next >= target
                         ? { status: "FINANTAT" }
                         : {}),
                 },
             })
             if (externallyDone) {
-                await transferLateDonationToFundInTx(tx, {
-                    letterId: donation.scrisoare.id,
-                    donationId: donation.id,
-                    amount: donorAmount,
+                await recordLateExternalPaymentInTx(tx, {
+                    letterId: letter.id, donationId: donation.id, amount: donorAmount, kind: "cash",
                 })
             }
         }
@@ -107,10 +106,10 @@ export async function fulfillPaidDonation(input: FulfillInput) {
                     },
                 })
                 if (externallyDone) {
-                    await transferLateDonationToFundInTx(tx, {
+                    await recordLateExternalPaymentInTx(tx, {
                         letterId: letter.id,
-                        donationId: `${donation.id}:match`,
-                        amount: matched,
+                        donationId: donation.id,
+                        amount: matched, kind: "matching",
                     })
                 }
             })
