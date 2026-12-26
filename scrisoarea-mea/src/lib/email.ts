@@ -422,3 +422,20 @@ export function sendVolunteerInvitation({to,name,test,idempotencyKey}:{to:string
         <p>Cu drag,<br>Eugen Costachescu<br>Visuri pe hârtie</p></div>`,
     })
 }
+
+
+/** Transactional delivery update. Stable public Impact page; no child photo, personal data or raw media in email. */
+export function sendProofDeliveryEmail({ to, letterId, idempotencyKey }: { to: string; letterId: string; idempotencyKey: string }) {
+    const url = "https://www.visuripehartie.ro/impact/" + encodeURIComponent(letterId)
+    return sendViaResend({
+        to, kind: "PROOF_DELIVERY", subject: "Dorința la care ai contribuit a fost împlinită!",
+        replyTo: SITE_EMAIL, idempotencyKey,
+        html: `<div style="font-family:system-ui,sans-serif;line-height:1.6;color:#1F1F1F;max-width:560px">
+        <h2>O veste bună de la Visuri pe hârtie!</h2>
+        <p>Îți mulțumim din suflet pentru generozitate. Dorința la care ai contribuit a fost împlinită, iar echipa noastră a verificat dovada livrării cadoului.</p>
+        <p>Poți vedea dovada aici, fără să te autentifici:</p>
+        ${buttonHtml(escapeHtml(url), "Vezi dovada livrării")}
+        ${fallbackLinkHtml(escapeHtml(url))}
+        <p>Cu recunoștință,<br>Echipa Visuri pe hârtie</p></div>`,
+    })
+}

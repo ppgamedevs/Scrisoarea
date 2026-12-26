@@ -5,6 +5,7 @@ import { ProofPreview } from "@/components/admin/proof-preview"
 import { isVideoProof } from "@/lib/proof-media"
 import { approveProof, rejectProof } from "@/app/actions/proof-actions"
 import Link from "next/link"
+import { PROOF_NOTICE_PENDING, PROOF_NOTICE_SENT, PROOF_NOTICE_REVIEW } from "@/lib/proof-notification-policy"
 
 export const dynamic = "force-dynamic"
 
@@ -14,6 +15,12 @@ export default async function AdminProofsPage() {
         include: { scrisoare: { include: { institution: true } } },
         orderBy: { createdAt: "asc" },
     })
+
+    const [noticesPending, noticesSent, noticesReview] = await Promise.all([
+        prisma.actionLog.count({ where: { actionType: PROOF_NOTICE_PENDING } }),
+        prisma.actionLog.count({ where: { actionType: PROOF_NOTICE_SENT } }),
+        prisma.actionLog.count({ where: { actionType: PROOF_NOTICE_REVIEW } }),
+    ])
 
     const groups = new Map<string, typeof proofs>()
     for (const proof of proofs) {
@@ -26,6 +33,11 @@ export default async function AdminProofsPage() {
         <div className="space-y-6">
             <h1 className="text-2xl font-bold">Dovezi în Așteptare ({proofs.length})</h1>
 
+            <div className="rounded-lg border bg-white p-4 text-sm">
+                <p className="font-semibold">Notificări donatori după aprobarea dovezii</p>
+                <p>{noticesSent} acceptate de furnizor · {noticesPending} în coadă · {noticesReview} necesită verificare manuală</p>
+                <p className="text-muted-foreground">Aprobă doar dovezi care prezintă cadoul, fără fotografii ale copilului sau informații de identificare. Donatorii primesc linkul public către dovada aprobată.</p>
+            </div>
             <div className="grid gap-8">
                 {[...groups.values()].map((items) => {
                     const letter = items[0].scrisoare
