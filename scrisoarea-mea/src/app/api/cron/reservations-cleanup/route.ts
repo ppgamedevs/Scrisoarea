@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import prisma from "@/lib/prisma"
+import { processProofNotices } from "@/lib/proof-notifications"
 import { log } from "@/lib/logger"
 
 export async function GET(request: Request) {
@@ -20,5 +21,7 @@ export async function GET(request: Request) {
         log(`Cron: Cleaned ${result.count} expired reservations.`, 'INFO')
     }
 
-    return NextResponse.json({ processed: result.count })
+    const proofNotices = secret && process.env.VERCEL_ENV === "production"
+        ? await processProofNotices().catch(() => ({ sent: 0, pending: 0, review: 0, error: true })) : null
+    return NextResponse.json({ proofNotices, processed: result.count })
 }

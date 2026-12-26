@@ -7,6 +7,7 @@ import { applyMatchingToDonation } from "@/lib/matching"
 import { isExternallyFulfilled, publicTargetAmount } from "@/lib/letter-moderation"
 import { recordLateExternalPaymentInTx } from "@/lib/fund"
 import { getStripe } from "@/lib/stripe"
+import { enqueueProofNoticesInTx } from "@/lib/proof-notifications"
 
 const HOLD_MS = 30 * 60 * 1000
 
@@ -116,6 +117,13 @@ export async function fulfillPaidDonation(input: FulfillInput) {
         }
     } catch (error) {
         console.error("[stripe] matching failed", error)
+    }
+
+    if (donation.scrisoareId && input.stripeSessionId.startsWith("cs_live_")) {
+        // A checkout already in flight may settle just after publication. Queue idempotently,
+        // without blocking the paid donation or sending to historical proofs.
+        try { await prisma.$transaction(tx => enqueueProofNoticesInTx(tx, donation.scrisoareId!)) }
+        catch { console.error("[proof-email] late donation queue reconciliation needed", donation.id) }
     }
 
     const email = donation.donorEmail.trim()

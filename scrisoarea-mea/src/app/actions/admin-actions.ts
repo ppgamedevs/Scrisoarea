@@ -1,6 +1,8 @@
 "use server"
 
-import { publicProofUrl } from "@/lib/impact-display"
+import { after } from "next/server"
+import { publishReviewedProofInTx } from "@/lib/publish-reviewed-proof"
+import { processProofNotices } from "@/lib/proof-notifications"
 
 import { revalidatePath } from "next/cache"
 import prisma from "@/lib/prisma"
@@ -207,24 +209,8 @@ export async function deleteScrisoare(id: string, formData: FormData) {
 
 export async function markLetterFulfilled(id: string) {
     await requireAdmin()
-    const letter = await prisma.scrisoare.findUnique({ where: { id }, include: { institution: { select: { disabledAt: true } }, proofs: { where: { moderationStatus: "APPROVED" }, select: { url: true } } } })
-    if (!letter || letter.institution.disabledAt || ["archived", "rejected", "pending_review", "draft"].includes(letter.moderationStatus) || !letter.proofs.some(proof => publicProofUrl(proof.url))) {
-        throw new Error("Închiderea necesită o dovadă de livrare validă și aprobată.")
-    }
-
-    await prisma.scrisoare.update({
-        where: { id },
-        data: {
-            moderationStatus: LetterModeration.FULFILLED,
-            status: "INCHIS",
-            proofApproved: true,
-        },
-    })
-
-    revalidatePath("/admin/scrisori")
-    revalidatePath("/")
-    revalidatePath("/scrisori")
-    revalidatePath(`/scrisori/${letter.slug}`)
-    revalidatePath("/fapte")
-    revalidatePath("/impact")
+    const published = await prisma.$transaction(tx => publishReviewedProofInTx(tx, id))
+    if (!published) throw new Error("Închiderea necesită o dovadă de livrare validă și aprobată și finalizarea moderării.")
+    revalidateLetterViews(id, published.slug)
+    if (published.newlyPublished) after(async () => { await processProofNotices(id).catch(() => console.error("[proof-email] deferred queue processing failed")) })
 }

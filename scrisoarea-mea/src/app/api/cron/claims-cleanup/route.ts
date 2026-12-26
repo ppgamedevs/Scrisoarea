@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import prisma from "@/lib/prisma"
+import { processProofNotices } from "@/lib/proof-notifications"
 import { cleanDeletedPartnerMedia } from "@/lib/partner-media-cleanup"
 import { log } from "@/lib/logger"
 
@@ -22,5 +23,7 @@ export async function GET(request: Request) {
     }
 
     const mediaProcessed = secret && process.env.VERCEL_ENV === "production" ? await cleanDeletedPartnerMedia().catch(() => 0) : 0
-    return NextResponse.json({ processed: result.count, mediaProcessed })
+    const proofNotices = secret && process.env.VERCEL_ENV === "production"
+        ? await processProofNotices().catch(() => ({ sent: 0, pending: 0, review: 0, error: true })) : null
+    return NextResponse.json({ proofNotices, processed: result.count, mediaProcessed })
 }
