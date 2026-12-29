@@ -161,6 +161,7 @@ export default async function AdminScrisoareDetail({
                     mediaType: letter.mediaType,
                     publicCode: letter.publicCode,
                     moderationStatus: letter.moderationStatus,
+                    proofApproved: letter.proofApproved,
                     submittedTargetAmount: submittedTarget,
                     approvedTargetAmount:
                         letter.approvedTargetAmount != null

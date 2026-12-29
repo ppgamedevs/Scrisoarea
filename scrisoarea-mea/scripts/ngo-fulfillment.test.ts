@@ -31,6 +31,8 @@ test("existing fully funded approved letters enter the NGO queue", () => {
     assert.equal(isNgoQueueLetter({ ...funded, status: "ACTIV" }), true)
     assert.equal(isNgoQueueLetter({ ...funded, fulfillmentClaims: [{ status: "SHIPPED" }] }), false)
     assert.equal(isNgoQueueLetter({ ...funded, moderationStatus: "externally_fulfilled", status: "EXTERN_FULFILLED" }), false)
+    assert.equal(isNgoQueueLetter({ ...funded, proofApproved: true, status: "ACTIV", moderationStatus: "approved" }), false)
+    assert.equal(isNgoQueueLetter({ ...funded, proofApproved: true, status: "INCHIS", moderationStatus: "fulfilled" }), false)
 })
 
 test("queue filters follow operational stages", () => {

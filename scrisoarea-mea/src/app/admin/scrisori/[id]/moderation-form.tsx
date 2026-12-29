@@ -40,6 +40,7 @@ type LetterProps = {
     mediaType: string
     publicCode: string
     moderationStatus: string
+    proofApproved: boolean
     submittedTargetAmount: number
     approvedTargetAmount: number | null
     createdAt: string
@@ -385,6 +386,15 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
                         >
                             Salvează modificările
                         </Button>
+                        {letter.proofApproved || letter.moderationStatus === "fulfilled" || letter.moderationStatus === "externally_fulfilled" ? (
+                            <p className="text-sm text-emerald-800">
+                                Dovada este aprobată. Scrisoarea rămâne la Îndeplinite.
+                            </p>
+                        ) : letter.moderationStatus === "approved" ? (
+                            <p className="text-sm text-slate-600">
+                                Scrisoarea este deja publicată. Folosește salvarea pentru modificări.
+                            </p>
+                        ) : (
                             <Button
                             className="w-full bg-green-600 hover:bg-green-700"
                             disabled={pending}
@@ -396,7 +406,9 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
                         >
                             Aprobă & Publică
                         </Button>
+                        )}
 
+                        {letter.proofApproved || letter.moderationStatus === "fulfilled" || letter.moderationStatus === "externally_fulfilled" ? null : (
                         <div className="pt-4 border-t space-y-2">
                             <Label className="text-xs">Motiv respingere (obligatoriu)</Label>
                             <div className="flex gap-2">
@@ -418,6 +430,7 @@ export default function AdminLetterModerationForm({ letter }: { letter: LetterPr
                                 </Button>
                             </div>
                         </div>
+                        )}
                     </div>
                 </div>
             </div>

@@ -3,12 +3,14 @@ import { publicTargetAmount } from "@/lib/letter-moderation"
 import { FundTxType } from "@/lib/fund"
 import { fundedContributorName, isNgoQueueLetter } from "@/lib/ngo-fulfillment"
 import { FundedLetterCard, type FundedLetterCardData } from "@/components/admin/funded-letter-card"
+import { republishReopenedApprovedProofs } from "@/lib/publish-reviewed-proof"
 
 function formatDay(value?: Date | null) {
     return value ? value.toLocaleDateString("ro-RO") : null
 }
 
 export async function FundedLettersPanel() {
+    await republishReopenedApprovedProofs()
     const letters = await prisma.scrisoare.findMany({
         where: {
             moderationStatus: { in: ["approved", "fulfilled"] },
@@ -93,6 +95,7 @@ export async function FundedLettersPanel() {
 }
 
 export async function countFundedQueue() {
+    await republishReopenedApprovedProofs()
     const letters = await prisma.scrisoare.findMany({
         where: { moderationStatus: { in: ["approved", "fulfilled"] } },
         include: {

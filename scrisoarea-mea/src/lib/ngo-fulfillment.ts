@@ -87,8 +87,7 @@ export function isNgoQueueLetter(letter: FulfillmentLetter & {
     fulfillmentClaims?: { status?: string | null }[] | null
 }) {
     if (!isNgoFulfillmentEligible(letter)) return false
-    if (letter.proofApproved && letter.moderationStatus === "fulfilled") return false
-    if (letter.status === "INCHIS" && letter.proofApproved) return false
+    if (letter.proofApproved) return false
     return true
 }
 

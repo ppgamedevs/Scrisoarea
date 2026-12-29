@@ -131,6 +131,8 @@ export async function approveProof(proofId: string) {
     processAfterReview(proof.scrisoareId, published)
 
     revalidatePath("/admin/proofs")
+    revalidatePath("/admin/scrisori")
+    revalidatePath(`/admin/scrisori/${proof.scrisoareId}`)
     revalidatePath(`/partner/scrisori/${proof.scrisoareId}/proof`)
     revalidatePath("/impact")
     revalidatePath(`/impact/${proof.scrisoareId}`)

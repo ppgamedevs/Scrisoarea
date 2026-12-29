@@ -116,6 +116,13 @@ export async function approveScrisoare(id: string, formData?: FormData) {
 
     const letter = await prisma.scrisoare.findUnique({ where: { id } })
     if (!letter) throw new Error("Scrisoare inexistentă")
+    if (
+        letter.proofApproved ||
+        letter.moderationStatus === LetterModeration.FULFILLED ||
+        letter.moderationStatus === LetterModeration.EXTERNALLY_FULFILLED
+    ) {
+        return { error: "Scrisoarea are dovada aprobată și rămâne la Îndeplinite." }
+    }
 
     const items = parseWishlistItems(letter.items)
     const approvedTarget =
@@ -128,11 +135,13 @@ export async function approveScrisoare(id: string, formData?: FormData) {
     })
     if (error) return { error }
 
+    const keepOperationalStatus = ["FINANTAT", "IN_ACHIZITIE", "EXPEDIATA", "LIVRAT", "INCHIS", "FINALIZAT", "EXTERN_FULFILLED"].includes(letter.status)
+
     await prisma.scrisoare.update({
         where: { id },
         data: {
             moderationStatus: LetterModeration.APPROVED,
-            status: "ACTIV",
+            status: keepOperationalStatus ? letter.status : "ACTIV",
             targetAmount: approvedTarget!,
             approvedTargetAmount: approvedTarget!,
             approvedAt: new Date(),
@@ -153,6 +162,18 @@ export async function rejectScrisoare(id: string, reason: string) {
     const session = await requireAdmin()
     const trimmed = reason?.trim()
     if (!trimmed) throw new Error("Motivul respingerii este obligatoriu.")
+
+    const current = await prisma.scrisoare.findUnique({
+        where: { id },
+        select: { proofApproved: true, moderationStatus: true },
+    })
+    if (
+        current?.proofApproved ||
+        current?.moderationStatus === LetterModeration.FULFILLED ||
+        current?.moderationStatus === LetterModeration.EXTERNALLY_FULFILLED
+    ) {
+        throw new Error("Scrisoarea îndeplinită nu poate fi respinsă.")
+    }
 
     await prisma.scrisoare.update({
         where: { id },

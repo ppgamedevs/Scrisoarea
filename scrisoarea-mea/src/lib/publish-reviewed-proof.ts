@@ -1,7 +1,23 @@
 import "server-only"
 import type { Prisma } from "@prisma/client"
+import prisma from "@/lib/prisma"
 import { publicProofUrl } from "@/lib/impact-display"
 import { enqueueProofNoticesInTx } from "@/lib/proof-notifications"
+
+/** Restore letters whose approved proof was later reopened by moderation republish. */
+export async function republishReopenedApprovedProofs() {
+    const letters = await prisma.scrisoare.findMany({
+        where: {
+            proofApproved: true,
+            moderationStatus: "approved",
+            institution: { disabledAt: null },
+        },
+        select: { id: true },
+    })
+    for (const letter of letters) {
+        await prisma.$transaction((tx) => publishReviewedProofInTx(tx, letter.id))
+    }
+}
 
 /** Finalize only after every uploaded file has been reviewed and at least one approved, usable proof exists. */
 export async function publishReviewedProofInTx(tx: Prisma.TransactionClient, letterId: string) {
