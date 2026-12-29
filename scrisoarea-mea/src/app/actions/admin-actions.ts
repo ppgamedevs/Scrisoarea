@@ -1,5 +1,9 @@
 "use server"
 
+import { after } from "next/server"
+import { publishReviewedProofInTx } from "@/lib/publish-reviewed-proof"
+import { processProofNotices } from "@/lib/proof-notifications"
+
 import { revalidatePath } from "next/cache"
 import prisma from "@/lib/prisma"
 import { redirect } from "next/navigation"
@@ -205,16 +209,8 @@ export async function deleteScrisoare(id: string, formData: FormData) {
 
 export async function markLetterFulfilled(id: string) {
     await requireAdmin()
-
-    await prisma.scrisoare.update({
-        where: { id },
-        data: {
-            moderationStatus: LetterModeration.FULFILLED,
-            status: "INCHIS",
-            proofApproved: true,
-        },
-    })
-
-    revalidatePath("/admin/scrisori")
-    revalidatePath("/impact")
+    const published = await prisma.$transaction(tx => publishReviewedProofInTx(tx, id))
+    if (!published) throw new Error("Închiderea necesită o dovadă de livrare validă și aprobată și finalizarea moderării.")
+    revalidateLetterViews(id, published.slug)
+    if (published.newlyPublished) after(async () => { await processProofNotices(id).catch(() => console.error("[proof-email] deferred queue processing failed")) })
 }

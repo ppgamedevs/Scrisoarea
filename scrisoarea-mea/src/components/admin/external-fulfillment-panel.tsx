@@ -28,7 +28,7 @@ export function ExternalFulfillmentPanel({ preview }: { preview: Preview }) {
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 Această dorință este deja marcată ca <strong>îndeplinită extern</strong>.
                 {preview.collected > 0 ? (
-                    <span> Suma de {formatCurrency(preview.collected)} a fost transferată în Fondul pentru alte dorințe.</span>
+                    <span> Verifică decontul și registrul fondului. Sumele rămân rezervate până la dovada aprobată și verificarea plăților și a acordului donatorilor; nu sunt transferate automat.</span>
                 ) : null}
             </div>
         )
@@ -107,17 +107,16 @@ export function ExternalFulfillmentPanel({ preview }: { preview: Preview }) {
                                 <strong>Deja donați:</strong> {formatCurrency(preview.collected)}
                             </p>
                             <p>
-                                <strong>Transfer în fond:</strong> {formatCurrency(preview.collected)}
+                                <strong>Transfer imediat în fond:</strong> {formatCurrency(0)}
                             </p>
                         </div>
                         <p className="text-sm text-slate-700 leading-relaxed">
                             {preview.collected > 0 ? (
                                 <>
                                     Această dorință are deja {formatCurrency(preview.collected)} donați.
-                                    Dacă o marchezi ca îndeplinită extern,{" "}
-                                    {formatCurrency(preview.collected)} vor fi transferați în Fondul
-                                    pentru alte dorințe. Această acțiune trebuie să rămână în istoricul
-                                    financiar.
+                                    Marcarea oprește donațiile noi, dar nu mută banii. După dovada verificată,
+                                    înregistrează costul real suportat de asociație (0 lei dacă a fost acoperit integral extern)
+                                    și documentul justificativ în decont. Doar plățile eligibile cu acord explicit pot fi redirecționate.
                                 </>
                             ) : (
                                 <>

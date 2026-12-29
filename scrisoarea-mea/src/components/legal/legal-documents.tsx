@@ -43,7 +43,7 @@ export function LegalDocument({
         <article className={articleClass}>
             {showTitle ? <h1>{LEGAL_DOCS[doc].title}</h1> : null}
             <p className="text-base text-slate-500">Platforma „Visuri pe hartie”</p>
-            <p><strong>Ultima actualizare:</strong> 5 februarie 2026</p>
+            <p><strong>Ultima actualizare:</strong> 25 decembrie 2026</p>
             {doc === "termeni" ? <TermsBody onOpen={onOpen} /> : null}
             {doc === "confidentialitate" ? <PrivacyBody onOpen={onOpen} /> : null}
             {doc === "cookies" ? <CookiesBody /> : null}
@@ -104,15 +104,12 @@ function TermsBody({ onOpen }: { onOpen?: (doc: LegalDoc) => void }) {
             <ul>
                 <li>voluntare;</li>
                 <li>nerambursabile;</li>
-                <li>direcționate exclusiv către scopul afișat.</li>
+                <li>direcționate către cadoul solicitat și, pentru surplusul neutilizat, către alte dorințe verificate doar conform acordului expres al donatorului.</li>
             </ul>
             <p>Visuri pe hartie nu reține comisioane din donațiile pentru dorințe.</p>
             <p>Contribuțiile pentru susținerea funcționării platformei (ex. „Susține platforma”) sunt opționale și clar separate de donațiile către copii.</p>
             <p>
-                Dacă o dorință este îndeplinită direct în afara fluxului de donații al platformei, după ce au existat
-                deja contribuții financiare, sumele strânse nu se pierd: sunt transferate în Fondul pentru alte dorințe
-                și folosite exclusiv pentru alte nevoi verificate. Transferurile sunt înregistrate separat de donațiile
-                originale și pot fi consultate public pe pagina Fondului pentru alte dorințe.
+                Suma țintă este o estimare pentru cadoul solicitat. Donațiile pot continua și după atingerea țintei, până la închiderea scrisorii după verificarea dovezii. După achiziție și confirmarea livrării, surplusul real neutilizat poate fi transferat în Fondul pentru alte dorințe numai pentru contribuțiile al căror donator a acceptat explicit această regulă. Sumele fără acest acord rămân rezervate scopului inițial. Dacă dorința a fost îndeplinită extern sau nu mai poate fi realizată, orice redirecționare respectă acordul donatorului. Transferurile sunt înregistrate separat de donațiile originale și incluse în raportul public de transparență.
             </p>
 
             <h3>7. Îndeplinirea personală a dorințelor</h3>

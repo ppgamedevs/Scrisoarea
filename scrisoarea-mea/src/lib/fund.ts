@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client"
 import prisma from "@/lib/prisma"
-import { publicTargetAmount } from "@/lib/letter-moderation"
+import { isExternallyFulfilled, publicTargetAmount } from "@/lib/letter-moderation"
+import { SURPLUS_TRANSFER_TYPE } from "@/lib/surplus-policy"
 
 export const GENERAL_FUND_SLUG = "fondul-pentru-alte-dorinte"
 export const GENERAL_FUND_NAME = "Fondul pentru alte dorințe"
@@ -9,6 +10,7 @@ export const FundTxType = {
     EXTERNAL_FULFILLMENT_TRANSFER: "external_fulfillment_transfer",
     FUND_ALLOCATION_TO_LETTER: "fund_allocation_to_letter",
     LATE_DONATION_TRANSFER: "late_donation_transfer",
+    VERIFIED_DELIVERY_SURPLUS: SURPLUS_TRANSFER_TYPE,
 } as const
 
 export type FundTxTypeValue = (typeof FundTxType)[keyof typeof FundTxType]
@@ -22,6 +24,7 @@ export const FUND_TX_LABELS: Record<string, string> = {
     external_fulfillment_transfer: "Transfer din dorință îndeplinită extern",
     fund_allocation_to_letter: "Alocat unei alte dorințe",
     late_donation_transfer: "Donație finalizată după îndeplinirea externă",
+    [SURPLUS_TRANSFER_TYPE]: "Surplus după livrare verificată",
 }
 
 export async function ensureGeneralFund() {
@@ -92,6 +95,14 @@ export async function getFundAllocatedToLetter(letterId: string) {
     return Number(agg._sum.amount || 0)
 }
 
+export async function getSurplusTransferredFromLetter(letterId: string) {
+    const agg = await prisma.fundTransaction.aggregate({
+        where: { sourceLetterId: letterId, type: SURPLUS_TRANSFER_TYPE, direction: FundDirection.IN },
+        _sum: { amount: true },
+    })
+    return Number(agg._sum.amount || 0)
+}
+
 export async function getSettledDonatedAmount(letterId: string) {
     const letter = await prisma.scrisoare.findUnique({
         where: { id: letterId },
@@ -102,6 +113,10 @@ export async function getSettledDonatedAmount(letterId: string) {
 
 type TxClient = Prisma.TransactionClient
 
+/** Mark an externally provided gift; funds remain restricted until the same proof-and-cost
+ *  settlement used for other wishes validates each cash payment and its explicit consent.
+ *  Historic external transfers are never repaired from a gross collected balance.
+ */
 export async function markExternallyFulfilledInTx(
     tx: TxClient,
     input: {
@@ -113,77 +128,19 @@ export async function markExternallyFulfilledInTx(
 ) {
     const letter = await tx.scrisoare.findUnique({
         where: { id: input.letterId },
-        include: { institution: { select: { publicName: true, name: true } } },
+        include: { institution: { select: { disabledAt: true } } },
     })
     if (!letter) throw new Error("Scrisoare inexistentă.")
+    if (isExternallyFulfilled(letter)) return { letter, transferred: 0, alreadyDone: true as const }
+    if (letter.institution.disabledAt || letter.moderationStatus !== "approved" || letter.proofApproved ||
+        !["ACTIV", "FINANTAT", "IN_ACHIZITIE", "EXPEDIATA", "LIVRAT"].includes(letter.status)) {
+        throw new Error("Doar o dorință aprobată, fără dovadă finală, poate fi marcată ca îndeplinită extern.")
+    }
 
     const target = publicTargetAmount(letter)
     const collected = Number(letter.collectedAmount)
-    const alreadyMarked =
-        letter.moderationStatus === "externally_fulfilled" ||
-        letter.status === "EXTERN_FULFILLED" ||
-        Boolean(letter.externallyFulfilledAt)
-
-    const fund = await tx.fund.upsert({
-        where: { slug: GENERAL_FUND_SLUG },
-        update: {},
-        create: {
-            slug: GENERAL_FUND_SLUG,
-            name: GENERAL_FUND_NAME,
-            description:
-                "Banii redirecționați din dorințe îndeplinite extern, folosiți exclusiv pentru alte nevoi verificate.",
-        },
-    })
-
-    const wishLabel = `Dorința lui ${letter.childFirstName}`
-    const publicNote =
-        collected > 0
-            ? `${formatRon(collected)} transferați din dorința «${wishLabel}». Dorința a fost îndeplinită direct de un donator.`
-            : `Dorința «${wishLabel}» a fost îndeplinită extern, fără sumă de transferat.`
-
-    const idempotencyKey = `external_fulfillment:${letter.id}`
-
-    // Repair path: status set earlier but ledger row missing (e.g. schema race).
-    if (alreadyMarked) {
-        if (collected <= 0) {
-            return { letter, transferred: 0, alreadyDone: true as const }
-        }
-        const existing = await tx.fundTransaction.findUnique({
-            where: { idempotencyKey },
-        })
-        if (existing) {
-            return { letter, transferred: 0, alreadyDone: true as const }
-        }
-        await tx.fundTransaction.create({
-            data: {
-                fundId: fund.id,
-                type: FundTxType.EXTERNAL_FULFILLMENT_TRANSFER,
-                direction: FundDirection.IN,
-                amount: collected,
-                sourceLetterId: letter.id,
-                note: input.note?.trim() || "Reparare transfer lipsă",
-                publicNote,
-                createdById: input.adminId,
-                idempotencyKey,
-            },
-        })
-        await tx.actionLog.create({
-            data: {
-                actorType: "ADMIN",
-                actorId: input.adminId,
-                actionType: "LETTER_EXTERNALLY_FULFILLED_REPAIR",
-                targetType: "SCRISOARE",
-                targetId: letter.id,
-                metadata: JSON.stringify({ transferred: collected, collected, repaired: true }),
-            },
-        })
-        return { letter, transferred: collected, alreadyDone: false as const }
-    }
-
     if (collected >= target && collected > 0 && !input.confirmFullyFunded) {
-        throw new Error(
-            "FULLY_FUNDED_WARNING: Dorința este deja complet finanțată. Confirmă explicit dacă vrei totuși îndeplinire externă."
-        )
+        throw new Error("FULLY_FUNDED_WARNING: Dorința este deja complet finanțată. Confirmă explicit dacă vrei totuși îndeplinire externă.")
     }
 
     await tx.scrisoare.update({
@@ -197,40 +154,6 @@ export async function markExternallyFulfilledInTx(
         },
     })
 
-    let transferred = 0
-    if (collected > 0) {
-        const existing = await tx.fundTransaction.findUnique({
-            where: { idempotencyKey },
-        })
-        if (existing) {
-            return { letter, transferred: 0, alreadyDone: true as const }
-        }
-        try {
-            await tx.fundTransaction.create({
-                data: {
-                    fundId: fund.id,
-                    type: FundTxType.EXTERNAL_FULFILLMENT_TRANSFER,
-                    direction: FundDirection.IN,
-                    amount: collected,
-                    sourceLetterId: letter.id,
-                    note: input.note?.trim() || null,
-                    publicNote,
-                    createdById: input.adminId,
-                    idempotencyKey,
-                },
-            })
-            transferred = collected
-        } catch (e) {
-            if (
-                e instanceof Prisma.PrismaClientKnownRequestError &&
-                e.code === "P2002"
-            ) {
-                return { letter, transferred: 0, alreadyDone: true as const }
-            }
-            throw e
-        }
-    }
-
     await tx.actionLog.create({
         data: {
             actorType: "ADMIN",
@@ -239,15 +162,12 @@ export async function markExternallyFulfilledInTx(
             targetType: "SCRISOARE",
             targetId: letter.id,
             metadata: JSON.stringify({
-                transferred,
-                collected,
-                target,
-                note: input.note?.trim() || null,
+                transferred: 0, collected, target, note: input.note?.trim() || null,
+                requiresVerifiedDeliverySettlement: true,
             }),
         },
     })
-
-    return { letter, transferred, alreadyDone: false as const }
+    return { letter, transferred: 0, alreadyDone: false as const }
 }
 
 export async function allocateFundToLetterInTx(
@@ -372,61 +292,39 @@ export async function allocateFundToLetterInTx(
     return { amount, remainingAfter: Math.max(0, remaining - amount) }
 }
 
-/** If a donation settles after external fulfillment, move it into the fund. */
-export async function transferLateDonationToFundInTx(
+/** Keep late funds attached to the original wish; record the need for review.
+ *  The verified delivery settlement checks Stripe, cost, and consent before crediting the fund.
+ *  Matching is not donor cash and is never automatically transferred.
+ */
+export async function recordLateExternalPaymentInTx(
     tx: TxClient,
-    input: { letterId: string; donationId: string; amount: number }
+    input: { letterId: string; donationId: string; amount: number; kind: "cash" | "matching" }
 ) {
-    const amount = Number(input.amount)
-    if (!(amount > 0)) return
-
-    const letter = await tx.scrisoare.findUnique({
-        where: { id: input.letterId },
-        select: {
-            id: true,
-            childFirstName: true,
-            moderationStatus: true,
-            status: true,
-            externallyFulfilledAt: true,
+    if (!Number.isFinite(input.amount) || input.amount <= 0) return
+    const actionType = input.kind === "cash" ? "LATE_EXTERNAL_CASH_HELD" : "LATE_EXTERNAL_MATCH_HELD"
+    const existing = await tx.actionLog.findFirst({ where: { actionType, targetId: input.donationId } })
+    if (existing) return
+    await tx.actionLog.create({
+        data: {
+            actorType: "SYSTEM", actorId: "stripe",
+            actionType,
+            targetType: "Donation",
+            targetId: input.donationId,
+            metadata: JSON.stringify({ letterId: input.letterId, amountBani: Math.round(input.amount * 100), currency: "RON", transferred: 0, requiresVerifiedDeliverySettlement: true }),
         },
     })
-    if (!letter) return
-    if (
-        letter.moderationStatus !== "externally_fulfilled" &&
-        letter.status !== "EXTERN_FULFILLED" &&
-        !letter.externallyFulfilledAt
-    ) {
-        return
-    }
+}
 
-    const fund = await tx.fund.upsert({
-        where: { slug: GENERAL_FUND_SLUG },
-        update: {},
-        create: {
-            slug: GENERAL_FUND_SLUG,
-            name: GENERAL_FUND_NAME,
-            description:
-                "Banii redirecționați din dorințe îndeplinite extern, folosiți exclusiv pentru alte nevoi verificate.",
+export async function getLegacyExternalTransferredFromLetter(letterId: string) {
+    const agg = await prisma.fundTransaction.aggregate({
+        where: {
+            sourceLetterId: letterId,
+            type: { in: [FundTxType.EXTERNAL_FULFILLMENT_TRANSFER, FundTxType.LATE_DONATION_TRANSFER] },
+            direction: FundDirection.IN,
         },
+        _sum: { amount: true },
     })
-
-    const wishLabel = `Dorința lui ${letter.childFirstName}`
-    try {
-        await tx.fundTransaction.create({
-            data: {
-                fundId: fund.id,
-                type: FundTxType.LATE_DONATION_TRANSFER,
-                direction: FundDirection.IN,
-                amount,
-                sourceLetterId: letter.id,
-                publicNote: `${formatRon(amount)} dintr-o donație finalizată după îndeplinirea externă a dorinței «${wishLabel}»`,
-                idempotencyKey: `late_donation:${input.donationId}`,
-            },
-        })
-    } catch (e) {
-        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return
-        throw e
-    }
+    return Number(agg._sum.amount || 0)
 }
 
 function formatRon(amount: number) {

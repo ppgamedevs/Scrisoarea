@@ -70,10 +70,10 @@ export function StickyDonationBar({
             <div className="mx-auto flex max-w-6xl items-center gap-3">
                 <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-foreground">
-                        {eligible ? formatCurrency(remainingAmount) : statusLabel}
+                        {eligible ? (remainingAmount > 0 ? formatCurrency(remainingAmount) : "Ținta atinsă") : statusLabel}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
-                        {eligible ? "mai sunt necesari" : "donațiile nu sunt disponibile"}
+                        {eligible ? (remainingAmount > 0 ? "mai sunt necesari" : "poți dona în continuare") : "donațiile nu sunt disponibile"}
                     </p>
                 </div>
                 {eligible ? (

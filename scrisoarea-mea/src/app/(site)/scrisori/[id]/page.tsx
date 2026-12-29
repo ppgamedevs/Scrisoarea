@@ -19,12 +19,12 @@ import { Sparkles, Heart } from "lucide-react"
 import { canManageLetter } from "@/lib/permissions"
 import {
     LetterModeration,
-    isApprovedPublic,
     isExternallyFulfilled,
     normalizeModerationStatus,
     publicTargetAmount,
 } from "@/lib/letter-moderation"
-import { getFundAllocatedToLetter } from "@/lib/fund"
+import { getFundAllocatedToLetter, getSurplusTransferredFromLetter, getLegacyExternalTransferredFromLetter } from "@/lib/fund"
+import { acceptsMoneyDonation } from "@/lib/surplus-policy"
 import { parseWishlistItems, publicItemPrice } from "@/lib/letter-items"
 import {
     institutionPublicDisplayName,
@@ -39,8 +39,8 @@ import { isNewLetter } from "@/lib/new-letter"
 import { StickyDonationBar } from "@/components/letters/sticky-donation-bar"
 import { LetterBackLink } from "@/components/letters/letter-back-link"
 import { ImpactProof } from "@/components/impact/impact-proof"
-import { publicProofUrl } from "@/lib/impact-display"
-import { DONATION_BLOCKED_STATUSES, publicFulfillmentLabel } from "@/lib/ngo-fulfillment"
+import { hasVerifiedPublicImpactProof, publicProofUrl } from "@/lib/impact-display"
+import { publicFulfillmentLabel } from "@/lib/ngo-fulfillment"
 
 export const revalidate = 3600
 
@@ -169,7 +169,11 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
     }
 
     const externallyFulfilled = isExternallyFulfilled(letter)
-    const fundAllocated = await getFundAllocatedToLetter(letter.id)
+    const [fundAllocated, surplusTransferred, legacyExternalTransferred] = await Promise.all([
+        getFundAllocatedToLetter(letter.id), getSurplusTransferredFromLetter(letter.id),
+        externallyFulfilled ? getLegacyExternalTransferredFromLetter(letter.id) : Promise.resolve(0),
+    ])
+    const externalTransferred = surplusTransferred + legacyExternalTransferred
 
     const jsonLd = generateLetterSchema({
         ...letter,
@@ -218,6 +222,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
     const approvedProofs = letter.proofs.filter(
         (proof) => proof.moderationStatus === "APPROVED" && publicProofUrl(proof.url)
     )
+    const verifiedProof = hasVerifiedPublicImpactProof(letter)
     const ownsShipment = Boolean(
         inDelivery &&
         session?.email &&
@@ -225,17 +230,12 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
     )
 
     const totalOccupied = paid + reserved
-    const remaining = Math.max(0, target - totalOccupied)
-    const percentage = target > 0 ? Math.min(100, Math.round((totalOccupied / target) * 100)) : 0
+    const remaining = Math.max(0, target - paid)
+    const percentage = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0
     const isFullyFunded =
         !externallyFulfilled &&
         (totalOccupied >= target || letter.status === "FINANTAT" || letter.status === "INCHIS")
-    const isDonationDisabled =
-        externallyFulfilled ||
-        Boolean(letter.institution.disabledAt) ||
-        !isApprovedPublic(letter.moderationStatus) ||
-        isFullyFunded ||
-        (DONATION_BLOCKED_STATUSES as readonly string[]).includes(letter.status)
+    const isDonationDisabled = !acceptsMoneyDonation(letter)
     const directDonations = Math.max(0, paid - fundAllocated)
     const isVideo = letter.mediaType === 'VIDEO'
 
@@ -244,16 +244,14 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
     const donationEligible =
         !isManaging &&
         !isPartnerLoggedIn &&
-        !isDonationDisabled &&
-        !isFullyFunded &&
-        !activeClaim
+        !isDonationDisabled
     const stickyStatus = externallyFulfilled
         ? "Îndeplinită extern"
-        : activeClaim && !ownsReservation
-          ? "Rezervată"
-          : isFullyFunded || isDonationDisabled
-            ? "Donații închise"
-            : "Disponibilă"
+        : isDonationDisabled
+          ? "Donații închise"
+          : paid >= target
+            ? "Ținta atinsă"
+            : activeClaim && !ownsReservation ? "Rezervată" : "Disponibilă"
 
     return (
         <main className="min-h-screen bg-background pb-[calc(var(--sticky-cta-offset,5.5rem)+1rem)] font-sans lg:pb-20">
@@ -276,7 +274,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                             </Badge>
                         )}
                         {!externallyFulfilled && publicFulfillmentLabel(letter) && (
-                            <Badge className="bg-emerald-100 text-emerald-800 border-none flex gap-1 items-center">
+                            <Badge className={`${verifiedProof ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"} border-none flex gap-1 items-center`}>
                                 <Sparkles className="w-3 h-3" /> {publicFulfillmentLabel(letter)}
                             </Badge>
                         )}
@@ -327,7 +325,9 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                             <div>
                                 <p className="text-[.68rem] font-bold uppercase tracking-[.16em] text-primary">Progresul donației</p>
                                 <p className="text-lg font-black text-foreground">{formatCurrency(remaining)} rămași</p>
-                                <p className="text-xs text-muted-foreground">{formatCurrency(totalOccupied)} strânși din {formatCurrency(target)}</p>
+                                <p className="text-xs text-muted-foreground">{formatCurrency(paid)} strânși din {formatCurrency(target)}</p>
+                                {paid > target && !verifiedProof && <p className="mt-1 text-xs text-muted-foreground">{formatCurrency(paid - target)} peste ținta estimată; surplusul real se stabilește după achiziție.</p>}
+                                {surplusTransferred > 0 && <p className="mt-1 text-xs text-primary">{formatCurrency(surplusTransferred)} transferați în Fondul pentru alte dorințe după livrare.</p>}
                             </div>
                             <span className="text-sm font-bold text-primary">{percentage}%</span>
                         </div>
@@ -446,7 +446,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                 <section className="hidden lg:block">
                                 <div className="mb-4 flex items-end justify-between">
                                     <div>
-                                        <span className="text-3xl font-black text-slate-900 md:text-4xl">{formatCurrency(totalOccupied)}</span>
+                                        <span className="text-3xl font-black text-slate-900 md:text-4xl">{formatCurrency(paid)}</span>
                                         <span className="mt-1 block text-sm font-medium text-slate-500">strânși din {formatCurrency(target)}</span>
                                     </div>
                                     {percentage >= 100 ? (
@@ -470,10 +470,9 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                         </p>
                                         {paid > 0 ? (
                                             <p className="leading-relaxed">
-                                                Înainte ca dorința să fie îndeplinită, comunitatea contribuise cu{" "}
-                                                {formatCurrency(paid)}. Această sumă a fost transferată în Fondul
-                                                pentru alte dorințe, unde va fi folosită pentru alte nevoi
-                                                verificate.
+                                                Pentru această dorință au fost înregistrate contribuții de {formatCurrency(paid)}.
+                                                {externalTransferred > 0 ? <> Registrul indică {formatCurrency(externalTransferred)} transferați în Fondul pentru alte dorințe.</> : <> Nu există încă un transfer înregistrat în fond.</>}
+                                                {" "}Doar sumele neutilizate, verificate și eligibile conform acordului donatorului pot ajuta alte dorințe.
                                             </p>
                                         ) : null}
                                         <Link
@@ -525,7 +524,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                     </div>
                                 )}
 
-                                {((!isDonationDisabled && !isFullyFunded) || ownsReservation || ownsShipment) && (
+                                {((!isDonationDisabled && !isFullyFunded && letter.status === "ACTIV") || ownsReservation || ownsShipment) && (
                                     <div className="lg:mb-6 lg:border-b lg:border-slate-100 lg:pb-6">
                                         <FulfillmentModule
                                             scrisoareId={letter.id}
@@ -583,24 +582,23 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                     </div>
                                 ) : (
                                     <>
-                                        {activeClaim && !letterClosed ? (
-                                            ownsReservation ? null : (
-                                            <div className="text-center text-sm text-amber-700 bg-amber-50 p-4 rounded-xl border border-amber-100">
-                                                <p className="font-medium">O familie minunată pregătește acest pachet.</p>
-                                                <p className="opacity-80 mt-1">Donațiile sunt oprite temporar.</p>
+                                        {activeClaim && !letterClosed && !ownsReservation ? (
+                                            <div className="text-center text-sm text-amber-900 bg-amber-50 p-4 rounded-xl border border-amber-100">
+                                                <p className="font-medium">O familie pregătește acest pachet.</p>
+                                                {!isDonationDisabled && <p className="mt-1">Poți contribui în continuare. Orice sumă nefolosită pentru cadou ajută alte dorințe, conform acordului tău.</p>}
                                             </div>
-                                            )
-                                        ) : (
-                                            <>
+                                        ) : null}
                                                 {isDonationDisabled ? (
                                                     <div className="bg-slate-50 p-8 rounded-xl text-center text-slate-500 border border-slate-200 space-y-2">
                                                         <Heart className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                                                         <p>
                                                             {externallyFulfilled
                                                                 ? "Donațiile sunt închise — dorința a fost îndeplinită extern."
-                                                                : publicFulfillmentLabel(letter)
-                                                                  ? `${publicFulfillmentLabel(letter)}. Donațiile sunt închise.`
-                                                                  : "Această dorință a fost îndeplinită sau închisă."}
+                                                                : verifiedProof
+                                                                  ? "Dorința a fost îndeplinită cu dovadă verificată."
+                                                                  : publicFulfillmentLabel(letter)
+                                                                    ? `${publicFulfillmentLabel(letter)}. Așteptăm dovada livrării, pe care o vom publica după verificare.`
+                                                                    : "Donațiile pentru această dorință sunt închise."}
                                                         </p>
                                                         {externallyFulfilled ? (
                                                             <Link
@@ -620,15 +618,13 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                     <DonationModule
                                                         scrisoareId={letter.id}
                                                         remainingAmount={remaining}
-                                                        isFullyFunded={isFullyFunded}
+                                                        isFullyFunded={paid >= target}
                                                         userEmail={session?.email}
                                                         userRole={session?.role}
                                                     />
                                                         </div>
                                                     </section>
                                                 )}
-                                            </>
-                                        )}
                                     </>
                                 )}
 
@@ -644,7 +640,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                 remainingAmount={remaining}
                 eligible={donationEligible}
                 statusLabel={stickyStatus}
-                ctaLabel="Îndeplinește dorința"
+                ctaLabel={paid >= target ? "Donează" : "Îndeplinește dorința"}
             />
         </main>
     )

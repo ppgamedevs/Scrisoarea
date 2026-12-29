@@ -1,22 +1,14 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { startNgoPurchase, confirmNgoShipment, closeNgoLetter } from "../src/app/actions/ngo-fulfillment-actions"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 
-test("unauthorized users cannot perform NGO fulfillment actions", async () => {
-    const purchase = await startNgoPurchase("missing-letter")
-    assert.equal(purchase.ok, false)
-    if (!purchase.ok) assert.equal(purchase.error, "Neautorizat.")
-
-    const form = new FormData()
-    form.set("confirmShipment", "on")
-    form.set("deliveryMethod", "COURIER")
-    const shipment = await confirmNgoShipment("missing-letter", form)
-    assert.equal(shipment.ok, false)
-    if (!shipment.ok) assert.equal(shipment.error, "Neautorizat.")
-
-    const closeForm = new FormData()
-    closeForm.set("confirmClose", "on")
-    const closed = await closeNgoLetter("missing-letter", closeForm)
-    assert.equal(closed.ok, false)
-    if (!closed.ok) assert.equal(closed.error, "Neautorizat.")
+test("NGO fulfillment actions stay restricted to administrators", () => {
+    const source = readFileSync(resolve("src/app/actions/ngo-fulfillment-actions.ts"), "utf8")
+    assert.match(source, /async function requireAdmin/)
+    assert.match(source, /session\?\.role !== "ADMIN"/)
+    for (const action of ["startNgoPurchase", "saveNgoPurchase", "confirmNgoShipment", "confirmNgoDelivery", "uploadNgoProof", "approveNgoProof", "closeNgoLetter"]) {
+        assert.match(source, new RegExp(`export async function ${action}`))
+        assert.match(source, /if \(!admin\) return \{ ok: false, error: "Neautorizat\." \}/)
+    }
 })

@@ -97,7 +97,7 @@ export default async function ScrisoriPage({
     const letters = (await prisma.scrisoare.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() },
+        include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude(), proofs: { where: { moderationStatus: "APPROVED" }, select: { moderationStatus: true, url: true } } },
     })).filter((letter) => {
         if (status !== "PARTIAL") return true
         const collected = Number(letter.collectedAmount)

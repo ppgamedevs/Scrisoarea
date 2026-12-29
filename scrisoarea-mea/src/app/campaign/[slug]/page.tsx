@@ -31,7 +31,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
                     moderationStatus: 'approved',
                     status: { in: ['ACTIV', 'FINANTAT', 'IN_ACHIZITIE', 'EXPEDIATA', 'LIVRAT'] },
                 },
-                include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() }
+                include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude(), proofs: { where: { moderationStatus: "APPROVED" }, select: { moderationStatus: true, url: true } } }
             }
         }
     })

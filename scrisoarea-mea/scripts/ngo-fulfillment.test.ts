@@ -49,7 +49,7 @@ test("public labels hide internal operations", () => {
     assert.equal(publicFulfillmentLabel({ ...funded, status: "INCHIS", proofApproved: false }), "Cadou livrat")
 })
 
-test("donations stay blocked after funding and shipment", () => {
+test("operational funded statuses stay distinct from ordinary fundraising", () => {
     for (const status of ["FINANTAT", "IN_ACHIZITIE", "EXPEDIATA", "LIVRAT", "INCHIS"]) {
         assert.equal((DONATION_BLOCKED_STATUSES as readonly string[]).includes(status), true)
     }
