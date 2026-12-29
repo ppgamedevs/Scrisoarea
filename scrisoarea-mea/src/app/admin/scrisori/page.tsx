@@ -37,7 +37,6 @@ export default async function AdminScrisoriPage({
         missingAwb?: string
         missingVideo?: string
         notice?: string
-        filter?: string
     }>
 }) {
     const params = await searchParams
@@ -122,7 +121,7 @@ export default async function AdminScrisoriPage({
                     }}
                 />
             ) : activeTab === FUNDED_TAB ? (
-                <FundedLettersPanel filter={params.filter} />
+                <FundedLettersPanel />
             ) : activeTab === LetterModeration.FULFILLED ? (
                 <CompletedTable />
             ) : (

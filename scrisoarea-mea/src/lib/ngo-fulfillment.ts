@@ -163,6 +163,16 @@ export function daysSince(date?: Date | string | null, now = new Date()) {
     return Math.max(0, Math.floor((now.getTime() - value.getTime()) / 86_400_000))
 }
 
+export function fundedContributorName(input: {
+    donorName?: string | null
+    isAnonymous?: boolean | null
+    fromFund?: boolean
+}) {
+    if (input.fromFund) return "Fondul pentru alte dorințe"
+    if (input.isAnonymous) return "Anonim"
+    return input.donorName?.trim() || "Donator"
+}
+
 export function financialSummary(input: {
     target: number
     collected: number

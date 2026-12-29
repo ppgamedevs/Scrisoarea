@@ -1,18 +1,14 @@
-import Link from "next/link"
 import prisma from "@/lib/prisma"
-import { Button } from "@/components/ui/button"
-import { formatCurrency } from "@/lib/utils"
 import { publicTargetAmount } from "@/lib/letter-moderation"
-import {
-    daysSince,
-    isNgoQueueLetter,
-    matchesNgoFilter,
-    NGO_FILTERS,
-    ngoStageLabel,
-} from "@/lib/ngo-fulfillment"
-import { cn } from "@/lib/utils"
+import { FundTxType } from "@/lib/fund"
+import { fundedContributorName, isNgoQueueLetter } from "@/lib/ngo-fulfillment"
+import { FundedLetterCard, type FundedLetterCardData } from "@/components/admin/funded-letter-card"
 
-export async function FundedLettersPanel({ filter }: { filter?: string }) {
+function formatDay(value?: Date | null) {
+    return value ? value.toLocaleDateString("ro-RO") : null
+}
+
+export async function FundedLettersPanel() {
     const letters = await prisma.scrisoare.findMany({
         where: {
             moderationStatus: { in: ["approved", "fulfilled"] },
@@ -22,90 +18,76 @@ export async function FundedLettersPanel({ filter }: { filter?: string }) {
             institution: { select: { name: true, publicName: true } },
             fulfillmentClaims: { select: { status: true } },
             ngoFulfillment: true,
+            proofs: {
+                select: { id: true, url: true, type: true, moderationStatus: true },
+                orderBy: { createdAt: "desc" },
+            },
             donations: {
                 where: { status: "SUCCEEDED" },
-                select: { paidAt: true, createdAt: true },
-                orderBy: { createdAt: "desc" },
-                take: 1,
+                select: { donorName: true, isAnonymous: true, amount: true, paidAt: true, createdAt: true },
+                orderBy: { createdAt: "asc" },
+            },
+            fundTransfersTo: {
+                where: { type: FundTxType.FUND_ALLOCATION_TO_LETTER },
+                select: { amount: true, createdAt: true },
+                orderBy: { createdAt: "asc" },
             },
         },
     })
 
     const queue = letters
         .filter((letter) => isNgoQueueLetter(letter))
-        .filter((letter) => matchesNgoFilter(letter, filter || "all"))
         .sort((a, b) => {
             const aDate = a.fundedAt || a.donations[0]?.paidAt || a.donations[0]?.createdAt || a.updatedAt
             const bDate = b.fundedAt || b.donations[0]?.paidAt || b.donations[0]?.createdAt || b.updatedAt
             return aDate.getTime() - bDate.getTime()
         })
 
+    const cards: FundedLetterCardData[] = queue.map((letter) => ({
+        letterId: letter.id,
+        publicCode: letter.publicCode,
+        slug: letter.slug,
+        childFirstName: letter.childFirstName,
+        institutionName: letter.institution.publicName || letter.institution.name,
+        collected: Number(letter.collectedAmount),
+        target: publicTargetAmount(letter),
+        proofApproved: letter.proofApproved,
+        contributors: [
+            ...letter.donations.map((donation) => ({
+                name: fundedContributorName(donation),
+                amount: Number(donation.amount),
+                date: formatDay(donation.paidAt || donation.createdAt),
+            })),
+            ...letter.fundTransfersTo.map((transfer) => ({
+                name: fundedContributorName({ fromFund: true }),
+                amount: Number(transfer.amount),
+                date: formatDay(transfer.createdAt),
+            })),
+        ],
+        proofs: letter.proofs,
+    }))
+
     return (
-        <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-                {NGO_FILTERS.map((item) => (
-                    <Link
-                        key={item.id}
-                        href={`/admin/scrisori?tab=finantate&filter=${item.id}`}
-                        className={cn(
-                            "rounded-full border px-3 py-1.5 text-sm",
-                            (filter || "all") === item.id ? "border-neutral-900 bg-neutral-900 text-white" : "bg-white text-neutral-700"
-                        )}
-                    >
-                        {item.label}
-                    </Link>
-                ))}
+        <div className="space-y-6">
+            <div className="rounded-xl border bg-white p-4 sm:p-5 space-y-2">
+                <h2 className="text-lg font-bold text-slate-900">Finanțate</h2>
+                <p className="text-sm text-slate-500">
+                    Scrisori cu obiectivul atins din donații pe site. Vezi cine a finanțat fiecare dorință
+                    și încarcă dovada foto sau video după ce cadoul a ajuns la copil.
+                </p>
             </div>
-            <div className="overflow-x-auto rounded-lg bg-white shadow">
-                <table className="w-full min-w-[860px] text-left text-sm">
-                    <thead className="border-b bg-neutral-50">
-                        <tr>
-                            <th className="p-3">Cod</th>
-                            <th className="p-3">Copil</th>
-                            <th className="p-3">Instituție</th>
-                            <th className="p-3">Țintă</th>
-                            <th className="p-3">Colectat</th>
-                            <th className="p-3">Finanțată</th>
-                            <th className="p-3">Zile</th>
-                            <th className="p-3">Status</th>
-                            <th className="p-3">Acțiune</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {queue.map((letter) => {
-                            const fundedAt = letter.fundedAt || letter.donations[0]?.paidAt || letter.donations[0]?.createdAt || null
-                            const stage = ngoStageLabel(letter)
-                            const action =
-                                letter.status === "IN_ACHIZITIE" ? "Continuă achiziția"
-                                : letter.status === "EXPEDIATA" ? "Confirmă livrarea"
-                                : letter.status === "LIVRAT" || letter.ngoFulfillment?.awaitingProof ? "Închide / dovadă"
-                                : "Începe achiziția"
-                            return (
-                                <tr key={letter.id} className="border-b last:border-0">
-                                    <td className="p-3 font-mono text-xs">{letter.publicCode}</td>
-                                    <td className="p-3 font-medium">{letter.childFirstName}</td>
-                                    <td className="p-3">{letter.institution.publicName || letter.institution.name}</td>
-                                    <td className="p-3">{formatCurrency(publicTargetAmount(letter))}</td>
-                                    <td className="p-3">{formatCurrency(Number(letter.collectedAmount))}</td>
-                                    <td className="p-3">{fundedAt ? fundedAt.toLocaleDateString("ro-RO") : "—"}</td>
-                                    <td className="p-3">{daysSince(fundedAt) ?? "—"}</td>
-                                    <td className="p-3">{stage}</td>
-                                    <td className="p-3">
-                                        <Button asChild size="sm">
-                                            <Link href={`/admin/scrisori/${letter.id}#indeplinire`}>{action}</Link>
-                                        </Button>
-                                    </td>
-                                </tr>
-                            )
-                        })}
-                        {queue.length === 0 && (
-                            <tr>
-                                <td colSpan={9} className="p-10 text-center text-neutral-500">Nu există scrisori finanțate în această categorie.</td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
+
+            {cards.length === 0 ? (
+                <p className="text-sm text-slate-500 rounded-xl border bg-white p-6 text-center">
+                    Nu există scrisori finanțate în așteptare.
+                </p>
+            ) : (
+                <section className="space-y-4">
+                    {cards.map((card) => (
+                        <FundedLetterCard key={card.letterId} data={card} />
+                    ))}
+                </section>
+            )}
         </div>
     )
 }

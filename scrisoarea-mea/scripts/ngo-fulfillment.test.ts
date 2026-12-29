@@ -4,6 +4,7 @@ import {
     DONATION_BLOCKED_STATUSES,
     financialSummary,
     fulfillmentMethodLabel,
+    fundedContributorName,
     isFullyFundedByConfirmedAmount,
     isNgoQueueLetter,
     matchesNgoFilter,
@@ -64,6 +65,12 @@ test("surplus uses recorded purchase cost when available", () => {
         donorCount: 2,
     })
     assert.equal(financialSummary({ target: 150, collected: 150, donorCount: 1 }).surplus, 0)
+})
+
+test("funded letters show who paid, including anonymous donors and the fund", () => {
+    assert.equal(fundedContributorName({ donorName: "Maria Pop", isAnonymous: false }), "Maria Pop")
+    assert.equal(fundedContributorName({ donorName: "Maria Pop", isAnonymous: true }), "Anonim")
+    assert.equal(fundedContributorName({ fromFund: true }), "Fondul pentru alte dorințe")
 })
 
 test("completed letters keep distinct fulfillment methods", () => {

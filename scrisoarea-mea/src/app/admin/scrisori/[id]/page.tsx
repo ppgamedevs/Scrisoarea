@@ -11,7 +11,8 @@ import { LetterModeration, normalizeModerationStatus, publicTargetAmount } from 
 import AdminLetterModerationForm from "./moderation-form"
 import { ExternalFulfillmentPanel } from "@/components/admin/external-fulfillment-panel"
 import { NgoFulfillmentPanel } from "@/components/admin/ngo-fulfillment-panel"
-import { isNgoFulfillmentEligible } from "@/lib/ngo-fulfillment"
+import { fundedContributorName, isNgoFulfillmentEligible } from "@/lib/ngo-fulfillment"
+import { FundTxType } from "@/lib/fund"
 import { getSurplusSettlementView } from "@/lib/surplus-settlement"
 import { SurplusSettlementPanel } from "@/components/admin/surplus-settlement-panel"
 
@@ -30,7 +31,16 @@ export default async function AdminScrisoareDetail({
             fulfillmentClaims: { select: { status: true } },
             ngoFulfillment: true,
             proofs: { orderBy: { createdAt: "desc" } },
-            donations: { where: { status: "SUCCEEDED" }, select: { donorEmail: true } },
+            donations: {
+                where: { status: "SUCCEEDED" },
+                select: { donorName: true, isAnonymous: true, amount: true, paidAt: true, createdAt: true },
+                orderBy: { createdAt: "asc" },
+            },
+            fundTransfersTo: {
+                where: { type: FundTxType.FUND_ALLOCATION_TO_LETTER },
+                select: { amount: true, createdAt: true },
+                orderBy: { createdAt: "asc" },
+            },
         },
     })
 
@@ -56,14 +66,6 @@ export default async function AdminScrisoareDetail({
     const target = publicTargetAmount(letter)
     const collected = Number(letter.collectedAmount)
     const showFulfillment = isNgoFulfillmentEligible(letter)
-    const history = showFulfillment
-        ? await prisma.actionLog.findMany({
-            where: { targetType: "SCRISOARE", targetId: id, actionType: { startsWith: "NGO_" } },
-            orderBy: { createdAt: "asc" },
-            select: { id: true, actionType: true, createdAt: true, metadata: true },
-        })
-        : []
-    const donorCount = new Set(letter.donations.map((donation) => donation.donorEmail.trim().toLowerCase())).size
     const fundedTab = showFulfillment && !letter.proofApproved ? "finantate" : activeTab
 
     return (
@@ -75,36 +77,31 @@ export default async function AdminScrisoareDetail({
                 <div id="indeplinire">
                     <NgoFulfillmentPanel
                         letter={{
-                            id: letter.id,
+                            letterId: letter.id,
                             publicCode: letter.publicCode,
+                            slug: letter.slug,
                             childFirstName: letter.childFirstName,
-                            status: letter.status,
+                            institutionName: letter.institution.publicName || letter.institution.name,
                             collected,
                             target,
                             proofApproved: letter.proofApproved,
-                            purchaseCost: letter.ngoFulfillment?.purchaseCost != null ? Number(letter.ngoFulfillment.purchaseCost) : null,
-                            purchaseDate: letter.ngoFulfillment?.purchaseDate?.toISOString().slice(0, 10) || "",
-                            purchaseNotes: letter.ngoFulfillment?.purchaseNotes || "",
-                            invoiceUrl: letter.ngoFulfillment?.invoiceUrl || null,
-                            shippedAt: letter.ngoFulfillment?.shippedAt?.toISOString().slice(0, 10) || "",
-                            deliveryMethod: letter.ngoFulfillment?.deliveryMethod || "",
-                            courierName: letter.ngoFulfillment?.courierName || "",
-                            awbNumber: letter.ngoFulfillment?.awbNumber || "",
-                            shipmentNotes: letter.ngoFulfillment?.shipmentNotes || "",
-                            deliveredAt: letter.ngoFulfillment?.deliveredAt?.toISOString().slice(0, 10) || "",
-                            deliveryNotes: letter.ngoFulfillment?.deliveryNotes || "",
-                            donorCount,
+                            contributors: [
+                                ...letter.donations.map((donation) => ({
+                                    name: fundedContributorName(donation),
+                                    amount: Number(donation.amount),
+                                    date: (donation.paidAt || donation.createdAt).toLocaleDateString("ro-RO"),
+                                })),
+                                ...letter.fundTransfersTo.map((transfer) => ({
+                                    name: fundedContributorName({ fromFund: true }),
+                                    amount: Number(transfer.amount),
+                                    date: transfer.createdAt.toLocaleDateString("ro-RO"),
+                                })),
+                            ],
                             proofs: letter.proofs.map((proof) => ({
                                 id: proof.id,
                                 url: proof.url,
                                 type: proof.type,
                                 moderationStatus: proof.moderationStatus,
-                            })),
-                            history: history.map((item) => ({
-                                id: item.id,
-                                actionType: item.actionType,
-                                createdAt: item.createdAt.toISOString(),
-                                metadata: item.metadata,
                             })),
                         }}
                     />

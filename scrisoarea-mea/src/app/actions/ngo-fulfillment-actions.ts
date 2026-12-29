@@ -16,6 +16,16 @@ import { approveProof } from "@/app/actions/proof-actions"
 
 const IMAGE_LIMIT = 4.5 * 1024 * 1024
 
+function storedProofUrl(value: string) {
+    if (value.startsWith("/uploads/")) return true
+    try {
+        const url = new URL(value)
+        return url.protocol === "https:" || url.protocol === "http:"
+    } catch {
+        return false
+    }
+}
+
 type ActionResult = { ok: true } | { ok: false; error: string }
 
 async function requireAdmin() {
@@ -329,18 +339,28 @@ export async function uploadNgoProof(letterId: string, formData: FormData): Prom
     const loaded = await loadEligibleLetter(letterId)
     if ("error" in loaded) return { ok: false, error: loaded.error }
     if (loaded.letter.proofApproved) return { ok: false, error: "Dovada a fost deja aprobată." }
-    if (!["EXPEDIATA", "LIVRAT", "INCHIS"].includes(loaded.letter.status)) {
-        return { ok: false, error: "Dovada se încarcă după expediere." }
+    await ensureFunded(loaded.letter)
+
+    const providedUrl = String(formData.get("mediaUrl") || "").trim()
+    const providedType = String(formData.get("mediaType") || "").trim()
+    const file = formData.get("proofFile")
+    let url = ""
+    let type: "VIDEO" | "PHOTO" = "PHOTO"
+
+    if (providedUrl && storedProofUrl(providedUrl)) {
+        url = providedUrl
+        type = isVideoProof(providedType, providedUrl) ? "VIDEO" : "PHOTO"
+    } else if (file instanceof File && file.size > 0) {
+        const isVideo = proofMediaType(file) === "VIDEO"
+        const isImage = file.type.startsWith("image/") || (!isVideo && /\.(jpe?g|png|gif|webp|avif)$/i.test(file.name))
+        if (!isVideo && !isImage) return { ok: false, error: "Sunt acceptate doar poze sau video." }
+        if (!isVideo && file.size > IMAGE_LIMIT) return { ok: false, error: "Fișierul este prea mare. Încearcă o poză sub 4.5MB." }
+        type = isVideo ? "VIDEO" : "PHOTO"
+        url = await saveFile(file)
+    } else {
+        return { ok: false, error: "Încarcă o poză sau un video." }
     }
 
-    const file = formData.get("proofFile")
-    if (!(file instanceof File) || file.size <= 0) return { ok: false, error: "Încarcă o poză sau un video." }
-    const isVideo = proofMediaType(file) === "VIDEO"
-    const isImage = file.type.startsWith("image/") || (!isVideo && /\.(jpe?g|png|gif|webp|avif)$/i.test(file.name))
-    if (!isVideo && !isImage) return { ok: false, error: "Sunt acceptate doar poze sau video." }
-    if (file.size > IMAGE_LIMIT) return { ok: false, error: "Fișierul este prea mare. Încearcă o poză sub 4.5MB." }
-
-    const url = await saveFile(file)
     if (!url || url.includes("placehold.co") || url.includes("text=Error") || url.includes("No+Storage")) {
         return { ok: false, error: "Dovada nu a putut fi salvată." }
     }
@@ -349,7 +369,6 @@ export async function uploadNgoProof(letterId: string, formData: FormData): Prom
         where: { scrisoareId: letterId, moderationStatus: { in: ["PENDING", "APPROVED"] } },
         select: { type: true, url: true },
     })
-    const type = isVideo ? "VIDEO" : "PHOTO"
     const activeVideos = active.filter((proof) => isVideoProof(proof.type, proof.url)).length
     const activeImages = active.length - activeVideos
     if (type === "VIDEO" && activeVideos >= MAX_PROOF_VIDEOS) return { ok: false, error: "Poți încărca un singur videoclip." }
