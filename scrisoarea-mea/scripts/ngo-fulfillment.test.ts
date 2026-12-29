@@ -68,7 +68,8 @@ test("surplus uses recorded purchase cost when available", () => {
 })
 
 test("funded letters show who paid, including anonymous donors and the fund", () => {
-    assert.equal(fundedContributorName({ donorName: "Maria Pop", isAnonymous: false }), "Maria Pop")
+    assert.equal(fundedContributorName({ donorName: "Liviu Popescu", isAnonymous: false }), "Liviu P")
+    assert.equal(fundedContributorName({ donorName: "Andreea Ionescu", isAnonymous: false }), "Andreea I")
     assert.equal(fundedContributorName({ donorName: "Maria Pop", isAnonymous: true }), "Anonim")
     assert.equal(fundedContributorName({ fromFund: true }), "Fondul pentru alte dorințe")
 })

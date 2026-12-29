@@ -163,6 +163,14 @@ export function daysSince(date?: Date | string | null, now = new Date()) {
     return Math.max(0, Math.floor((now.getTime() - value.getTime()) / 86_400_000))
 }
 
+export function truncateDonorDisplayName(name?: string | null) {
+    const parts = (name || "").trim().split(/\s+/).filter(Boolean)
+    if (parts.length === 0) return "Donator"
+    if (parts.length === 1) return parts[0]
+    const lastInitial = parts[parts.length - 1].charAt(0).toLocaleUpperCase("ro-RO")
+    return `${parts[0]} ${lastInitial}`
+}
+
 export function fundedContributorName(input: {
     donorName?: string | null
     isAnonymous?: boolean | null
@@ -170,7 +178,7 @@ export function fundedContributorName(input: {
 }) {
     if (input.fromFund) return "Fondul pentru alte dorințe"
     if (input.isAnonymous) return "Anonim"
-    return input.donorName?.trim() || "Donator"
+    return truncateDonorDisplayName(input.donorName)
 }
 
 export function financialSummary(input: {
