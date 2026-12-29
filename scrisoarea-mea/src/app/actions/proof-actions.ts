@@ -27,6 +27,10 @@ async function syncLetterAfterReview(scrisoareId: string) {
         },
         select: { slug: true },
     })
+    await prisma.letterNgoFulfillment.updateMany({
+        where: { scrisoareId },
+        data: { awaitingProof: false, closedAt: new Date() },
+    }).catch(() => null)
     revalidatePath("/impact")
     revalidatePath(`/impact/${scrisoareId}`)
     revalidatePath("/scrisori")

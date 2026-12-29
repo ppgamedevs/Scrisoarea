@@ -40,7 +40,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ slug: 
             scrisori: {
                 where: {
                     moderationStatus: 'approved',
-                    status: { in: ['ACTIV', 'FINANTAT', 'IN_ACHIZITIE', 'LIVRAT'] },
+                    status: { in: ['ACTIV', 'FINANTAT', 'IN_ACHIZITIE', 'EXPEDIATA', 'LIVRAT'] },
                 },
                 orderBy: { createdAt: 'desc' },
                 include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() }

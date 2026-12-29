@@ -24,9 +24,10 @@ export default function PartnerActionsPanel({
     // Status mapping helpers
     const isDraft = moderationStatus === 'draft' || moderationStatus === 'DRAFT' || moderationStatus === 'pending_review' || moderationStatus === 'SUBMITTED'
     const isApproved = moderationStatus === 'approved' || moderationStatus === 'APPROVED'
-    const isFunded = status === 'FINANTAT'
-    const isShipped = status === 'LIVRAT'
-    const isCompleted = status === 'FINALIZAT' || status === 'INCHIS' || moderationStatus === 'fulfilled'
+    const isFunded = ['FINANTAT', 'IN_ACHIZITIE', 'EXPEDIATA', 'LIVRAT'].includes(status)
+    const isShipped = status === 'LIVRAT' || status === 'EXPEDIATA'
+    const isCompleted = proofApproved || moderationStatus === 'fulfilled'
+    const canUploadProof = !proofApproved && (isFunded || isShipped || status === 'INCHIS')
 
     return (
         <div className="bg-purple-50 text-purple-900 border border-purple-200 shadow-xl shadow-purple-100 rounded-2xl p-8 space-y-6">
@@ -60,7 +61,7 @@ export default function PartnerActionsPanel({
                     </Button>
 
                     {/* Proof Upload - Essential for Funded letters */}
-                    {isFunded && !isShipped && !isCompleted && (
+                    {canUploadProof && !isCompleted && (
                         <Button asChild className="justify-start h-12 bg-purple-600 hover:bg-purple-700 text-white">
                             <Link href={`/partner/scrisori/${scrisoareId}/proof`}>
                                 <UploadCloud className="mr-2 h-4 w-4" />

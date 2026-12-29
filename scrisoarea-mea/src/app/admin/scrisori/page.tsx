@@ -9,14 +9,18 @@ import { parseWishlistItems, sumSubmittedEstimates } from "@/lib/letter-items"
 import { cn } from "@/lib/utils"
 import { DirectFulfillmentPanel } from "./direct-fulfillment-panel"
 import { CONFIRMED_CLAIM_STATUSES } from "@/lib/direct-fulfillment"
+import { FundedLettersPanel, countFundedQueue } from "./funded-panel"
+import { fulfillmentMethodLabel, isNgoQueueLetter } from "@/lib/ngo-fulfillment"
 
 const DIRECT_TAB = "direct" as const
+const FUNDED_TAB = "finantate" as const
 
 const TABS = [
     { id: LetterModeration.PENDING_REVIEW, label: "Pending Review", legacy: ["SUBMITTED"] },
     { id: LetterModeration.APPROVED, label: "Approved", legacy: ["APPROVED"] },
+    { id: FUNDED_TAB, label: "Finanțate", legacy: [] as string[] },
     { id: LetterModeration.REJECTED, label: "Rejected", legacy: ["REJECTED"] },
-    { id: LetterModeration.FULFILLED, label: "Fulfilled", legacy: [] as string[] },
+    { id: LetterModeration.FULFILLED, label: "Îndeplinite", legacy: [] as string[] },
     { id: DIRECT_TAB, label: "Îndeplinite direct", legacy: [] as string[] },
     { id: LetterModeration.ARCHIVED, label: "Archived", legacy: [] as string[] },
 ] as const
@@ -33,6 +37,7 @@ export default async function AdminScrisoriPage({
         missingAwb?: string
         missingVideo?: string
         notice?: string
+        filter?: string
     }>
 }) {
     const params = await searchParams
@@ -44,9 +49,10 @@ export default async function AdminScrisoriPage({
     const directCount = await prisma.fulfillmentClaim.count({
         where: { status: { in: [...CONFIRMED_CLAIM_STATUSES] } },
     })
+    const fundedCount = await countFundedQueue()
 
     const counts = await Promise.all(
-        TABS.filter((t) => t.id !== DIRECT_TAB).map(async (t) => ({
+        TABS.filter((t) => t.id !== DIRECT_TAB && t.id !== FUNDED_TAB).map(async (t) => ({
             id: t.id,
             count: await prisma.scrisoare.count({
                 where: { moderationStatus: { in: [t.id, ...t.legacy] } },
@@ -57,6 +63,18 @@ export default async function AdminScrisoriPage({
         counts.map((c) => [c.id, c.count])
     )
     countMap[DIRECT_TAB] = directCount
+    countMap[FUNDED_TAB] = fundedCount
+
+    if (activeTab === LetterModeration.APPROVED) {
+        const approved = await prisma.scrisoare.findMany({
+            where: { moderationStatus: { in: [LetterModeration.APPROVED, "APPROVED"] } },
+            include: {
+                fulfillmentClaims: { select: { status: true } },
+                ngoFulfillment: { select: { awaitingProof: true } },
+            },
+        })
+        countMap[LetterModeration.APPROVED] = approved.filter((letter) => !isNgoQueueLetter(letter) && letter.status === "ACTIV").length
+    }
 
     return (
         <div className="space-y-6">
@@ -103,6 +121,10 @@ export default async function AdminScrisoriPage({
                         missingVideo: params.missingVideo,
                     }}
                 />
+            ) : activeTab === FUNDED_TAB ? (
+                <FundedLettersPanel filter={params.filter} />
+            ) : activeTab === LetterModeration.FULFILLED ? (
+                <CompletedTable />
             ) : (
                 <ModerationTable activeTab={activeTab} />
             )}
@@ -110,18 +132,97 @@ export default async function AdminScrisoriPage({
     )
 }
 
+async function CompletedTable() {
+    const letters = await prisma.scrisoare.findMany({
+        where: {
+            OR: [
+                { moderationStatus: LetterModeration.FULFILLED },
+                { moderationStatus: LetterModeration.EXTERNALLY_FULFILLED },
+            ],
+        },
+        include: {
+            institution: true,
+            fulfillmentClaims: { select: { status: true } },
+            ngoFulfillment: true,
+            proofs: { where: { moderationStatus: "APPROVED" }, select: { id: true }, take: 1 },
+        },
+        orderBy: { updatedAt: "desc" },
+    })
+
+    const adminIds = [...new Set(letters.map((letter) => letter.ngoFulfillment?.closedById).filter(Boolean))] as string[]
+    const admins = adminIds.length
+        ? await prisma.user.findMany({ where: { id: { in: adminIds } }, select: { id: true, name: true, email: true } })
+        : []
+    const adminMap = Object.fromEntries(admins.map((admin) => [admin.id, admin.name || admin.email]))
+
+    return (
+        <div className="overflow-x-auto rounded-lg bg-white shadow">
+            <table className="w-full min-w-[920px] text-left text-sm">
+                <thead className="border-b bg-neutral-50">
+                    <tr>
+                        <th className="p-3">Copil</th>
+                        <th className="p-3">Finalizare</th>
+                        <th className="p-3">Metodă</th>
+                        <th className="p-3">Administrator</th>
+                        <th className="p-3">Colectat</th>
+                        <th className="p-3">Cost real</th>
+                        <th className="p-3">Dovadă</th>
+                        <th className="p-3">Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {letters.map((letter) => (
+                        <tr key={letter.id} className="border-b last:border-0">
+                            <td className="p-3 font-medium">{letter.childFirstName}</td>
+                            <td className="p-3">{(letter.ngoFulfillment?.closedAt || letter.updatedAt).toLocaleDateString("ro-RO")}</td>
+                            <td className="p-3">{fulfillmentMethodLabel(letter)}</td>
+                            <td className="p-3">{letter.ngoFulfillment?.closedById ? adminMap[letter.ngoFulfillment.closedById] || "Administrator" : "—"}</td>
+                            <td className="p-3">{formatCurrency(Number(letter.collectedAmount))}</td>
+                            <td className="p-3">{letter.ngoFulfillment?.purchaseCost != null ? formatCurrency(Number(letter.ngoFulfillment.purchaseCost)) : "—"}</td>
+                            <td className="p-3">
+                                {letter.proofApproved && letter.proofs.length > 0 ? (
+                                    <Link href={`/impact/${letter.id}`} className="underline">Vezi dovada</Link>
+                                ) : (
+                                    "În așteptare"
+                                )}
+                            </td>
+                            <td className="p-3">
+                                <Button asChild size="sm">
+                                    <Link href={`/admin/scrisori/${letter.id}`}>Deschide</Link>
+                                </Button>
+                            </td>
+                        </tr>
+                    ))}
+                    {letters.length === 0 && (
+                        <tr>
+                            <td colSpan={8} className="p-10 text-center text-neutral-500">Nu există scrisori îndeplinite.</td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
+        </div>
+    )
+}
+
 async function ModerationTable({ activeTab }: { activeTab: string }) {
     const tab = TABS.find((t) => t.id === activeTab)
-    if (!tab || tab.id === DIRECT_TAB) return null
+    if (!tab || tab.id === DIRECT_TAB || tab.id === FUNDED_TAB) return null
     const statusFilter = [tab.id, ...tab.legacy]
 
     const letters = await prisma.scrisoare.findMany({
         where: { moderationStatus: { in: statusFilter } },
-        include: { institution: true },
+        include: {
+            institution: true,
+            fulfillmentClaims: { select: { status: true } },
+            ngoFulfillment: { select: { awaitingProof: true } },
+        },
         orderBy: { createdAt: "asc" },
     })
+    const visible = activeTab === LetterModeration.APPROVED
+        ? letters.filter((letter) => letter.status === "ACTIV" && !isNgoQueueLetter(letter))
+        : letters
 
-    const removable = await getRemovableAdminLetterIds(letters.map((letter) => letter.id)).catch(() => new Set<string>())
+    const removable = await getRemovableAdminLetterIds(visible.map((letter) => letter.id)).catch(() => new Set<string>())
 
     return (
         <div className="bg-white shadow rounded-lg overflow-hidden">
@@ -139,7 +240,7 @@ async function ModerationTable({ activeTab }: { activeTab: string }) {
                         </tr>
                     </thead>
                     <tbody>
-                        {letters.map((l) => {
+                        {visible.map((l) => {
                             const items = parseWishlistItems(l.items)
                             const submitted =
                                 Number(l.submittedTargetAmount) || sumSubmittedEstimates(items)
@@ -198,7 +299,7 @@ async function ModerationTable({ activeTab }: { activeTab: string }) {
                                 </tr>
                             )
                         })}
-                        {letters.length === 0 && (
+                        {visible.length === 0 && (
                             <tr>
                                 <td colSpan={7} className="p-10 text-center text-neutral-500">
                                     Nu există scrisori în această categorie.

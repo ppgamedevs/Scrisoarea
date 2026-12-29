@@ -246,6 +246,7 @@ export type EmailTemplate =
     | "ADMIN_NEW_SCRISOARE"
     | "CONTACT_FORM"
     | "DONATION_CONFIRMATION"
+    | "GIFT_DISPATCHED"
 
 function escapeHtml(value: unknown) {
     return String(value ?? "")
@@ -344,9 +345,10 @@ interface EmailData {
     template: EmailTemplate
     data: Record<string, unknown>
     replyTo?: string
+    idempotencyKey?: string
 }
 
-export async function sendEmail({ to, template, data, replyTo }: EmailData) {
+export async function sendEmail({ to, template, data, replyTo, idempotencyKey }: EmailData) {
     let subject = ""
     let html = ""
 
@@ -355,6 +357,16 @@ export async function sendEmail({ to, template, data, replyTo }: EmailData) {
             subject = "Confirmare donație - Visuri pe hartie"
             html = donationConfirmationHtml(data)
             break
+        case "GIFT_DISPATCHED": {
+            const childName = escapeHtml(data.childName)
+            const letterUrl = safeHttpUrl(data.letterUrl, absoluteUrl("/"))
+            subject = "Cadoul a fost expediat - Visuri pe hartie"
+            html = `<p>Salut${data.donorName ? `, ${escapeHtml(data.donorName)}` : ""},</p>
+<p>Vești bune! Cadoul la care ai contribuit a fost expediat. Îți mulțumim că ai făcut posibil acest moment.</p>
+${childName ? `<p>Scrisoarea: ${childName}</p>` : ""}
+<p><a href="${escapeHtml(letterUrl)}">Vezi scrisoarea</a></p>`
+            break
+        }
         case "DONATION_SUCCESS":
             subject = "Mulțumim pentru donație - Visuri pe hartie"
             html = `<p>Salut,</p><p>Îți mulțumim pentru donația de ${data.amount} RON pentru ${data.childName}.</p>`
@@ -390,7 +402,7 @@ export async function sendEmail({ to, template, data, replyTo }: EmailData) {
 
     if (!subject || !html) return
 
-    await sendViaResend({ to, subject, html, kind: template, replyTo })
+    await sendViaResend({ to, subject, html, kind: template, replyTo, idempotencyKey })
 }
 
 export async function sendMonthlyCancellationEmail({

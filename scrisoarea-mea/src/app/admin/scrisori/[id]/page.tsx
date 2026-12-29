@@ -10,6 +10,8 @@ import { parseWishlistItems, sumSubmittedEstimates } from "@/lib/letter-items"
 import { LetterModeration, normalizeModerationStatus, publicTargetAmount } from "@/lib/letter-moderation"
 import AdminLetterModerationForm from "./moderation-form"
 import { ExternalFulfillmentPanel } from "@/components/admin/external-fulfillment-panel"
+import { NgoFulfillmentPanel } from "@/components/admin/ngo-fulfillment-panel"
+import { isNgoFulfillmentEligible } from "@/lib/ngo-fulfillment"
 
 export default async function AdminScrisoareDetail({
     params,
@@ -21,7 +23,13 @@ export default async function AdminScrisoareDetail({
     const [{ id }, { deleteError }] = await Promise.all([params, searchParams])
     const letter = await prisma.scrisoare.findUnique({
         where: { id },
-        include: { institution: true },
+        include: {
+            institution: true,
+            fulfillmentClaims: { select: { status: true } },
+            ngoFulfillment: true,
+            proofs: { orderBy: { createdAt: "desc" } },
+            donations: { where: { status: "SUCCEEDED" }, select: { donorEmail: true } },
+        },
     })
 
     if (!letter) notFound()
@@ -44,12 +52,62 @@ export default async function AdminScrisoareDetail({
         Number(letter.submittedTargetAmount) || sumSubmittedEstimates(items)
     const target = publicTargetAmount(letter)
     const collected = Number(letter.collectedAmount)
+    const showFulfillment = isNgoFulfillmentEligible(letter)
+    const history = showFulfillment
+        ? await prisma.actionLog.findMany({
+            where: { targetType: "SCRISOARE", targetId: id, actionType: { startsWith: "NGO_" } },
+            orderBy: { createdAt: "asc" },
+            select: { id: true, actionType: true, createdAt: true, metadata: true },
+        })
+        : []
+    const donorCount = new Set(letter.donations.map((donation) => donation.donorEmail.trim().toLowerCase())).size
+    const fundedTab = showFulfillment && !letter.proofApproved ? "finantate" : activeTab
 
     return (
         <div className="space-y-6">
-            <Link href={`/admin/scrisori?tab=${encodeURIComponent(activeTab)}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-2">
+            <Link href={`/admin/scrisori?tab=${encodeURIComponent(fundedTab)}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-2">
                 Înapoi la listă
             </Link>
+            {showFulfillment && (
+                <div id="indeplinire">
+                    <NgoFulfillmentPanel
+                        letter={{
+                            id: letter.id,
+                            publicCode: letter.publicCode,
+                            childFirstName: letter.childFirstName,
+                            status: letter.status,
+                            collected,
+                            target,
+                            proofApproved: letter.proofApproved,
+                            purchaseCost: letter.ngoFulfillment?.purchaseCost != null ? Number(letter.ngoFulfillment.purchaseCost) : null,
+                            purchaseDate: letter.ngoFulfillment?.purchaseDate?.toISOString().slice(0, 10) || "",
+                            purchaseNotes: letter.ngoFulfillment?.purchaseNotes || "",
+                            invoiceUrl: letter.ngoFulfillment?.invoiceUrl || null,
+                            shippedAt: letter.ngoFulfillment?.shippedAt?.toISOString().slice(0, 10) || "",
+                            deliveryMethod: letter.ngoFulfillment?.deliveryMethod || "",
+                            courierName: letter.ngoFulfillment?.courierName || "",
+                            awbNumber: letter.ngoFulfillment?.awbNumber || "",
+                            shipmentNotes: letter.ngoFulfillment?.shipmentNotes || "",
+                            deliveredAt: letter.ngoFulfillment?.deliveredAt?.toISOString().slice(0, 10) || "",
+                            deliveryNotes: letter.ngoFulfillment?.deliveryNotes || "",
+                            donorCount,
+                            proofs: letter.proofs.map((proof) => ({
+                                id: proof.id,
+                                url: proof.url,
+                                type: proof.type,
+                                moderationStatus: proof.moderationStatus,
+                            })),
+                            history: history.map((item) => ({
+                                id: item.id,
+                                actionType: item.actionType,
+                                createdAt: item.createdAt.toISOString(),
+                                metadata: item.metadata,
+                            })),
+                        }}
+                    />
+                </div>
+            )}
+            {!showFulfillment && (
             <ExternalFulfillmentPanel
                 preview={{
                     id: letter.id,
@@ -65,6 +123,7 @@ export default async function AdminScrisoareDetail({
                     isFullyFunded: collected >= target && collected > 0,
                 }}
             />
+            )}
             {credits !== null && (
                 <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
                     <h2 className="font-semibold text-slate-900">Ce apare public pe pagina Impact</h2>

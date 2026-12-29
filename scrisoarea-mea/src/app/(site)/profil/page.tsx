@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Calendar, Receipt, Heart, Trophy, ArrowRight, Gift, LogOut, ChevronDown } from "lucide-react"
 import { logout } from "@/app/actions/auth-actions"
+import { publicFulfillmentLabel } from "@/lib/ngo-fulfillment"
 
 import { Suspense } from "react"
 import { MonthlyDonationManagement } from "@/components/monthly-donation-management"
@@ -148,9 +149,9 @@ export default async function DonorProfilePage({
                                             </span>
                                         </div>
                                         <div className="flex flex-col items-start gap-3">
-                                            {child.status === "FINANTAT" || child.status === "INCHIS" || child.status === "LIVRAT" ? (
+                                            {publicFulfillmentLabel(child) ? (
                                                 <span className="inline-flex items-center gap-1 rounded border border-emerald-100 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
-                                                    <Gift className="size-3.5" /> Complet Finanțat
+                                                    <Gift className="size-3.5" /> {publicFulfillmentLabel(child)}
                                                 </span>
                                             ) : (
                                                 <span className="inline-flex items-center gap-1 rounded border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">

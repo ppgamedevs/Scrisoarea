@@ -7,6 +7,7 @@ import { PlayCircle } from "lucide-react"
 import type { Scrisoare } from "@prisma/client"
 import { giftAction, giftCategory } from "@/lib/landing-letter-labels"
 import { isNewLetter } from "@/lib/new-letter"
+import { publicFulfillmentLabel } from "@/lib/ngo-fulfillment"
 
 interface ScrisoareCardProps {
     letter: Scrisoare & {
@@ -25,10 +26,13 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
         letter.moderationStatus === "externally_fulfilled" ||
         letter.status === "EXTERN_FULFILLED" ||
         Boolean(letter.externallyFulfilledAt)
+    const fulfillmentLabel = publicFulfillmentLabel(letter)
     const isFunded =
         !isExternallyFulfilled &&
-        (letter.status === "FINANTAT" ||
+        (Boolean(fulfillmentLabel) ||
+            letter.status === "FINANTAT" ||
             letter.status === "IN_ACHIZITIE" ||
+            letter.status === "EXPEDIATA" ||
             letter.status === "LIVRAT" ||
             letter.status === "INCHIS" ||
             percent >= 100)
@@ -98,7 +102,7 @@ export function ScrisoareCard({ letter }: ScrisoareCardProps) {
                 {isFunded && (
                     <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center z-10 backdrop-blur-[1px]">
                         <span className="bg-emerald-600 text-white px-3 py-1 rounded-full font-bold text-sm shadow-sm flex items-center gap-1">
-                            ✨ Dorință împlinită
+                            {fulfillmentLabel || "Finanțată — Obiectiv atins"}
                         </span>
                     </div>
                 )}

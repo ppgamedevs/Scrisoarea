@@ -301,6 +301,8 @@ export async function allocateFundToLetterInTx(
         "EXTERN_FULFILLED",
         "INCHIS",
         "LIVRAT",
+        "EXPEDIATA",
+        "IN_ACHIZITIE",
         "ANULAT",
         "RESPINS",
         "FINALIZAT",
@@ -351,7 +353,7 @@ export async function allocateFundToLetterInTx(
         data: {
             collectedAmount: { increment: amount },
             ...(nextCollected >= target && letter.status === "ACTIV"
-                ? { status: "FINANTAT" }
+                ? { status: "FINANTAT", fundedAt: letter.fundedAt ?? new Date() }
                 : {}),
         },
     })

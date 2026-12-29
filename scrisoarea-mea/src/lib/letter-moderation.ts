@@ -62,7 +62,7 @@ export const publicWishlistWhere: Prisma.ScrisoareWhereInput = {
     OR: [
         {
             moderationStatus: LetterModeration.APPROVED,
-            status: { in: ["ACTIV", "FINANTAT", "IN_ACHIZITIE", "LIVRAT"] },
+            status: { in: ["ACTIV", "FINANTAT", "IN_ACHIZITIE", "EXPEDIATA", "LIVRAT"] },
         },
         {
             moderationStatus: LetterModeration.EXTERNALLY_FULFILLED,
@@ -87,7 +87,7 @@ export const publicCompleteLettersWhere: Prisma.ScrisoareWhereInput = {
     OR: [
         {
             moderationStatus: LetterModeration.APPROVED,
-            status: { in: ["FINANTAT", "IN_ACHIZITIE", "LIVRAT"] },
+            status: { in: ["FINANTAT", "IN_ACHIZITIE", "EXPEDIATA", "LIVRAT"] },
         },
         { moderationStatus: LetterModeration.EXTERNALLY_FULFILLED },
         { status: "EXTERN_FULFILLED" },
@@ -95,6 +95,11 @@ export const publicCompleteLettersWhere: Prisma.ScrisoareWhereInput = {
             proofApproved: true,
             moderationStatus: LetterModeration.FULFILLED,
             status: { in: ["INCHIS", "LIVRAT"] },
+        },
+        {
+            moderationStatus: LetterModeration.APPROVED,
+            status: "INCHIS",
+            proofApproved: false,
         },
     ],
 }

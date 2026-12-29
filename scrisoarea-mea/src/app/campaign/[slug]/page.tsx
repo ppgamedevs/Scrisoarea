@@ -29,7 +29,7 @@ export default async function CampaignDetailPage({ params }: { params: Promise<{
             scrisori: {
                 where: {
                     moderationStatus: 'approved',
-                    status: { in: ['ACTIV', 'FINANTAT'] },
+                    status: { in: ['ACTIV', 'FINANTAT', 'IN_ACHIZITIE', 'EXPEDIATA', 'LIVRAT'] },
                 },
                 include: { institution: true, campaign: true, fulfillmentClaims: pendingReservationInclude() }
             }

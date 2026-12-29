@@ -16,7 +16,7 @@ test("a letter stays Nou for 14 days after creation", () => {
 
 test("complete or closed letters drop the Nou tag inside the window", () => {
     const createdAt = daysAgo(3)
-    for (const status of ["FINANTAT", "INCHIS", "IN_ACHIZITIE", "LIVRAT", "FINALIZAT", "EXTERN_FULFILLED"]) {
+    for (const status of ["FINANTAT", "INCHIS", "IN_ACHIZITIE", "EXPEDIATA", "LIVRAT", "FINALIZAT", "EXTERN_FULFILLED"]) {
         assert.equal(isNewLetter({ createdAt, status }, now), false, status)
     }
     assert.equal(isNewLetter({ createdAt, status: "ACTIV", moderationStatus: "fulfilled" }, now), false)

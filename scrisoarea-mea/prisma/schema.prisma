@@ -211,6 +211,7 @@ model Scrisoare {
   approvedById            String?
   rejectedAt              DateTime?
   rejectedById            String?
+  fundedAt                DateTime?
 
   // External fulfillment → general fund
   externallyFulfilledAt   DateTime?
@@ -231,6 +232,7 @@ model Scrisoare {
   proofs                  ProofMedia[]
   impactAttribution       ImpactAttribution?
   fulfillmentClaims       FulfillmentClaim[]
+  ngoFulfillment          LetterNgoFulfillment?
   updates                 Update[]
   fundTransfersFrom       FundTransaction[] @relation("FundSourceLetter")
   fundTransfersTo         FundTransaction[] @relation("FundDestinationLetter")
@@ -361,6 +363,31 @@ model FulfillmentClaim {
   @@index([scrisoareId])
   @@index([status])
   @@index([logisticsStatus])
+}
+
+model LetterNgoFulfillment {
+  id                 String    @id @default(uuid())
+  scrisoare          Scrisoare @relation(fields: [scrisoareId], references: [id], onDelete: Cascade)
+  scrisoareId        String    @unique
+  purchaseCost       Decimal?
+  purchaseDate       DateTime?
+  purchaseNotes      String?
+  invoiceUrl         String?
+  shippedAt          DateTime?
+  deliveryMethod     String?
+  courierName        String?
+  awbNumber          String?
+  shipmentNotes      String?
+  shippedById        String?
+  deliveredAt        DateTime?
+  deliveryNotes      String?
+  deliveredById      String?
+  closedAt           DateTime?
+  closedById         String?
+  awaitingProof      Boolean   @default(false)
+  shipmentNotifiedAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 model ActionLog {

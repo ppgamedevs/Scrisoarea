@@ -62,7 +62,7 @@ export async function fulfillPaidDonation(input: FulfillInput) {
                     ...(!externallyDone &&
                     donation.scrisoare.status === "ACTIV" &&
                     next >= target
-                        ? { status: "FINANTAT" }
+                        ? { status: "FINANTAT", fundedAt: donation.scrisoare.fundedAt ?? new Date() }
                         : {}),
                 },
             })
@@ -102,7 +102,7 @@ export async function fulfillPaidDonation(input: FulfillInput) {
                         ...(!externallyDone &&
                         letter.status === "ACTIV" &&
                         next >= target
-                            ? { status: "FINANTAT" }
+                            ? { status: "FINANTAT", fundedAt: letter.fundedAt ?? new Date() }
                             : {}),
                     },
                 })

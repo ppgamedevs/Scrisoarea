@@ -10,6 +10,7 @@ export const NEW_LETTER_DAYS = 14
 export const COMPLETE_OR_CLOSED_STATUSES = [
     "FINANTAT",
     "IN_ACHIZITIE",
+    "EXPEDIATA",
     "LIVRAT",
     "INCHIS",
     "FINALIZAT",

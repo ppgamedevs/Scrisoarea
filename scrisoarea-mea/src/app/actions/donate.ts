@@ -63,7 +63,7 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
         return fail("Nu poți dona pentru această scrisoare.")
     }
     if (
-        ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXTERN_FULFILLED"].includes(letter.status) ||
+        ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXPEDIATA", "EXTERN_FULFILLED"].includes(letter.status) ||
         letter.moderationStatus === "externally_fulfilled"
     ) {
         return fail("Această scrisoare este deja finanțată, închisă sau îndeplinită extern.")
@@ -92,7 +92,7 @@ export async function startStripeDonation(formData: FormData): Promise<StartResu
             select: { moderationStatus: true, status: true },
         })
         if (!currentLetter || !isApprovedPublic(currentLetter.moderationStatus) ||
-            ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXTERN_FULFILLED"].includes(currentLetter.status)) return null
+            ["FINANTAT", "INCHIS", "LIVRAT", "IN_ACHIZITIE", "EXPEDIATA", "EXTERN_FULFILLED"].includes(currentLetter.status)) return null
         return tx.donation.create({
             data: {
                 amount,

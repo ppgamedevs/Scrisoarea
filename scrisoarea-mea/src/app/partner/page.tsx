@@ -58,7 +58,7 @@ export default async function PartnerDashboard({
                     <tbody className="divide-y">
                         {letters.map((l) => {
                             const showUploadProof =
-                                ["FINANTAT", "LIVRAT", "IN_ACHIZITIE"].includes(l.status) &&
+                                (["FINANTAT", "LIVRAT", "IN_ACHIZITIE", "EXPEDIATA"].includes(l.status) || (l.status === "INCHIS" && !l.proofApproved)) &&
                                 !l.proofApproved
                             const isClosed = l.proofApproved || l.status === "INCHIS"
                             const rejected = isRejected(l.moderationStatus)

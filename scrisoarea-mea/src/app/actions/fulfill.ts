@@ -44,7 +44,7 @@ export async function createFulfillmentClaim(scrisoareId: string) {
             }
         }
 
-        if (Number(letter.collectedAmount) >= Number(letter.targetAmount) || ['FINANTAT', 'INCHIS', 'LIVRAT'].includes(letter.status)) {
+        if (Number(letter.collectedAmount) >= Number(letter.targetAmount) || ['FINANTAT', 'INCHIS', 'LIVRAT', 'IN_ACHIZITIE', 'EXPEDIATA'].includes(letter.status)) {
             throw new Error("Această cerere este deja finanțată.")
         }
 

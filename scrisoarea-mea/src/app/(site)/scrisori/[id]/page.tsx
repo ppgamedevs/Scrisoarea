@@ -40,6 +40,7 @@ import { StickyDonationBar } from "@/components/letters/sticky-donation-bar"
 import { LetterBackLink } from "@/components/letters/letter-back-link"
 import { ImpactProof } from "@/components/impact/impact-proof"
 import { publicProofUrl } from "@/lib/impact-display"
+import { DONATION_BLOCKED_STATUSES, publicFulfillmentLabel } from "@/lib/ngo-fulfillment"
 
 export const revalidate = 3600
 
@@ -234,9 +235,7 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
         Boolean(letter.institution.disabledAt) ||
         !isApprovedPublic(letter.moderationStatus) ||
         isFullyFunded ||
-        ["IN_ACHIZITIE", "LIVRAT", "FINALIZAT", "ANULAT", "RESPINS", "INCHIS", "EXTERN_FULFILLED"].includes(
-            letter.status
-        )
+        (DONATION_BLOCKED_STATUSES as readonly string[]).includes(letter.status)
     const directDonations = Math.max(0, paid - fundAllocated)
     const isVideo = letter.mediaType === 'VIDEO'
 
@@ -276,8 +275,11 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                 Dorință îndeplinită extern
                             </Badge>
                         )}
-                        {!externallyFulfilled && letter.status === 'FINANTAT' && <Badge className="bg-emerald-100 text-emerald-800 border-none flex gap-1 items-center"><Sparkles className="w-3 h-3" /> Finanțat</Badge>}
-                        {!externallyFulfilled && letter.status === 'INCHIS' && <Badge className="bg-emerald-100 text-emerald-800 border-none">Livrat cu succes</Badge>}
+                        {!externallyFulfilled && publicFulfillmentLabel(letter) && (
+                            <Badge className="bg-emerald-100 text-emerald-800 border-none flex gap-1 items-center">
+                                <Sparkles className="w-3 h-3" /> {publicFulfillmentLabel(letter)}
+                            </Badge>
+                        )}
                         {!letterClosed && activeClaim?.status === "PENDING" && activeClaim.expiresAt > new Date() ? (
                             <ReservedHoursTag expiresAt={activeClaim.expiresAt.toISOString()} />
                         ) : inDelivery ? (
@@ -596,7 +598,9 @@ export default async function ScrisoarePage({ params }: { params: Promise<{ id: 
                                                         <p>
                                                             {externallyFulfilled
                                                                 ? "Donațiile sunt închise — dorința a fost îndeplinită extern."
-                                                                : "Această dorință a fost îndeplinită sau închisă."}
+                                                                : publicFulfillmentLabel(letter)
+                                                                  ? `${publicFulfillmentLabel(letter)}. Donațiile sunt închise.`
+                                                                  : "Această dorință a fost îndeplinită sau închisă."}
                                                         </p>
                                                         {externallyFulfilled ? (
                                                             <Link
