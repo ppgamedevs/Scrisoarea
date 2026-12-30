@@ -201,18 +201,24 @@ function HomeMetricsPending() {
 async function HomeMetrics({ work }: { work: ReturnType<typeof getStats> }) {
     const stats = await work
     const metrics = [
-        { label: "Dorințe așteaptă", value: stats.active },
-        { label: "Visuri împlinite cu dovadă", value: stats.fulfilled },
-        { label: "Donați cu drag", value: formatCurrency(stats.raised).replace(/\s+/g, " ") },
+        { label: "Dorințe așteaptă", value: stats.active, href: "/scrisori", hint: "Vezi scrisorile" },
+        { label: "Visuri împlinite cu dovadă", value: stats.fulfilled, href: "/impact", hint: "Vezi visurile împlinite" },
+        { label: "Donați cu drag", value: formatCurrency(stats.raised).replace(/\s+/g, " "), href: "/transparenta", hint: "Vezi transparența" },
     ]
 
     return (
         <section aria-label="Impact în cifre" className="border-b border-border bg-[var(--vph-sand)]">
-            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-2 py-2.5 text-center sm:px-8 sm:py-8">
-                {metrics.map(({ label, value }) => (
-                    <div key={label} className="flex min-w-0 flex-col-reverse items-center justify-end gap-1 px-2 sm:gap-2">
-                        <dt className="max-w-[13rem] text-[0.69rem] font-medium leading-tight text-muted-foreground sm:text-sm">{label}</dt>
-                        <dd className="text-[clamp(.95rem,4vw,2.1rem)] font-bold leading-tight tracking-tight tabular-nums text-foreground">{value}</dd>
+            <dl className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[var(--vph-line)] px-1 py-1.5 text-center sm:px-8 sm:py-6">
+                {metrics.map(({ label, value, href, hint }) => (
+                    <div key={label} className="flex min-w-0">
+                        <Link
+                            href={href}
+                            aria-label={`${value} ${label}. ${hint}`}
+                            className="group flex h-full min-h-11 w-full min-w-0 flex-col-reverse items-center justify-center gap-1 rounded-xl px-1.5 py-2 transition-colors hover:bg-[var(--vph-paper)]/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:min-h-[5.5rem] sm:gap-2 sm:px-3 sm:py-3"
+                        >
+                            <dt className="max-w-[13rem] text-[0.69rem] font-medium leading-tight text-muted-foreground underline decoration-transparent underline-offset-2 transition-colors group-hover:decoration-[var(--vph-line)] group-focus-visible:decoration-[var(--vph-line)] sm:text-sm">{label}</dt>
+                            <dd className="text-[clamp(.95rem,4vw,2.1rem)] font-bold leading-tight tracking-tight tabular-nums text-foreground">{value}</dd>
+                        </Link>
                     </div>
                 ))}
             </dl>
